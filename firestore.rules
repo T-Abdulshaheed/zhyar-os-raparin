@@ -2,30 +2,26 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ڕێگەدان تەنها بە داتاکانی سیستەمی ڕێکخراوی ژیار بۆ دانیشتنە پشتڕاستکراوەکانی Firebase Auth
     match /artifacts/zhyar-os-raparin/public/data/{colName}/{docId} {
-      // تۆماری چالاکی سیستەم تەنها دەخوێندرێتەوە و زیاد دەکرێت (بێ دەستکاری و سڕینەوە)
       allow read, create: if request.auth != null
         && colName == 'audit_logs';
 
-      // کۆلێکشنە فەرمییەکانی سیستەم
       allow read, write: if request.auth != null
         && colName in [
           'members',
           'staff',
           'departments',
-          'projects',
           'activities',
           'tasks',
           'meetings',
           'documents',
+          'feedbacks',
           'notifications',
           'users',
           'settings'
         ];
     }
 
-    // قەدەغەکردنی دەستگەیشتن بە هەموو ڕێڕەوەکانی تر بە شێوەی خۆکار
     match /{document=**} {
       allow read, write: if false;
     }
