@@ -396,9 +396,8 @@ export function exportDepartmentMembersToPdf(
     )
     .join('');
 
-  const logoHtml = orgSettings?.logoUrl
-    ? `<img src="${orgSettings.logoUrl}" alt="logo" style="width:58px;height:58px;object-fit:contain;border-radius:12px;border:1px solid #d5e2db;padding:4px;background:#fff;" />`
-    : '';
+  const resolvedLogo = orgSettings?.logoUrl || `${window.location.origin}/zhyar-logo.png`;
+  const logoHtml = `<img src="${resolvedLogo}" alt="logo" style="width:58px;height:58px;object-fit:contain;border-radius:14px;border:1.5px solid #D8B970;padding:4px;background:#F8FBF9;" />`;
 
   const html = `<!doctype html>
 <html lang="ckb" dir="rtl">

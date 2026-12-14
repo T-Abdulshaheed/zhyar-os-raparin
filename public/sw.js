@@ -1,9 +1,10 @@
-const CACHE_NAME = 'zhyar-os-cache-v5';
+const CACHE_NAME = 'zhyar-os-cache-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
+  '/favicon.png',
+  '/zhyar-logo.png',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
@@ -30,7 +31,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never intercept Firebase / Google APIs
   if (
     url.hostname.includes('googleapis.com') ||
     url.hostname.includes('firebaseio.com') ||
@@ -40,7 +40,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first strategy with cache fallback for offline support
   event.respondWith(
     fetch(request)
       .then((response) => {

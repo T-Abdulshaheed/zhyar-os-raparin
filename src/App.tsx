@@ -454,35 +454,26 @@ function QRCodeSVG({ value, size = 96 }: { value: string; size?: number }) {
 // ============================================================================
 // REUSABLE UI COMPONENTS
 // ============================================================================
-function OrgLogo({ logoUrl, size = 'md', showLabel = true }: { logoUrl?: string; size?: string; showLabel?: boolean }) {
+function OrgLogo({ logoUrl, size = 'md' }: { logoUrl?: string; size?: string; showLabel?: boolean }) {
   const dims =
     size === 'sm'
-      ? 'w-10 h-10 rounded-xl'
+      ? 'w-10 h-10 rounded-xl p-1'
       : size === 'lg'
-      ? 'w-20 h-20 rounded-2xl'
-      : 'w-12 h-12 rounded-2xl';
+      ? 'w-20 h-20 rounded-2xl p-1.5'
+      : 'w-12 h-12 rounded-2xl p-1.5';
 
-  if (logoUrl) {
-    return (
-      <img
-        src={logoUrl}
-        alt="لۆگۆی فەرمی ڕێکخراو"
-        className={`${dims} object-contain bg-white/95 p-1.5 ring-1 ring-black/5 shadow-sm shrink-0`}
-      />
-    );
-  }
+  const src = logoUrl || '/zhyar-logo.png';
 
   return (
     <div
-      className={`${dims} border border-[#D6B66D]/60 bg-gradient-to-br from-white to-[#F2F7F4] shadow-sm flex flex-col items-center justify-center text-center p-1.5 shrink-0`}
-      title="لۆگۆی فەرمی ڕێکخراو"
+      className={`${dims} bg-gradient-to-br from-white via-[#F8FBF9] to-[#EAF3EE] border border-[#D8B970]/75 shadow-sm flex items-center justify-center shrink-0 overflow-hidden`}
+      title="لۆگۆی فەرمی ڕێکخراوی ژیار — لقی ڕاپەڕین"
     >
-      <Building2 className={`${size === 'lg' ? 'w-7 h-7' : 'w-5 h-5'} text-[#0F513E]`} />
-      {showLabel && size === 'lg' && (
-        <span className="text-[9px] leading-tight text-[#1E3A32] font-bold mt-1">
-          لۆگۆی فەرمی
-        </span>
-      )}
+      <img
+        src={src}
+        alt="لۆگۆی فەرمی ڕێکخراوی ژیار"
+        className="w-full h-full object-contain"
+      />
     </div>
   );
 }
@@ -737,7 +728,7 @@ function LoginScreen({
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-semibold text-[#EAD39C]">
             <Sparkles className="w-3.5 h-3.5" />
-            سیستەمی کارگێڕی دیجیتاڵی • Zhyar OS
+            سیستەمی کارگێڕی دیجیتاڵی • لقی ڕاپەڕین
           </div>
           {!isInstalled && (
             <button
@@ -4857,7 +4848,7 @@ export default function App() {
       setIsInstalled(true);
       setDeferredPrompt(null);
       setInstallModalOpen(false);
-      addToast('بەرنامەی ژیار OS بە سەرکەوتوویی دابەزێنرا.');
+      addToast('بەرنامەی لقی ڕاپەڕین بە سەرکەوتوویی دابەزێنرا.');
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
