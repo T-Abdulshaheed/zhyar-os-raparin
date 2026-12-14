@@ -53,6 +53,7 @@ import {
   Briefcase,
   RefreshCw,
   Info,
+  Sparkles,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -234,18 +235,26 @@ const KURDISH_DAYS = [
 ];
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'داشبۆرد', icon: LayoutDashboard },
-  { id: 'members', label: 'ئەندامان', icon: Users },
-  { id: 'staff', label: 'کارمەندان و خۆبەخشان', icon: UserCheck },
-  { id: 'departments', label: 'بەشەکان', icon: Building2 },
-  { id: 'projects', label: 'پڕۆژەکان', icon: FolderKanban },
-  { id: 'activities', label: 'چالاکی و بۆنەکان', icon: CalendarDays },
-  { id: 'tasks_meetings', label: 'ئەرک و کۆبوونەوەکان', icon: CheckSquare },
-  { id: 'archive', label: 'ئەرشیفی دیجیتاڵی', icon: Archive },
-  { id: 'reports', label: 'ڕاپۆرت و شیکارییەکان', icon: BarChart3 },
-  { id: 'notifications', label: 'ئاگادارکردنەوەکان', icon: Bell },
-  { id: 'users', label: 'بەکارهێنەران و دەسەڵاتەکان', icon: ShieldCheck },
-  { id: 'settings', label: 'ڕێکخستنەکانی سیستەم', icon: Settings },
+  { id: 'dashboard', label: 'داشبۆرد', icon: LayoutDashboard, group: 'سەرەکی' },
+  { id: 'members', label: 'ئەندامان', icon: Users, group: 'سەرچاوە مرۆییەکان' },
+  { id: 'staff', label: 'کارمەندان و خۆبەخشان', icon: UserCheck, group: 'سەرچاوە مرۆییەکان' },
+  { id: 'departments', label: 'بەشەکان', icon: Building2, group: 'سەرچاوە مرۆییەکان' },
+  { id: 'projects', label: 'پڕۆژەکان', icon: FolderKanban, group: 'پڕۆژە و کارەکان' },
+  { id: 'activities', label: 'چالاکی و بۆنەکان', icon: CalendarDays, group: 'پڕۆژە و کارەکان' },
+  { id: 'tasks_meetings', label: 'ئەرک و کۆبوونەوەکان', icon: CheckSquare, group: 'پڕۆژە و کارەکان' },
+  { id: 'archive', label: 'ئەرشیفی دیجیتاڵی', icon: Archive, group: 'ئەرشیف و شیکاری' },
+  { id: 'reports', label: 'ڕاپۆرت و شیکارییەکان', icon: BarChart3, group: 'ئەرشیف و شیکاری' },
+  { id: 'notifications', label: 'ئاگادارکردنەوەکان', icon: Bell, group: 'کارگێڕی سیستەم' },
+  { id: 'users', label: 'بەکارهێنەران و دەسەڵاتەکان', icon: ShieldCheck, group: 'کارگێڕی سیستەم' },
+  { id: 'settings', label: 'ڕێکخستنەکانی سیستەم', icon: Settings, group: 'کارگێڕی سیستەم' },
+];
+
+const NAV_GROUPS = [
+  'سەرەکی',
+  'سەرچاوە مرۆییەکان',
+  'پڕۆژە و کارەکان',
+  'ئەرشیف و شیکاری',
+  'کارگێڕی سیستەم',
 ];
 
 // ============================================================================
@@ -379,30 +388,30 @@ function QRCodeSVG({ value, size = 96 }: { value: string; size?: number }) {
 function OrgLogo({ logoUrl, size = 'md', showLabel = true }: { logoUrl?: string; size?: string; showLabel?: boolean }) {
   const dims =
     size === 'sm'
-      ? 'w-10 h-10'
+      ? 'w-10 h-10 rounded-xl'
       : size === 'lg'
-      ? 'w-20 h-20'
-      : 'w-12 h-12';
+      ? 'w-20 h-20 rounded-2xl'
+      : 'w-12 h-12 rounded-2xl';
 
   if (logoUrl) {
     return (
       <img
         src={logoUrl}
         alt="لۆگۆی فەرمی ڕێکخراو"
-        className={`${dims} object-contain rounded-xl bg-white p-1 border border-[#E3EAE6] shrink-0`}
+        className={`${dims} object-contain bg-white/95 p-1.5 ring-1 ring-black/5 shadow-sm shrink-0`}
       />
     );
   }
 
   return (
     <div
-      className={`${dims} rounded-xl border-2 border-dashed border-[#C7A45B] bg-[#F7F9F7] flex flex-col items-center justify-center text-center p-1 shrink-0`}
+      className={`${dims} border border-[#D6B66D]/60 bg-gradient-to-br from-white to-[#F2F7F4] shadow-sm flex flex-col items-center justify-center text-center p-1.5 shrink-0`}
       title="لۆگۆی فەرمی ڕێکخراو"
     >
-      <Building2 className="w-5 h-5 text-[#155B49]" />
+      <Building2 className={`${size === 'lg' ? 'w-7 h-7' : 'w-5 h-5'} text-[#0F513E]`} />
       {showLabel && size === 'lg' && (
-        <span className="text-[9px] leading-tight text-[#26342F] font-medium mt-0.5">
-          لۆگۆی فەرمی ڕێکخراو
+        <span className="text-[9px] leading-tight text-[#1E3A32] font-bold mt-1">
+          لۆگۆی فەرمی
         </span>
       )}
     </div>
@@ -410,32 +419,35 @@ function OrgLogo({ logoUrl, size = 'md', showLabel = true }: { logoUrl?: string;
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    چالاک: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    ناچالاک: 'bg-slate-100 text-slate-600 border-slate-200',
-    هەڵپەسێردراو: 'bg-amber-50 text-amber-700 border-amber-200',
-    پلانداڕێژراو: 'bg-blue-50 text-blue-700 border-blue-200',
-    'لە جێبەجێکردندایە': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    وەستاوە: 'bg-amber-50 text-amber-700 border-amber-200',
-    تەواوبووە: 'bg-teal-50 text-teal-800 border-teal-200',
-    هەڵوەشاوەتەوە: 'bg-rose-50 text-rose-700 border-rose-200',
-    بەرز: 'bg-rose-50 text-rose-700 border-rose-200',
-    مامناوەند: 'bg-amber-50 text-amber-700 border-amber-200',
-    نزم: 'bg-sky-50 text-sky-700 border-sky-200',
-    چاوەڕوان: 'bg-slate-100 text-slate-700 border-slate-200',
-    'لە جێبەجێکردن': 'bg-blue-50 text-blue-700 border-blue-200',
-    تەواوبوو: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    دواکەوتوو: 'bg-rose-100 text-rose-800 border-rose-300',
-    ئاسایی: 'bg-slate-100 text-slate-700 border-slate-200',
-    نهێنی: 'bg-amber-50 text-amber-800 border-amber-200',
-    'زۆر نهێنی': 'bg-rose-50 text-rose-800 border-rose-200',
+  const styles: Record<string, { badge: string; dot: string }> = {
+    چالاک: { badge: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    ناچالاک: { badge: 'bg-slate-100/90 text-slate-600 border-slate-200/80', dot: 'bg-slate-400' },
+    هەڵپەسێردراو: { badge: 'bg-amber-50/90 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
+    پلانداڕێژراو: { badge: 'bg-sky-50/90 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
+    'لە جێبەجێکردندایە': { badge: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    وەستاوە: { badge: 'bg-amber-50/90 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
+    تەواوبووە: { badge: 'bg-teal-50/90 text-teal-800 border-teal-200/80', dot: 'bg-teal-600' },
+    هەڵوەشاوەتەوە: { badge: 'bg-rose-50/90 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
+    بەرز: { badge: 'bg-rose-50/90 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
+    مامناوەند: { badge: 'bg-amber-50/90 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
+    نزم: { badge: 'bg-sky-50/90 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
+    چاوەڕوان: { badge: 'bg-slate-100/90 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
+    'لە جێبەجێکردن': { badge: 'bg-indigo-50/90 text-indigo-700 border-indigo-200/80', dot: 'bg-indigo-500' },
+    تەواوبوو: { badge: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    دواکەوتوو: { badge: 'bg-rose-100 text-rose-800 border-rose-300', dot: 'bg-rose-600' },
+    ئاسایی: { badge: 'bg-slate-100/90 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
+    نهێنی: { badge: 'bg-amber-50/90 text-amber-800 border-amber-200/80', dot: 'bg-amber-500' },
+    'زۆر نهێنی': { badge: 'bg-rose-50/90 text-rose-800 border-rose-200/80', dot: 'bg-rose-600' },
+  };
+  const cfg = styles[status] || {
+    badge: 'bg-slate-100 text-slate-700 border-slate-200',
+    dot: 'bg-slate-400',
   };
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-        styles[status] || 'bg-slate-100 text-slate-700 border-slate-200'
-      }`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${cfg.badge}`}
     >
+      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
       {status}
     </span>
   );
@@ -443,16 +455,16 @@ function StatusBadge({ status }: { status: string }) {
 
 function EmptyState({ title = 'هیچ تۆمارێک نەدۆزرایەوە', subtitle, actionLabel, onAction }: any) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E3EAE6] p-10 text-center flex flex-col items-center justify-center">
-      <div className="w-14 h-14 rounded-2xl bg-[#F7F9F7] border border-[#E3EAE6] flex items-center justify-center mb-3 text-[#155B49]">
+    <div className="bg-white rounded-3xl border border-[#E2EAE5] p-12 text-center flex flex-col items-center justify-center shadow-[0_2px_12px_-4px_rgba(15,50,38,0.05)]">
+      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#EDF5F1] to-[#F7FAF8] ring-1 ring-[#D7E6DF] flex items-center justify-center mb-4 text-[#0F513E]">
         <Info className="w-7 h-7" />
       </div>
-      <h3 className="text-base font-bold text-[#26342F]">{title}</h3>
-      {subtitle && <p className="text-sm text-slate-500 mt-1 max-w-md">{subtitle}</p>}
+      <h3 className="text-base font-extrabold text-[#1A2E28]">{title}</h3>
+      {subtitle && <p className="text-sm text-slate-500 mt-1.5 max-w-md leading-relaxed">{subtitle}</p>}
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-medium transition-colors"
+          className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           {actionLabel}
@@ -465,21 +477,24 @@ function EmptyState({ title = 'هیچ تۆمارێک نەدۆزرایەوە', su
 function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl' }: any) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto no-print">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto no-print animate-fade-in">
       <div
-        className={`bg-white rounded-2xl border border-[#E3EAE6] shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`bg-white rounded-3xl border border-[#DCE6E0] shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden animate-modal-pop`}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E3EAE6] bg-[#F7F9F7]">
-          <h3 className="text-base sm:text-lg font-bold text-[#155B49]">{title}</h3>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7EFEA] bg-gradient-to-l from-[#F4F8F6] to-white">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-6 rounded-full bg-gradient-to-b from-[#0F513E] to-[#C7A45B]" />
+            <h3 className="text-base sm:text-lg font-extrabold text-[#16362C]">{title}</h3>
+          </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-600 transition-colors"
+            className="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
             aria-label="داخستن"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        <div className="p-6 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
   );
@@ -488,23 +503,25 @@ function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl' }: any
 function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel }: any) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 no-print">
-      <div className="bg-white rounded-2xl border border-[#E3EAE6] shadow-2xl max-w-md w-full p-6">
-        <div className="flex items-center gap-3 text-rose-600 mb-3">
-          <AlertTriangle className="w-6 h-6 shrink-0" />
-          <h3 className="text-lg font-bold text-[#26342F]">{title}</h3>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 no-print animate-fade-in">
+      <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-2xl max-w-md w-full p-6 animate-modal-pop">
+        <div className="flex items-center gap-3.5 mb-3">
+          <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-200/80 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+          <h3 className="text-lg font-extrabold text-[#1A2E28]">{title}</h3>
         </div>
         <p className="text-sm text-slate-600 leading-relaxed mb-6">{message}</p>
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end gap-2.5">
           <button
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-slate-700 hover:bg-slate-50 text-sm font-medium"
+            className="px-4 py-2.5 rounded-xl border border-[#DCE6E0] text-slate-700 hover:bg-slate-50 text-sm font-semibold transition-colors cursor-pointer"
           >
             پاشگەزبوونەوە
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium"
+            className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
           >
             بەڵێ، بیسڕەوە
           </button>
@@ -515,24 +532,34 @@ function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel }: any) {
 }
 
 function StatCard({ title, value, icon: Icon, accent = 'green', subtitle }: any) {
-  const accentClasses =
+  const accentStyles =
     accent === 'gold'
-      ? 'bg-[#C7A45B]/15 text-[#9A7B36]'
+      ? {
+          icon: 'bg-gradient-to-br from-[#C7A45B]/20 to-[#C7A45B]/10 text-[#98762E] ring-1 ring-[#C7A45B]/30',
+          bar: 'from-[#C7A45B] to-[#E2C686]',
+        }
       : accent === 'teal'
-      ? 'bg-[#218568]/15 text-[#218568]'
-      : 'bg-[#155B49]/10 text-[#155B49]';
+      ? {
+          icon: 'bg-gradient-to-br from-[#1E8266]/18 to-[#1E8266]/8 text-[#176E56] ring-1 ring-[#1E8266]/25',
+          bar: 'from-[#1E8266] to-[#34A887]',
+        }
+      : {
+          icon: 'bg-gradient-to-br from-[#0F513E]/15 to-[#0F513E]/5 text-[#0F513E] ring-1 ring-[#0F513E]/20',
+          bar: 'from-[#0F513E] to-[#1E7A5F]',
+        };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E3EAE6] p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+    <div className="group relative bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-[0_1px_3px_rgba(15,45,35,0.03),0_6px_20px_-10px_rgba(15,45,35,0.07)] hover:shadow-[0_12px_28px_-12px_rgba(15,55,42,0.14)] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden">
+      <div className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-l ${accentStyles.bar} opacity-0 group-hover:opacity-100 transition-opacity`} />
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs sm:text-sm font-medium text-slate-500">{title}</p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-[#26342F] mt-1.5">
+          <p className="text-xs font-semibold text-slate-500">{title}</p>
+          <p className="text-3xl font-extrabold text-[#162C25] mt-2 tracking-tight tabular-nums">
             {value}
           </p>
           {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
         </div>
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${accentClasses}`}>
+        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${accentStyles.icon}`}>
           <Icon className="w-5 h-5" />
         </div>
       </div>
@@ -592,33 +619,90 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
     <div
       dir="rtl"
       lang="ckb"
-      className="min-h-screen bg-[#F7F9F7] flex items-center justify-center p-4"
+      className="min-h-screen bg-[#EEF3F0] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden"
     >
-      <div className="max-w-md w-full bg-white rounded-3xl border border-[#E3EAE6] shadow-xl overflow-hidden">
-        <div className="bg-[#155B49] p-6 text-white text-center relative">
-          <div className="flex justify-center mb-3">
-            <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
+      {/* Ambient Background Glows */}
+      <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#155B49]/12 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#C7A45B]/15 blur-3xl" />
+
+      <div className="relative w-full max-w-5xl bg-white rounded-[2rem] border border-[#DCE6E0] shadow-[0_24px_60px_-20px_rgba(12,50,38,0.18)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Right Brand Showcase Panel */}
+        <div className="lg:col-span-6 bg-gradient-to-br from-[#0B3B2E] via-[#11503F] to-[#1A6B54] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-10"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.75) 1px, transparent 0)',
+              backgroundSize: '24px 24px',
+            }}
+          />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[#C7A45B]/20 blur-3xl" />
+
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-semibold text-[#E9D19B] mb-8">
+              <Sparkles className="w-3.5 h-3.5" />
+              سیستەمی کارگێڕی دیجیتاڵی • Zhyar OS
+            </div>
+
+            <div className="flex items-center gap-4 mb-6">
+              <div className="p-1.5 rounded-2xl bg-white/10 backdrop-blur-md ring-1 ring-white/20">
+                <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                  {orgSettings.orgName || 'ڕێکخراوی ژیار'}
+                </h1>
+                <p className="text-sm text-emerald-100/90 font-medium mt-1">
+                  {orgSettings.branchName || 'لقی ڕاپەڕین'}
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm text-emerald-50/85 leading-relaxed max-w-md">
+              پلاتفۆرمێکی یەکگرتوو و سەردەمیانە بۆ بەڕێوەبردنی ئەندامان، پڕۆژەکان، چالاکییەکان، ئەرشیفی دیجیتاڵی و ڕاپۆرتە شیکارییەکان.
+            </p>
           </div>
-          <h1 className="text-xl font-extrabold tracking-tight">
-            {orgSettings.orgName || 'ڕێکخراوی ژیار'}
-          </h1>
-          <p className="text-sm text-emerald-100 mt-1">
-            {orgSettings.branchName || 'لقی ڕاپەڕین'} — سیستەمی بەڕێوەبردنی کارگێڕی
-          </p>
+
+          <div className="relative z-10 grid grid-cols-3 gap-3 mt-8 pt-6 border-t border-white/15">
+            <div className="p-3 rounded-2xl bg-white/8 border border-white/10 backdrop-blur-xs">
+              <p className="text-lg font-extrabold text-[#E9D19B] tabular-nums">١٢</p>
+              <p className="text-[11px] text-emerald-100/85 mt-0.5">بەشی کارگێڕی</p>
+            </div>
+            <div className="p-3 rounded-2xl bg-white/8 border border-white/10 backdrop-blur-xs">
+              <p className="text-lg font-extrabold text-[#E9D19B]">زیندوو</p>
+              <p className="text-[11px] text-emerald-100/85 mt-0.5">هاوکاتکردنی داتا</p>
+            </div>
+            <div className="p-3 rounded-2xl bg-white/8 border border-white/10 backdrop-blur-xs">
+              <p className="text-lg font-extrabold text-[#E9D19B]">پارێزراو</p>
+              <p className="text-[11px] text-emerald-100/85 mt-0.5">دەسەڵات و تۆمار</p>
+            </div>
+          </div>
         </div>
 
-        <div className="p-6 sm:p-7">
-          <div className="flex rounded-xl bg-[#F7F9F7] p-1 border border-[#E3EAE6] mb-5">
+        {/* Left Form Panel */}
+        <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center">
+          <div className="mb-6">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
+              {mode === 'register' ? 'دروستکردنی هەژماری نوێ' : 'بەخێربێیتەوە بۆ سیستەم'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {mode === 'register'
+                ? 'زانیارییەکانت بنووسە بۆ دەستپێکردن و چوونەژوورەوە'
+                : 'ئیمەیڵ و وشەی نهێنی هەژمارەکەت بنووسە'}
+            </p>
+          </div>
+
+          <div className="flex rounded-2xl bg-[#F2F6F4] p-1.5 border border-[#E2EAE5] mb-6">
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 setError('');
               }}
-              className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
+              className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-white text-[#155B49] shadow-xs'
-                  : 'text-slate-500 hover:text-[#26342F]'
+                  ? 'bg-white text-[#0F513E] shadow-sm ring-1 ring-black/5'
+                  : 'text-slate-500 hover:text-[#162C25]'
               }`}
             >
               چوونەژوورەوە
@@ -629,10 +713,10 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
                 setMode('register');
                 setError('');
               }}
-              className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
+              className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-white text-[#155B49] shadow-xs'
-                  : 'text-slate-500 hover:text-[#26342F]'
+                  ? 'bg-white text-[#0F513E] shadow-sm ring-1 ring-black/5'
+                  : 'text-slate-500 hover:text-[#162C25]'
               }`}
             >
               تۆمارکردنی هەژمار
@@ -640,14 +724,15 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
           </div>
 
           {users.length === 0 && (
-            <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+            <div className="mb-5 p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-900 text-xs leading-relaxed">
               یەکەمین هەژمار کە تۆمار دەکرێت بە شێوەی خۆکار دەسەڵاتی{' '}
               <strong>بەڕێوەبەری سیستەم</strong>ی پێدەدرێت.
             </div>
           )}
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            <div className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
               {error}
             </div>
           )}
@@ -655,7 +740,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-bold text-[#26342F] mb-1.5">
+                <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
                   ناوی تەواو
                 </label>
                 <input
@@ -663,13 +748,13 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
                   value={fullName}
                   onChange={(e: any) => setFullName(e.target.value)}
                   placeholder="بۆ نموونە: ئارام محەمەد"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3EAE6] focus:border-[#155B49] focus:outline-none text-sm"
+                  className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white focus:border-[#0F513E] focus:ring-4 focus:ring-[#0F513E]/10 focus:outline-none text-sm transition-all"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#26342F] mb-1.5">
+              <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
                 ئیمەیڵ
               </label>
               <input
@@ -677,13 +762,13 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
                 value={email}
                 onChange={(e: any) => setEmail(e.target.value)}
                 placeholder="name@zhyar.org"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3EAE6] focus:border-[#155B49] focus:outline-none text-sm text-left"
+                className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white focus:border-[#0F513E] focus:ring-4 focus:ring-[#0F513E]/10 focus:outline-none text-sm text-left transition-all"
                 dir="ltr"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#26342F] mb-1.5">
+              <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
                 وشەی نهێنی
               </label>
               <input
@@ -691,7 +776,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
                 value={password}
                 onChange={(e: any) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3EAE6] focus:border-[#155B49] focus:outline-none text-sm text-left"
+                className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white focus:border-[#0F513E] focus:ring-4 focus:ring-[#0F513E]/10 focus:outline-none text-sm text-left transition-all"
                 dir="ltr"
               />
             </div>
@@ -699,7 +784,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
             <button
               type="submit"
               disabled={submitting || loadingAuth}
-              className="w-full py-3 rounded-xl bg-[#155B49] hover:bg-[#218568] disabled:opacity-60 text-white font-bold text-sm transition-colors shadow-sm"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] disabled:opacity-60 text-white font-bold text-sm transition-all shadow-md hover:shadow-lg cursor-pointer mt-2"
             >
               {submitting
                 ? 'تکایە چاوەڕوان بە...'
@@ -710,9 +795,9 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
           </form>
 
           {users.length > 0 && (
-            <div className="mt-5 pt-4 border-t border-[#E3EAE6]">
-              <p className="text-xs text-slate-500 text-center mb-2">
-                یان چوونەژوورەوەی خێرا بە هەژماری تۆمارکراو:
+            <div className="mt-6 pt-5 border-t border-[#E6EEE9]">
+              <p className="text-xs text-slate-500 text-center mb-3">
+                چوونەژوورەوەی خێرا بە هەژماری تۆمارکراو:
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {users
@@ -723,9 +808,9 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
                       key={u.id}
                       type="button"
                       onClick={() => onLogin(u.email, u.password)}
-                      className="text-xs px-3 py-1.5 rounded-lg bg-[#F7F9F7] hover:bg-emerald-50 border border-[#E3EAE6] text-[#155B49] font-medium transition-colors"
+                      className="text-xs px-3.5 py-2 rounded-xl bg-[#F4F8F6] hover:bg-emerald-50 border border-[#DCE6E0] hover:border-[#155B49]/40 text-[#0F513E] font-semibold transition-all cursor-pointer"
                     >
-                      {u.fullName} ({u.role})
+                      {u.fullName} • <span className="text-slate-500 font-normal">{u.role}</span>
                     </button>
                   ))}
               </div>
@@ -748,6 +833,8 @@ function DashboardModule({
   documents,
   tasks,
   notifications,
+  currentUser,
+  orgSettings,
   onNavigate,
 }: any) {
   const activeMembers = members.filter((m: any) => m.status === 'چالاک').length;
@@ -757,7 +844,7 @@ function DashboardModule({
   const projectProgressData = useMemo(
     () =>
       projects.slice(0, 8).map((p: any) => ({
-        name: p.title?.length > 18 ? p.title.slice(0, 18) + '...' : p.title || 'پڕۆژە',
+        name: p.title?.length > 16 ? p.title.slice(0, 16) + '...' : p.title || 'پڕۆژە',
         بەرەوپێشچوون: Number(p.progress || 0),
       })),
     [projects]
@@ -809,23 +896,48 @@ function DashboardModule({
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
-            داشبۆردی گشتی
-          </h2>
-          <p className="text-sm text-slate-500 mt-0.5">
-            پوختەی زیندووی ئامار و چالاکییەکانی ڕێکخراو
-          </p>
+    <div className="space-y-6 animate-fade-in">
+      {/* Executive Welcome Hero Banner */}
+      <div className="relative rounded-3xl bg-gradient-to-l from-[#0B3B2E] via-[#12513F] to-[#1D735A] text-white p-6 sm:p-7 shadow-[0_14px_34px_-16px_rgba(11,59,46,0.45)] overflow-hidden">
+        <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#C7A45B]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 right-1/3 w-72 h-72 rounded-full bg-white/8 blur-3xl" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-[#EAD39C] mb-2.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              {orgSettings?.orgName || 'ڕێکخراوی ژیار'} • {orgSettings?.branchName || 'لقی ڕاپەڕین'}
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              بەخێربێیتەوە، {currentUser?.fullName || 'بەکارهێنەر'}
+            </h2>
+            <p className="text-xs sm:text-sm text-emerald-100/85 mt-1">
+              پوختەی زیندووی ئامار، پڕۆژەکان، ئەرک و چالاکییەکانی ئەمڕۆ ({today})
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => onNavigate('members')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
+            >
+              <Users className="w-4 h-4" />
+              ئەندامان
+            </button>
+            <button
+              onClick={() => onNavigate('projects')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
+            >
+              <FolderKanban className="w-4 h-4" />
+              پڕۆژەکان
+            </button>
+            <button
+              onClick={() => onNavigate('reports')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D2B065] hover:bg-[#DFBE76] text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
+            >
+              <BarChart3 className="w-4 h-4" />
+              ڕاپۆرتەکان
+            </button>
+          </div>
         </div>
-        <button
-          onClick={() => onNavigate('reports')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-medium transition-colors"
-        >
-          <BarChart3 className="w-4 h-4" />
-          بینینی ڕاپۆرتەکان
-        </button>
       </div>
 
       {/* 8 Dynamic Statistics Cards */}
@@ -840,48 +952,86 @@ function DashboardModule({
         <StatCard title="بەڵگەنامە ئەرشیفکراوەکان" value={documents.length} icon={Archive} accent="teal" />
       </div>
 
-      {/* Charts */}
+      {/* Modern Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
-          <h3 className="text-base font-bold text-[#26342F] mb-4">
-            ڕێژەی بەرەوپێشچوونی پڕۆژەکان (%)
-          </h3>
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="text-base font-extrabold text-[#162C25]">
+                ڕێژەی بەرەوپێشچوونی پڕۆژەکان
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">بەراوردی ڕێژەی تەواوبوون (%)</p>
+            </div>
+            <span className="px-2.5 py-1 rounded-lg bg-[#F2F7F4] text-[#0F513E] text-xs font-bold">
+              {projects.length} پڕۆژە
+            </span>
+          </div>
           {projectProgressData.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-12">
+            <p className="text-sm text-slate-400 text-center py-14">
               هیچ پڕۆژەیەک تۆمار نەکراوە بۆ پیشاندان.
             </p>
           ) : (
             <div className="h-64 w-full" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={projectProgressData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E3EAE6" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#26342F' }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#26342F' }} />
-                  <Tooltip />
-                  <Bar dataKey="بەرەوپێشچوون" fill="#155B49" radius={[6, 6, 0, 0]} />
+                <BarChart data={projectProgressData} barSize={28}>
+                  <defs>
+                    <linearGradient id="zhyarBarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#1B7A5E" />
+                      <stop offset="100%" stopColor="#0E4A39" />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EBF1EE" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#52665F' }} />
+                  <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                  <Tooltip
+                    cursor={{ fill: '#F4F8F6' }}
+                    contentStyle={{
+                      borderRadius: '14px',
+                      border: '1px solid #E2EAE5',
+                      boxShadow: '0 10px 25px -10px rgba(15,45,35,0.18)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="بەرەوپێشچوون" fill="url(#zhyarBarGrad)" radius={[10, 10, 4, 4]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
-          <h3 className="text-base font-bold text-[#26342F] mb-4">
-            چالاکییەکان بەپێی مانگەکان
-          </h3>
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="text-base font-extrabold text-[#162C25]">
+                چالاکییەکان بەپێی مانگەکان
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">دابەشبوونی ساڵانەی بۆنە و چالاکییەکان</p>
+            </div>
+            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-[#98762E] text-xs font-bold">
+              {activities.length} چالاکی
+            </span>
+          </div>
           <div className="h-64 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={monthlyActivitiesData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E3EAE6" />
-                <XAxis dataKey="مانگ" tick={{ fontSize: 10, fill: '#26342F' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#26342F' }} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EBF1EE" />
+                <XAxis dataKey="مانگ" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#52665F' }} />
+                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '14px',
+                    border: '1px solid #E2EAE5',
+                    boxShadow: '0 10px 25px -10px rgba(15,45,35,0.18)',
+                    fontSize: '12px',
+                  }}
+                />
                 <Line
                   type="monotone"
                   dataKey="چالاکییەکان"
-                  stroke="#218568"
+                  stroke="#1B7A5E"
                   strokeWidth={3}
-                  dot={{ r: 4, fill: '#C7A45B' }}
+                  dot={{ r: 4.5, fill: '#C7A45B', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  activeDot={{ r: 6.5, fill: '#0F513E' }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -892,32 +1042,37 @@ function DashboardModule({
       {/* Bottom Widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Upcoming Events */}
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-[#26342F]">چالاکی و بۆنە داهاتووەکان</h3>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#0F513E] flex items-center justify-center">
+                <CalendarDays className="w-4 h-4" />
+              </div>
+              <h3 className="text-base font-extrabold text-[#162C25]">چالاکی و بۆنە داهاتووەکان</h3>
+            </div>
             <button
               onClick={() => onNavigate('activities')}
-              className="text-xs font-bold text-[#155B49] hover:underline"
+              className="text-xs font-bold text-[#0F513E] hover:text-[#1B7A5E] px-2.5 py-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
             >
               بینینی هەمووان
             </button>
           </div>
           {upcomingEvents.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-6">هیچ چالاکییەکی داهاتوو نییە.</p>
+            <p className="text-sm text-slate-400 text-center py-8">هیچ چالاکییەکی داهاتوو نییە.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {upcomingEvents.map((ev: any) => (
                 <div
                   key={ev.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#F7F9F7] border border-[#E3EAE6]"
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F7FAF8] hover:bg-[#EFF6F2] border border-[#E6EFEA] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-bold text-[#26342F]">{ev.title}</p>
+                    <p className="text-sm font-bold text-[#162C25]">{ev.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
                       {ev.location || 'شوێن دیارینەکراوە'} • {formatDate(ev.date)}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-[#155B49] bg-white px-2.5 py-1 rounded-lg border border-[#E3EAE6]">
+                  <span className="text-xs font-bold text-[#0F513E] bg-white px-3 py-1.5 rounded-xl border border-[#DCE6E0] shadow-2xs tabular-nums">
                     {ev.time || '—'}
                   </span>
                 </div>
@@ -927,27 +1082,32 @@ function DashboardModule({
         </div>
 
         {/* Pending Tasks */}
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-[#26342F]">ئەرکە هەڵپەسێردراوەکان</h3>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#98762E] flex items-center justify-center">
+                <CheckSquare className="w-4 h-4" />
+              </div>
+              <h3 className="text-base font-extrabold text-[#162C25]">ئەرکە هەڵپەسێردراوەکان</h3>
+            </div>
             <button
               onClick={() => onNavigate('tasks_meetings')}
-              className="text-xs font-bold text-[#155B49] hover:underline"
+              className="text-xs font-bold text-[#0F513E] hover:text-[#1B7A5E] px-2.5 py-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
             >
               بینینی هەمووان
             </button>
           </div>
           {pendingTasks.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-6">هیچ ئەرکێکی تەواونەکراو نییە.</p>
+            <p className="text-sm text-slate-400 text-center py-8">هیچ ئەرکێکی تەواونەکراو نییە.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {pendingTasks.map((t: any) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#F7F9F7] border border-[#E3EAE6]"
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F7FAF8] hover:bg-[#EFF6F2] border border-[#E6EFEA] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-bold text-[#26342F]">{t.title}</p>
+                    <p className="text-sm font-bold text-[#162C25]">{t.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
                       بەرپرس: {t.assignee || 'دیارینەکراو'} • دوا مۆڵەت: {formatDate(t.deadline)}
                     </p>
@@ -963,29 +1123,36 @@ function DashboardModule({
         </div>
 
         {/* Recent Documents */}
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-[#26342F]">دوایین بەڵگەنامەکان</h3>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <Archive className="w-4 h-4" />
+              </div>
+              <h3 className="text-base font-extrabold text-[#162C25]">دوایین بەڵگەنامەکان</h3>
+            </div>
             <button
               onClick={() => onNavigate('archive')}
-              className="text-xs font-bold text-[#155B49] hover:underline"
+              className="text-xs font-bold text-[#0F513E] hover:text-[#1B7A5E] px-2.5 py-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
             >
               ئەرشیفی دیجیتاڵی
             </button>
           </div>
           {recentDocs.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-6">هیچ بەڵگەنامەیەک تۆمار نەکراوە.</p>
+            <p className="text-sm text-slate-400 text-center py-8">هیچ بەڵگەنامەیەک تۆمار نەکراوە.</p>
           ) : (
             <div className="space-y-2.5">
               {recentDocs.map((d: any) => (
                 <div
                   key={d.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#F7F9F7] border border-[#E3EAE6]"
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F7FAF8] hover:bg-[#EFF6F2] border border-[#E6EFEA] transition-colors"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <FileText className="w-4 h-4 text-[#155B49] shrink-0" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-white border border-[#DCE6E0] flex items-center justify-center text-[#0F513E] shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
                     <div>
-                      <p className="text-sm font-bold text-[#26342F]">{d.title}</p>
+                      <p className="text-sm font-bold text-[#162C25]">{d.title}</p>
                       <p className="text-xs text-slate-500">
                         {d.category} • ژمارە: {d.docNumber || '—'}
                       </p>
@@ -999,31 +1166,36 @@ function DashboardModule({
         </div>
 
         {/* Important Notifications */}
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-[#26342F]">ئاگادارکردنەوە گرنگەکان</h3>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <Bell className="w-4 h-4" />
+              </div>
+              <h3 className="text-base font-extrabold text-[#162C25]">ئاگادارکردنەوە گرنگەکان</h3>
+            </div>
             <button
               onClick={() => onNavigate('notifications')}
-              className="text-xs font-bold text-[#155B49] hover:underline"
+              className="text-xs font-bold text-[#0F513E] hover:text-[#1B7A5E] px-2.5 py-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
             >
               هەموو ئاگادارکردنەوەکان
             </button>
           </div>
           {importantNotifications.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-6">هیچ ئاگادارکردنەوەیەک نییە.</p>
+            <p className="text-sm text-slate-400 text-center py-8">هیچ ئاگادارکردنەوەیەک نییە.</p>
           ) : (
             <div className="space-y-2.5">
               {importantNotifications.map((n: any) => (
                 <div
                   key={n.id}
-                  className={`p-3 rounded-xl border ${
+                  className={`p-3.5 rounded-2xl border transition-colors ${
                     n.read
-                      ? 'bg-[#F7F9F7] border-[#E3EAE6]'
-                      : 'bg-emerald-50/60 border-emerald-200'
+                      ? 'bg-[#F7FAF8] border-[#E6EFEA]'
+                      : 'bg-emerald-50/70 border-emerald-200/80'
                   }`}
                 >
-                  <p className="text-sm font-bold text-[#26342F]">{n.title}</p>
-                  <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
+                  <p className="text-sm font-bold text-[#162C25]">{n.title}</p>
+                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{n.message}</p>
                 </div>
               ))}
             </div>
@@ -1188,7 +1360,7 @@ function MembersModule({
           {perms.canCreate && (
             <button
               onClick={openAdd}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
             >
               <Plus className="w-4 h-4" />
               زیادکردنی ئەندامی نوێ
@@ -1198,7 +1370,7 @@ function MembersModule({
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-[#E3EAE6] p-4 grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
+      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -1244,9 +1416,9 @@ function MembersModule({
           onAction={openAdd}
         />
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
           <table className="w-full text-right text-sm">
-            <thead className="bg-[#F7F9F7] border-b border-[#E3EAE6] text-slate-600">
+            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
               <tr>
                 <th className="py-3.5 px-4 font-bold">ئەندام</th>
                 <th className="py-3.5 px-4 font-bold">ژمارەی ئەندامێتی</th>
@@ -1258,7 +1430,7 @@ function MembersModule({
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
               {filtered.map((m: any) => (
-                <tr key={m.id} className="hover:bg-[#F7F9F7]/60 transition-colors">
+                <tr key={m.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       {m.photoUrl ? (
@@ -1478,7 +1650,7 @@ function MembersModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
             >
               پاشەکەوتکردن
             </button>
@@ -1616,7 +1788,7 @@ function MembersModule({
             <div className="flex justify-end gap-2 no-print">
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 چاپکردنی کارت
@@ -1717,7 +1889,7 @@ function StaffModule({
               setForm(emptyForm);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
           >
             <Plus className="w-4 h-4" />
             زیادکردنی کارمەند / خۆبەخش
@@ -1725,7 +1897,7 @@ function StaffModule({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E3EAE6] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -1758,9 +1930,9 @@ function StaffModule({
           }}
         />
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
           <table className="w-full text-right text-sm">
-            <thead className="bg-[#F7F9F7] border-b border-[#E3EAE6] text-slate-600">
+            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
               <tr>
                 <th className="py-3.5 px-4 font-bold">ناوی تەواو</th>
                 <th className="py-3.5 px-4 font-bold">جۆر</th>
@@ -1773,7 +1945,7 @@ function StaffModule({
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
               {filtered.map((s: any) => (
-                <tr key={s.id} className="hover:bg-[#F7F9F7]/60">
+                <tr key={s.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
                   <td className="py-3 px-4 font-bold text-[#26342F]">{s.fullName}</td>
                   <td className="py-3 px-4">
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#155B49]/10 text-[#155B49]">
@@ -1925,7 +2097,7 @@ function StaffModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -2050,7 +2222,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
               setForm({ name: '', manager: '', description: '' });
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
           >
             <Plus className="w-4 h-4" />
             دروستکردنی بەشی نوێ
@@ -2177,7 +2349,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -2433,7 +2605,7 @@ function ProjectsModule({
                   />
                   <button
                     onClick={addMilestone}
-                    className="px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
                   >
                     زیادکردن
                   </button>
@@ -2535,7 +2707,7 @@ function ProjectsModule({
                   />
                   <button
                     onClick={addProgressUpdate}
-                    className="px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
                   >
                     تۆمارکردن
                   </button>
@@ -2619,7 +2791,7 @@ function ProjectsModule({
               setForm({ ...emptyForm, code: generateProjectCode(projects) });
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
           >
             <Plus className="w-4 h-4" />
             دروستکردنی پڕۆژەی نوێ
@@ -2627,7 +2799,7 @@ function ProjectsModule({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E3EAE6] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -2876,7 +3048,7 @@ function ProjectsModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3002,7 +3174,7 @@ function ActivitiesModule({
                 setForm(emptyForm);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
             >
               <Plus className="w-4 h-4" />
               چالاکی نوێ
@@ -3259,7 +3431,7 @@ function ActivitiesModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3422,7 +3594,7 @@ function TasksMeetingsModule({
                   setTaskForm(emptyTask);
                   setTaskModal(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 ئەرکی نوێ
@@ -3486,7 +3658,7 @@ function TasksMeetingsModule({
                   setMeetingForm(emptyMeeting);
                   setMeetingModal(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 کۆبوونەوەی نوێ
@@ -3633,7 +3805,7 @@ function TasksMeetingsModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3729,7 +3901,7 @@ function TasksMeetingsModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3844,7 +4016,7 @@ function ArchiveModule({
               setForm({ ...emptyForm, uploadedBy: currentUser?.fullName || '' });
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
           >
             <Upload className="w-4 h-4" />
             بارکردنی بەڵگەنامە
@@ -3852,7 +4024,7 @@ function ArchiveModule({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E3EAE6] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -3880,9 +4052,9 @@ function ArchiveModule({
       {filtered.length === 0 ? (
         <EmptyState title="هیچ بەڵگەنامەیەک نەدۆزرایەوە" />
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
           <table className="w-full text-right text-sm">
-            <thead className="bg-[#F7F9F7] border-b border-[#E3EAE6] text-slate-600">
+            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
               <tr>
                 <th className="py-3.5 px-4 font-bold">ناونیشان</th>
                 <th className="py-3.5 px-4 font-bold">ژمارە</th>
@@ -3895,7 +4067,7 @@ function ArchiveModule({
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
               {filtered.map((d: any) => (
-                <tr key={d.id} className="hover:bg-[#F7F9F7]/60">
+                <tr key={d.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
                   <td className="py-3 px-4 font-bold text-[#26342F]">{d.title}</td>
                   <td className="py-3 px-4 font-mono text-xs">{d.docNumber || '—'}</td>
                   <td className="py-3 px-4 text-xs">{d.category}</td>
@@ -4076,7 +4248,7 @@ function ArchiveModule({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -4229,7 +4401,7 @@ function ReportsModule({
           </button>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             چاپکردن / PDF
@@ -4496,15 +4668,15 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                 });
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               دروستکردنی هەژماری نوێ
             </button>
           </div>
-          <div className="bg-white rounded-2xl border border-[#E3EAE6] overflow-x-auto">
+          <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="bg-[#F7F9F7] border-b border-[#E3EAE6] text-slate-600">
+              <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
                 <tr>
                   <th className="py-3 px-4 font-bold">ناوی تەواو</th>
                   <th className="py-3 px-4 font-bold">ئیمەیڵ</th>
@@ -4543,7 +4715,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
       )}
 
       {tab === 'roles' && (
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
           <table className="w-full text-right text-xs">
             <thead className="bg-[#F7F9F7] border-b border-[#E3EAE6]">
               <tr>
@@ -4696,7 +4868,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#155B49] text-white text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -4837,7 +5009,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#155B49] hover:bg-[#218568] text-white text-sm font-bold"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
             >
               پاشەکەوتکردنی ڕێکخستنەکان
             </button>
@@ -5054,21 +5226,11 @@ export default function App() {
     [notifications]
   );
 
+  const activeNavItem = NAV_ITEMS.find((i: any) => i.id === activeModule);
+  const ActiveNavIcon = activeNavItem?.icon || LayoutDashboard;
+
   return (
     <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap');
-        html, body, #root {
-          font-family: 'Noto Sans Arabic', sans-serif;
-          background-color: #F7F9F7;
-          color: #26342F;
-        }
-        @media print {
-          .no-print { display: none !important; }
-          body { background: #FFFFFF !important; }
-        }
-      `}</style>
-
       {!currentUser ? (
         <LoginScreen
           orgSettings={orgSettings}
@@ -5078,81 +5240,99 @@ export default function App() {
           loadingAuth={!authReady}
         />
       ) : (
-        <div dir="rtl" lang="ckb" className="min-h-screen flex bg-[#F7F9F7] text-[#26342F]">
+        <div dir="rtl" lang="ckb" className="min-h-screen flex bg-[#F3F6F4] text-[#1A2E28]">
           {/* Mobile Overlay */}
           {sidebarOpen && (
             <div
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 bg-black/40 z-30 lg:hidden no-print"
+              className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-30 lg:hidden no-print animate-fade-in"
             />
           )}
 
           {/* Right Sidebar */}
           <aside
-            className={`fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-[#155B49] text-white flex flex-col transition-transform duration-200 no-print ${
+            className={`fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-gradient-to-b from-[#0B3A2D] via-[#0F4939] to-[#082A20] text-white flex flex-col border-l border-white/10 shadow-xl transition-transform duration-300 ease-out no-print ${
               sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
             }`}
           >
             <div className="p-5 border-b border-white/10 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <OrgLogo logoUrl={orgSettings.logoUrl} size="sm" showLabel={false} />
-                <div>
-                  <h1 className="font-extrabold text-sm leading-tight">
+                <div className="min-w-0">
+                  <h1 className="font-extrabold text-sm leading-tight truncate">
                     {orgSettings.orgName || 'ڕێکخراوی ژیار'}
                   </h1>
-                  <p className="text-[11px] text-emerald-200">
+                  <p className="text-[11px] text-[#E6CE95] font-medium truncate mt-0.5">
                     {orgSettings.branchName || 'لقی ڕاپەڕین'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="lg:hidden p-1 rounded-lg hover:bg-white/10"
+                className="lg:hidden p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-              {NAV_ITEMS.map((item: any) => {
-                const Icon = item.icon;
-                const active = activeModule === item.id;
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4 sidebar-scroll">
+              {NAV_GROUPS.map((group: string) => {
+                const groupItems = NAV_ITEMS.filter((i: any) => i.group === group);
                 return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setActiveModule(item.id);
-                      setSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      active
-                        ? 'bg-white text-[#155B49] font-bold shadow-xs'
-                        : 'text-emerald-50 hover:bg-white/10'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      {item.label}
-                    </span>
-                    {item.id === 'notifications' && unreadCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C7A45B] text-[#26342F]">
-                        {unreadCount}
-                      </span>
-                    )}
-                  </button>
+                  <div key={group}>
+                    <p className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-emerald-200/60">
+                      {group}
+                    </p>
+                    <div className="space-y-1">
+                      {groupItems.map((item: any) => {
+                        const Icon = item.icon;
+                        const active = activeModule === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => {
+                              setActiveModule(item.id);
+                              setSidebarOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
+                              active
+                                ? 'bg-white/14 text-white font-bold ring-1 ring-white/15 shadow-sm border-r-3 border-[#D8B970]'
+                                : 'text-emerald-50/80 hover:text-white hover:bg-white/8 font-medium'
+                            }`}
+                          >
+                            <span className="flex items-center gap-3">
+                              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E8CE8E]' : 'text-emerald-200/75'}`} />
+                              {item.label}
+                            </span>
+                            {item.id === 'notifications' && unreadCount > 0 && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#D8B970] text-[#112A22] tabular-nums">
+                                {unreadCount}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </nav>
 
-            <div className="p-4 border-t border-white/10">
-              <div className="flex items-center justify-between gap-2">
-                <div className="truncate">
-                  <p className="text-xs font-bold truncate">{currentUser.fullName}</p>
-                  <p className="text-[11px] text-emerald-200 truncate">{currentUser.role}</p>
+            <div className="p-3.5 border-t border-white/10">
+              <div className="p-3 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#D8B970] to-[#B59044] text-[#0E2C23] font-extrabold text-sm flex items-center justify-center shrink-0">
+                    {(currentUser.fullName || 'ب')[0]}
+                    <span className="absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0D3C2F]" />
+                  </div>
+                  <div className="truncate">
+                    <p className="text-xs font-bold truncate text-white">{currentUser.fullName}</p>
+                    <p className="text-[10px] text-emerald-200/80 truncate">{currentUser.role}</p>
+                  </div>
                 </div>
                 <button
                   onClick={() => setCurrentUser(null)}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-rose-500/80 transition-colors"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-rose-500/90 text-white transition-colors cursor-pointer shrink-0"
                   title="چوونەدەرەوە"
                 >
                   <LogOut className="w-4 h-4" />
@@ -5163,42 +5343,55 @@ export default function App() {
 
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col min-w-0">
-            {/* Top Bar */}
-            <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-[#E3EAE6] px-4 sm:px-6 py-3 flex items-center justify-between no-print">
+            {/* Sticky Frosted Glass Top Bar */}
+            <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-[#E2EAE5]/80 px-4 sm:px-7 py-3.5 flex items-center justify-between no-print">
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="lg:hidden p-2 rounded-xl border border-[#E3EAE6] text-[#26342F]"
+                  className="lg:hidden p-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F6F4] text-[#1A2E28] cursor-pointer"
                 >
                   <Menu className="w-5 h-5" />
                 </button>
-                <span className="text-sm font-bold text-[#155B49]">
-                  {NAV_ITEMS.find((i: any) => i.id === activeModule)?.label}
-                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#EDF5F1] text-[#0F513E] hidden sm:flex items-center justify-center">
+                  <ActiveNavIcon className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-sm sm:text-base font-extrabold text-[#162C25] block leading-tight">
+                    {activeNavItem?.label}
+                  </span>
+                  <span className="text-[11px] text-slate-400 hidden sm:block">
+                    {orgSettings.orgName || 'ڕێکخراوی ژیار'} — {orgSettings.branchName || 'لقی ڕاپەڕین'}
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <button
                   onClick={() => setActiveModule('notifications')}
-                  className="relative p-2 rounded-xl border border-[#E3EAE6] hover:bg-[#F7F9F7] text-[#26342F]"
+                  className="relative p-2.5 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F7F5] text-[#1A2E28] transition-colors cursor-pointer"
                   aria-label="ئاگادارکردنەوەکان"
                 >
                   <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
                       {unreadCount}
                     </span>
                   )}
                 </button>
-                <div className="hidden sm:block text-left">
-                  <p className="text-xs font-bold text-[#26342F]">{currentUser.fullName}</p>
-                  <p className="text-[11px] text-slate-500">{currentUser.role}</p>
+                <div className="hidden sm:flex items-center gap-2.5 pr-2.5 border-r border-[#E2EAE5]">
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-[#162C25]">{currentUser.fullName}</p>
+                    <p className="text-[11px] text-slate-500">{currentUser.role}</p>
+                  </div>
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F513E] to-[#1D785E] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    {(currentUser.fullName || 'ب')[0]}
+                  </div>
                 </div>
               </div>
             </header>
 
             {/* Module View */}
-            <main className="p-4 sm:p-6 flex-1 max-w-7xl w-full mx-auto">
+            <main className="p-4 sm:p-6 lg:p-7 flex-1 max-w-[1400px] w-full mx-auto">
               {activeModule === 'dashboard' && (
                 <DashboardModule
                   members={members}
@@ -5208,6 +5401,8 @@ export default function App() {
                   documents={documents}
                   tasks={tasks}
                   notifications={notifications}
+                  currentUser={currentUser}
+                  orgSettings={orgSettings}
                   onNavigate={setActiveModule}
                 />
               )}
@@ -5397,18 +5592,20 @@ export default function App() {
       )}
 
       {/* Toast Notifications */}
-      <div className="fixed bottom-4 left-4 z-[70] space-y-2 no-print" dir="rtl">
+      <div className="fixed bottom-5 left-5 z-[70] space-y-2.5 no-print" dir="rtl">
         {toasts.map((t: any) => (
           <div
             key={t.id}
-            className={`px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white flex items-center gap-2 ${
-              t.type === 'error' ? 'bg-rose-600' : 'bg-[#155B49]'
+            className={`px-4 py-3 rounded-2xl shadow-xl backdrop-blur-md border text-sm font-bold text-white flex items-center gap-2.5 animate-modal-pop ${
+              t.type === 'error'
+                ? 'bg-rose-600/95 border-rose-400/40'
+                : 'bg-[#0F4C3A]/95 border-emerald-400/30'
             }`}
           >
             {t.type === 'error' ? (
               <AlertTriangle className="w-4 h-4 shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#E8CE8E]" />
             )}
             {t.message}
           </div>
