@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -48,7 +48,6 @@ import {
   ChevronLeft,
   ChevronRight,
   UserPlus,
-  Briefcase,
   RefreshCw,
   Info,
   Sparkles,
@@ -57,7 +56,9 @@ import {
   CalendarCheck,
   MessageSquarePlus,
   MessageSquare,
+  MessageCircle,
   FileSpreadsheet,
+  FileText,
   Smartphone,
 } from 'lucide-react';
 import {
@@ -79,6 +80,8 @@ import { hashPassword, verifyPassword } from './utils/auth';
 import {
   parseMembersFile,
   downloadMembersExcelTemplate,
+  exportMembersWorkbook,
+  exportDepartmentMembersToPdf,
 } from './utils/importMembers';
 import type { ImportedMemberRow } from './utils/importMembers';
 import {
@@ -89,6 +92,7 @@ import {
   AdminFeedbackModule,
   PwaInstallModal,
 } from './components/MemberPortal';
+import { ChatModule, GENERAL_CHAT_ID } from './components/ChatModule';
 
 // ============================================================================
 // FIREBASE INITIALIZATION (OUTSIDE COMPONENT - MANDATORY PATTERN)
@@ -130,18 +134,19 @@ const MEMBER_NAV_ITEMS = [
   { id: 'member_home', label: 'سەرەتا', icon: Home },
   { id: 'member_profile', label: 'پڕۆفایلی من', icon: UserCircle },
   { id: 'member_activities', label: 'ڕاپۆرتی چالاکییەکان', icon: CalendarCheck },
+  { id: 'chat', label: 'گفتوگۆ', icon: MessageCircle },
   { id: 'member_feedback', label: 'فیدباک و پێشنیار', icon: MessageSquarePlus },
 ];
 
 const ADMIN_NAV_ITEMS = [
   { id: 'dashboard', label: 'داشبۆرد', icon: LayoutDashboard, group: 'بەڕێوەبردن' },
-  { id: 'members', label: 'ئەندامان', icon: Users, group: 'سەرچاوە مرۆییەکان' },
-  { id: 'staff', label: 'کارمەندان و خۆبەخشان', icon: UserCheck, group: 'سەرچاوە مرۆییەکان' },
-  { id: 'departments', label: 'بەشەکان', icon: Building2, group: 'سەرچاوە مرۆییەکان' },
+  { id: 'members', label: 'ئەندامان', icon: Users, group: 'ئەندامان و بەشەکان' },
+  { id: 'departments', label: 'بەشەکان', icon: Building2, group: 'ئەندامان و بەشەکان' },
   { id: 'activities', label: 'چالاکی و بۆنەکان', icon: CalendarDays, group: 'چالاکی و ئەرکەکان' },
   { id: 'tasks_meetings', label: 'ئەرک و کۆبوونەوەکان', icon: CheckSquare, group: 'چالاکی و ئەرکەکان' },
   { id: 'archive', label: 'ئەرشیفی دیجیتاڵی', icon: Archive, group: 'ئەرشیف و شیکاری' },
   { id: 'reports', label: 'ڕاپۆرت و شیکارییەکان', icon: BarChart3, group: 'ئەرشیف و شیکاری' },
+  { id: 'chat', label: 'گفتوگۆ', icon: MessageCircle, group: 'پەیوەندی و ئاگادارکردنەوە' },
   { id: 'feedback_admin', label: 'فیدباک', icon: MessageSquare, group: 'پەیوەندی و ئاگادارکردنەوە' },
   { id: 'notifications', label: 'ئاگادارکردنەوەکان', icon: Bell, group: 'پەیوەندی و ئاگادارکردنەوە' },
   { id: 'users', label: 'بەکارهێنەران و دەسەڵاتەکان', icon: ShieldCheck, group: 'کارگێڕی سیستەم' },
@@ -152,7 +157,7 @@ const ALL_ADMIN_MODULE_IDS = ADMIN_NAV_ITEMS.map((i: any) => i.id);
 
 const ADMIN_NAV_GROUPS = [
   'بەڕێوەبردن',
-  'سەرچاوە مرۆییەکان',
+  'ئەندامان و بەشەکان',
   'چالاکی و ئەرکەکان',
   'ئەرشیف و شیکاری',
   'پەیوەندی و ئاگادارکردنەوە',
@@ -165,22 +170,22 @@ const DEFAULT_ROLE_MODULES: Record<string, string[]> = {
   'جێگری بەرپرس': [
     'dashboard',
     'members',
-    'staff',
     'departments',
     'activities',
     'tasks_meetings',
     'archive',
     'reports',
+    'chat',
     'feedback_admin',
     'notifications',
   ],
   'کارگێڕی': [
     'dashboard',
     'members',
-    'staff',
     'departments',
     'tasks_meetings',
     'archive',
+    'chat',
     'feedback_admin',
     'notifications',
   ],
@@ -189,6 +194,7 @@ const DEFAULT_ROLE_MODULES: Record<string, string[]> = {
     'activities',
     'tasks_meetings',
     'reports',
+    'chat',
     'notifications',
   ],
   'ئەندام': [],
@@ -262,17 +268,16 @@ const DEFAULT_ROLE_PERMISSIONS: Record<string, any> = {
 };
 
 const PERMISSION_LABELS: { key: string; label: string }[] = [
-  { key: 'canCreate', label: 'زیادکردنی تۆمار و هاوردەکردن' },
+  { key: 'canCreate', label: 'زیادکردنی تۆمار، هاوردەکردن و دروستکردنی گرووپی گفتوگۆ' },
   { key: 'canEdit', label: 'دەستکاریکردن و وەڵامدانەوە' },
   { key: 'canDelete', label: 'سڕینەوەی تۆمارەکان' },
-  { key: 'canExport', label: 'هەناردەکردنی ئێکسڵ و چاپکردن' },
+  { key: 'canExport', label: 'هەناردەکردنی Excel و PDF و چاپکردن' },
   { key: 'canManageUsers', label: 'بەڕێوەبردنی بەکارهێنەران و دەسەڵاتەکان' },
   { key: 'canManageSettings', label: 'دەستکاری ڕێکخستنەکانی سیستەم' },
   { key: 'canViewConfidential', label: 'بینینی بەڵگەنامە زۆر نهێنییەکان' },
 ];
 
 const MEMBER_STATUSES = ['چالاک', 'ناچالاک', 'هەڵپەسێردراو'];
-const MEMBER_TYPES = ['ئەندامی هەمیشەیی', 'ئەندامی هاوکار', 'ئەندامی فەخری'];
 
 const DOCUMENT_CATEGORIES = [
   'نووسراوی هاتوو',
@@ -632,11 +637,12 @@ function StatCard({ title, value, icon: Icon, accent = 'green', subtitle }: any)
 }
 
 // ============================================================================
-// LOGIN / EMAIL REGISTRATION SCREEN (KURDISH SORANI)
+// FULL-SCREEN LOGIN / EMAIL REGISTRATION SCREEN (پڕ بە شاشەی کۆمپیوتەر)
 // ============================================================================
 function LoginScreen({
   orgSettings,
   users,
+  departments,
   onLogin,
   onRegisterMember,
   loadingAuth,
@@ -649,6 +655,7 @@ function LoginScreen({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -668,7 +675,7 @@ function LoginScreen({
     try {
       if (mode === 'register') {
         if (!fullName.trim()) {
-          setError('تکایە ناوی تەواو بنووسە.');
+          setError('تکایە ناوی سیانی بنووسە.');
           setSubmitting(false);
           return;
         }
@@ -692,6 +699,7 @@ function LoginScreen({
           fullName: fullName.trim(),
           email: cleanEmail,
           phone: phone.trim(),
+          departmentId,
           password: password.trim(),
         });
       } else {
@@ -711,96 +719,96 @@ function LoginScreen({
     <div
       dir="rtl"
       lang="ckb"
-      className="min-h-screen bg-[#EEF3F0] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden"
+      className="min-h-screen w-full bg-white grid grid-cols-1 lg:grid-cols-12"
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#155B49]/12 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#C7A45B]/15 blur-3xl" />
+      {/* Right Full-Height Brand Panel (50% Desktop Viewport) */}
+      <div className="lg:col-span-6 bg-gradient-to-br from-[#082E24] via-[#0F4D3C] to-[#1A7359] text-white p-8 sm:p-12 xl:p-16 flex flex-col justify-between relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-10"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.8) 1px, transparent 0)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#C7A45B]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-24 w-96 h-96 rounded-full bg-emerald-300/10 blur-3xl" />
 
-      <div className="relative w-full max-w-5xl bg-white rounded-[2rem] border border-[#DCE6E0] shadow-[0_24px_60px_-20px_rgba(12,50,38,0.18)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-6 bg-gradient-to-br from-[#0B3B2E] via-[#11503F] to-[#1A6B54] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-10"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.75) 1px, transparent 0)',
-              backgroundSize: '24px 24px',
-            }}
-          />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[#C7A45B]/20 blur-3xl" />
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-2 mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-semibold text-[#E9D19B]">
-                <Sparkles className="w-3.5 h-3.5" />
-                سیستەمی کارگێڕی دیجیتاڵی • Zhyar OS
-              </div>
-              {!isInstalled && (
-                <button
-                  type="button"
-                  onClick={onOpenInstall}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D8B970] hover:bg-[#E5C983] text-[#112A22] text-[11px] font-extrabold transition-colors cursor-pointer"
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  دابەزاندنی ئەپ
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-4 mb-6">
-              <div className="p-1.5 rounded-2xl bg-white/10 backdrop-blur-md ring-1 ring-white/20">
-                <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-                  {orgSettings.orgName || 'ڕێکخراوی ژیار'}
-                </h1>
-                <p className="text-sm text-emerald-100/90 font-medium mt-1">
-                  {orgSettings.branchName || 'لقی ڕاپەڕین'}
-                </p>
-              </div>
-            </div>
-
-            <p className="text-sm text-emerald-50/85 leading-relaxed max-w-md">
-              پلاتفۆرمێکی یەکگرتوو بۆ ئەندامان و بەڕێوەبردنی کارگێڕی؛ ئەندامان لە ڕێگەی ئیمەیڵەوە هەژمار دروست دەکەن و پڕۆفایل، چالاکییە ئەنجامدراوەکان و فیدباکی خۆیان بەڕێوەدەبەن.
-            </p>
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-semibold text-[#EAD39C]">
+            <Sparkles className="w-3.5 h-3.5" />
+            سیستەمی کارگێڕی دیجیتاڵی • Zhyar OS
           </div>
-
-          <div className="relative z-10 grid grid-cols-3 gap-3 mt-8 pt-6 border-t border-white/15">
-            <div className="p-3 rounded-2xl bg-white/8 border border-white/10 backdrop-blur-xs">
-              <p className="text-base font-extrabold text-[#E9D19B]">ئەندامان</p>
-              <p className="text-[11px] text-emerald-100/85 mt-0.5">پۆرتاڵی تایبەت</p>
-            </div>
-            <div className="p-3 rounded-2xl bg-white/8 border border-white/10 backdrop-blur-xs">
-              <p className="text-base font-extrabold text-[#E9D19B]">دەسەڵات</p>
-              <p className="text-[11px] text-emerald-100/85 mt-0.5">کۆنتڕۆڵی ورد</p>
-            </div>
-            <div className="p-3 rounded-2xl bg-white/8 border border-white/10 backdrop-blur-xs">
-              <p className="text-base font-extrabold text-[#E9D19B]">PWA ئەپ</p>
-              <p className="text-[11px] text-emerald-100/85 mt-0.5">مۆبایل و کۆمپیوتەر</p>
-            </div>
-          </div>
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={onOpenInstall}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#D8B970] hover:bg-[#E5C983] text-[#112A22] text-xs font-extrabold transition-colors cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              دابەزاندنی ئەپ
+            </button>
+          )}
         </div>
 
-        <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center">
-          <div className="mb-5">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
-              {mode === 'register' ? 'دروستکردنی هەژمار بە ئیمەیڵ' : 'چوونەژوورەوە بۆ سیستەم'}
+        <div className="relative z-10 my-10 lg:my-0 max-w-xl">
+          <div className="flex items-center gap-5 mb-7">
+            <div className="p-2 rounded-3xl bg-white/10 backdrop-blur-md ring-1 ring-white/20 shadow-lg">
+              <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
+            </div>
+            <div>
+              <h1 className="text-3xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight">
+                {orgSettings.orgName || 'ڕێکخراوی ژیار'}
+              </h1>
+              <p className="text-base sm:text-lg text-[#EBD49B] font-semibold mt-1.5">
+                {orgSettings.branchName || 'لقی ڕاپەڕین'}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
+            پلاتفۆرمێکی سەردەمیانە و یەکگرتوو بۆ ئەندامان و کارگێڕی ڕێکخراو؛ تۆمارکردنی هەژمار بە ئیمەیڵ، هەڵبژاردنی بەش، ڕاپۆرتی چالاکییەکان، گفتوگۆی ڕاستەوخۆ و فیدباک لە یەک شوێندا.
+          </p>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-3 gap-3.5 pt-6 border-t border-white/15">
+          <div className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-xs">
+            <p className="text-base sm:text-lg font-extrabold text-[#EAD39C]">بەش و ئەندام</p>
+            <p className="text-xs text-emerald-100/85 mt-0.5">بەڕێوەبردنی تەواو</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-xs">
+            <p className="text-base sm:text-lg font-extrabold text-[#EAD39C]">گفتوگۆ</p>
+            <p className="text-xs text-emerald-100/85 mt-0.5">گشتی و گرووپ</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-xs">
+            <p className="text-base sm:text-lg font-extrabold text-[#EAD39C]">PWA ئەپ</p>
+            <p className="text-xs text-emerald-100/85 mt-0.5">مۆبایل و کۆمپیوتەر</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Left Full-Height Form Panel (50% Desktop Viewport) */}
+      <div className="lg:col-span-6 bg-[#F8FBF9] p-6 sm:p-12 xl:p-16 flex items-center justify-center overflow-y-auto">
+        <div className="w-full max-w-lg">
+          <div className="mb-7">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#162C25]">
+              {mode === 'register' ? 'خۆتۆمارکردنی ئەندام بە ئیمەیڵ' : 'چوونەژوورەوە بۆ سیستەم'}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1.5">
               {mode === 'register'
-                ? 'وەک ئەندام هەژمار دروست بکە بۆ بینینی پڕۆفایل و چالاکییەکانت'
-                : 'ئیمەیڵ و وشەی نهێنی هەژمارەکەت بنووسە'}
+                ? 'زانیارییەکانت بنووسە و بەشەکەت هەڵبژێرە بۆ دروستکردنی هەژمار'
+                : 'ئیمەیڵ و وشەی نهێنی هەژمارەکەت بنووسە بۆ چوونەژوورەوە'}
             </p>
           </div>
 
-          <div className="flex rounded-2xl bg-[#F2F6F4] p-1.5 border border-[#E2EAE5] mb-5">
+          <div className="flex rounded-2xl bg-[#EBF1EE] p-1.5 border border-[#DCE6E0] mb-6">
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 setError('');
               }}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 mode === 'login'
                   ? 'bg-white text-[#0F513E] shadow-sm ring-1 ring-black/5'
                   : 'text-slate-500 hover:text-[#162C25]'
@@ -814,64 +822,83 @@ function LoginScreen({
                 setMode('register');
                 setError('');
               }}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 mode === 'register'
                   ? 'bg-white text-[#0F513E] shadow-sm ring-1 ring-black/5'
                   : 'text-slate-500 hover:text-[#162C25]'
               }`}
             >
-              تۆمارکردنی هەژمار
+              خۆتۆمارکردن (هەژماری نوێ)
             </button>
           </div>
 
           {users.length === 0 && (
-            <div className="mb-4 p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-900 text-xs leading-relaxed">
+            <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs leading-relaxed">
               یەکەمین هەژمار کە تۆمار دەکرێت بە شێوەی خۆکار دەسەڵاتی{' '}
               <strong>بەڕێوەبەری سیستەم</strong>ی پێدەدرێت.
             </div>
           )}
 
           {error && (
-            <div className="mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+            <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-bold text-[#1E352D] mb-1">
-                    ناوی تەواو *
+                  <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                    ناوی سیانی *
                   </label>
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e: any) => setFullName(e.target.value)}
-                    placeholder="بۆ نموونە: ئارام محەمەد"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white text-sm"
+                    placeholder="بۆ نموونە: ئارام محەمەد عەلی"
+                    className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm"
                     required
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#1E352D] mb-1">
-                    ژمارە مۆبایل (ئارەزوومەندانە)
-                  </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e: any) => setPhone(e.target.value)}
-                    placeholder="0750xxxxxxx"
-                    className="w-full px-4 py-2.5 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white text-sm text-left"
-                    dir="ltr"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                      ژ.مۆبایل
+                    </label>
+                    <input
+                      type="text"
+                      value={phone}
+                      onChange={(e: any) => setPhone(e.target.value)}
+                      placeholder="0750xxxxxxx"
+                      className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                      ئەندامی بەش
+                    </label>
+                    <select
+                      value={departmentId}
+                      onChange={(e: any) => setDepartmentId(e.target.value)}
+                      className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm"
+                    >
+                      <option value="">هەڵبژاردنی بەش...</option>
+                      {departments.map((d: any) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#1E352D] mb-1">
+              <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
                 ئیمەیڵ *
               </label>
               <input
@@ -879,43 +906,45 @@ function LoginScreen({
                 value={email}
                 onChange={(e: any) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full px-4 py-2.5 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white text-sm text-left"
+                className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
                 dir="ltr"
                 required
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#1E352D] mb-1">
-                وشەی نهێنی *
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e: any) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white text-sm text-left"
-                dir="ltr"
-                required
-              />
-            </div>
-
-            {mode === 'register' && (
+            <div className={mode === 'register' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' : ''}>
               <div>
-                <label className="block text-xs font-bold text-[#1E352D] mb-1">
-                  دووبارەکردنەوەی وشەی نهێنی *
+                <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                  وشەی نهێنی *
                 </label>
                 <input
                   type="password"
-                  value={confirmPassword}
-                  onChange={(e: any) => setConfirmPassword(e.target.value)}
+                  value={password}
+                  onChange={(e: any) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-2.5 rounded-2xl border border-[#DCE6E0] bg-[#FAFCFB] focus:bg-white text-sm text-left"
+                  className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
                   dir="ltr"
                   required
                 />
               </div>
-            )}
+
+              {mode === 'register' && (
+                <div>
+                  <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                    دووبارەکردنەوەی وشەی نهێنی *
+                  </label>
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e: any) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
+                    dir="ltr"
+                    required
+                  />
+                </div>
+              )}
+            </div>
 
             <button
               type="submit"
@@ -940,13 +969,13 @@ function LoginScreen({
 // ============================================================================
 function DashboardModule({
   members,
-  staff,
   departments,
   activities,
   documents,
   tasks,
   feedbacks,
   notifications,
+  unreadChatCount,
   currentUser,
   orgSettings,
   onNavigate,
@@ -955,14 +984,17 @@ function DashboardModule({
   const openTasksCount = tasks.filter((t: any) => t.status !== 'تەواوبوو').length;
   const newFeedbackCount = feedbacks.filter((f: any) => f.status === 'نوێ' || !f.status).length;
 
-  const memberTypeData = useMemo(
-    () =>
-      MEMBER_TYPES.map((t: string) => ({
-        جۆر: t,
-        ژمارە: members.filter((m: any) => m.membershipType === t).length,
-      })),
-    [members]
-  );
+  const deptMembersChartData = useMemo(() => {
+    const rows = departments.map((d: any) => ({
+      بەش: d.name?.length > 14 ? d.name.slice(0, 14) + '...' : d.name || 'بەش',
+      ئەندامان: members.filter((m: any) => m.departmentId === d.id).length,
+    }));
+    const unassigned = members.filter((m: any) => !m.departmentId).length;
+    if (unassigned > 0 || rows.length === 0) {
+      rows.push({ بەش: 'دیارینەکراو', ئەندامان: unassigned });
+    }
+    return rows;
+  }, [departments, members]);
 
   const monthlyActivitiesData = useMemo(() => {
     const counts = Array(12).fill(0);
@@ -1024,7 +1056,7 @@ function DashboardModule({
               بەخێربێیتەوە، {currentUser?.fullName || 'بەڕێوەبەر'}
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/85 mt-1">
-              پوختەی زیندووی ئەندامان، چالاکییەکان، فیدباک و کارگێڕی ئەمڕۆ ({today})
+              پوختەی زیندووی ئەندامان، بەشەکان، چالاکی، گفتوگۆ و فیدباک ({today})
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1036,18 +1068,18 @@ function DashboardModule({
               ئەندامان
             </button>
             <button
-              onClick={() => onNavigate('feedback_admin')}
+              onClick={() => onNavigate('chat')}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              گفتوگۆ {unreadChatCount > 0 ? `(${unreadChatCount})` : ''}
+            </button>
+            <button
+              onClick={() => onNavigate('feedback_admin')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D2B065] hover:bg-[#DFBE76] text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
               فیدباک ({newFeedbackCount})
-            </button>
-            <button
-              onClick={() => onNavigate('reports')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D2B065] hover:bg-[#DFBE76] text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
-            >
-              <BarChart3 className="w-4 h-4" />
-              ڕاپۆرتەکان
             </button>
           </div>
         </div>
@@ -1056,12 +1088,12 @@ function DashboardModule({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="کۆی ئەندامان" value={members.length} icon={Users} />
         <StatCard title="ئەندامانی چالاک" value={activeMembers} icon={UserCheck} accent="teal" />
-        <StatCard title="کارمەندان و خۆبەخشان" value={staff.length} icon={Briefcase} accent="gold" />
-        <StatCard title="بەشەکانی لق" value={departments.length} icon={Building2} />
-        <StatCard title="کۆی چالاکییەکان" value={activities.length} icon={CalendarDays} accent="teal" />
+        <StatCard title="بەشەکانی لق" value={departments.length} icon={Building2} accent="gold" />
+        <StatCard title="کۆی چالاکییەکان" value={activities.length} icon={CalendarDays} />
         <StatCard title="ئەرکە تەواونەکراوەکان" value={openTasksCount} icon={Clock} accent="gold" />
-        <StatCard title="بەڵگەنامە ئەرشیفکراوەکان" value={documents.length} icon={Archive} />
-        <StatCard title="فیدباکە نوێیەکان" value={newFeedbackCount} icon={MessageSquare} accent="teal" />
+        <StatCard title="بەڵگەنامە ئەرشیفکراوەکان" value={documents.length} icon={Archive} accent="teal" />
+        <StatCard title="فیدباکە نوێیەکان" value={newFeedbackCount} icon={MessageSquare} />
+        <StatCard title="نامە نەخوێنراوەکانی گفتوگۆ" value={unreadChatCount} icon={MessageCircle} accent="teal" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1069,17 +1101,17 @@ function DashboardModule({
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="text-base font-extrabold text-[#162C25]">
-                دابەشبوونی ئەندامان بەپێی جۆر
+                دابەشبوونی ئەندامان بەپێی بەشەکان
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">پێکهاتەی ئەندامانی تۆمارکراو</p>
+              <p className="text-xs text-slate-400 mt-0.5">ژمارەی ئەندامان لە هەر بەشێکدا</p>
             </div>
             <span className="px-2.5 py-1 rounded-lg bg-[#F2F7F4] text-[#0F513E] text-xs font-bold">
-              {members.length} ئەندام
+              {departments.length} بەش
             </span>
           </div>
           <div className="h-64 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={memberTypeData} barSize={38}>
+              <BarChart data={deptMembersChartData} barSize={34}>
                 <defs>
                   <linearGradient id="zhyarBarGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#1B7A5E" />
@@ -1087,7 +1119,7 @@ function DashboardModule({
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EBF1EE" />
-                <XAxis dataKey="جۆر" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#52665F' }} />
+                <XAxis dataKey="بەش" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#52665F' }} />
                 <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
                 <Tooltip
                   cursor={{ fill: '#F4F8F6' }}
@@ -1098,7 +1130,7 @@ function DashboardModule({
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="ژمارە" fill="url(#zhyarBarGrad)" radius={[10, 10, 4, 4]} />
+                <Bar dataKey="ئەندامان" fill="url(#zhyarBarGrad)" radius={[10, 10, 4, 4]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1302,10 +1334,11 @@ function DashboardModule({
 }
 
 // ============================================================================
-// MODULE 2: MEMBERS MANAGEMENT (ئەندامان)
+// MODULE 2: MEMBERS MANAGEMENT (ئەندامان — هەموو ٩ خانەکە + ئەندامی بەش + Excel/Word)
 // ============================================================================
 function MembersModule({
   members,
+  departments,
   activities,
   orgSettings,
   perms,
@@ -1314,36 +1347,48 @@ function MembersModule({
   onDelete,
   onToast,
 }: any) {
-  const [importOpen, setImportOpen] = useState(false);
-  const [importRows, setImportRows] = useState<ImportedMemberRow[]>([]);
-  const [selectedImportIdx, setSelectedImportIdx] = useState<number[]>([]);
-  const [importLoading, setImportLoading] = useState(false);
-  const [importError, setImportError] = useState('');
-  const [importFileName, setImportFileName] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('هەمووان');
-  const [typeFilter, setTypeFilter] = useState('هەمووان');
+  const [deptFilter, setDeptFilter] = useState('هەمووان');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [viewingProfile, setViewingProfile] = useState<any>(null);
   const [printingCard, setPrintingCard] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
 
+  const [importOpen, setImportOpen] = useState(false);
+  const [importRows, setImportRows] = useState<ImportedMemberRow[]>([]);
+  const [selectedImportIdx, setSelectedImportIdx] = useState<number[]>([]);
+  const [importLoading, setImportLoading] = useState(false);
+  const [importError, setImportError] = useState('');
+  const [importFileName, setImportFileName] = useState('');
+
   const emptyForm = {
     fullName: '',
     phone: '',
     email: '',
-    birthDate: '',
-    gender: 'نێر',
+    departmentId: '',
+    zhyarRole: '',
     address: '',
+    birthDate: '',
+    certificate: '',
+    specialty: '',
+    occupationWorkplace: '',
+    joiningYear: String(new Date().getFullYear()),
     membershipNumber: '',
-    membershipType: MEMBER_TYPES[0],
-    joiningDate: new Date().toISOString().split('T')[0],
     status: 'چالاک',
     notes: '',
     photoUrl: '',
   };
   const [form, setForm] = useState<any>(emptyForm);
+
+  const getDeptName = useCallback(
+    (id?: string) => {
+      if (!id) return 'دیارینەکراوە';
+      return departments.find((d: any) => d.id === id)?.name || 'دیارینەکراوە';
+    },
+    [departments]
+  );
 
   const filtered = useMemo(() => {
     return members.filter((m: any) => {
@@ -1352,12 +1397,16 @@ function MembersModule({
         !q ||
         (m.fullName || '').toLowerCase().includes(q) ||
         (m.membershipNumber || '').toLowerCase().includes(q) ||
-        (m.phone || '').includes(q);
+        (m.phone || '').includes(q) ||
+        (m.zhyarRole || '').toLowerCase().includes(q) ||
+        (m.specialty || '').toLowerCase().includes(q);
       const matchStatus = statusFilter === 'هەمووان' || m.status === statusFilter;
-      const matchType = typeFilter === 'هەمووان' || m.membershipType === typeFilter;
-      return matchSearch && matchStatus && matchType;
+      const matchDept =
+        deptFilter === 'هەمووان' ||
+        (deptFilter === '__unassigned__' ? !m.departmentId : m.departmentId === deptFilter);
+      return matchSearch && matchStatus && matchDept;
     });
-  }, [members, search, statusFilter, typeFilter]);
+  }, [members, search, statusFilter, deptFilter]);
 
   const openAdd = () => {
     setEditing(null);
@@ -1370,7 +1419,13 @@ function MembersModule({
 
   const openEdit = (member: any) => {
     setEditing(member);
-    setForm({ ...emptyForm, ...member });
+    setForm({
+      ...emptyForm,
+      ...member,
+      joiningYear:
+        member.joiningYear ||
+        (member.joiningDate ? String(member.joiningDate).slice(0, 4) : String(new Date().getFullYear())),
+    });
     setModalOpen(true);
   };
 
@@ -1389,10 +1444,10 @@ function MembersModule({
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     if (!form.fullName.trim()) {
-      onToast('تکایە ناوی تەواوی ئەندام بنووسە.', 'error');
+      onToast('تکایە ناوی سیانی ئەندام بنووسە.', 'error');
       return;
     }
-    await onSave(form, editing?.id);
+    await onSave(form, editing?.id || null);
     setModalOpen(false);
   };
 
@@ -1412,7 +1467,7 @@ function MembersModule({
       if (parsed.length === 0) {
         setImportRows([]);
         setSelectedImportIdx([]);
-        setImportError('هیچ تۆمارێکی ئەندام لە ناو فایلەکەدا نەدۆزرایەوە. دڵنیابە ستوونی «ناوی تەواو» هەیە.');
+        setImportError('هیچ تۆمارێکی ئەندام لە ناو فایلەکەدا نەدۆزرایەوە. دڵنیابە ستوونی «ناوی سیانی» هەیە.');
       } else {
         setImportRows(parsed);
         setSelectedImportIdx(parsed.map((_: ImportedMemberRow, i: number) => i));
@@ -1454,28 +1509,8 @@ function MembersModule({
   };
 
   const handleExport = () => {
-    const headers = [
-      'ژمارەی ئەندامێتی',
-      'ناوی تەواو',
-      'جۆری ئەندامێتی',
-      'ژمارە مۆبایل',
-      'ئیمەیڵ',
-      'ناونیشان',
-      'بەرواری پەیوەندیکردن',
-      'دۆخ',
-    ];
-    const rows = filtered.map((m: any) => [
-      m.membershipNumber,
-      m.fullName,
-      m.membershipType,
-      m.phone,
-      m.email,
-      m.address,
-      m.joiningDate,
-      m.status,
-    ]);
-    exportToExcelCSV('ئەندامانی-ڕێکخراوی-ژیار', headers, rows);
-    onToast('فایلی ئێکسڵ بە سەرکەوتوویی دابەزێنرا.', 'success');
+    exportMembersWorkbook('ئەندامانی-ڕێکخراوی-ژیار', 'ئەندامان', filtered, getDeptName);
+    onToast('فایلی Excel (.xlsx) بە سەرکەوتوویی دابەزێنرا.', 'success');
   };
 
   const getMemberHistory = (memberId: string) =>
@@ -1485,11 +1520,11 @@ function MembersModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
             بەڕێوەبردنی ئەندامان
           </h2>
           <p className="text-sm text-slate-500">
-            تۆمارکردن، گەڕان، چاپکردنی کارتی ئەندامێتی و بەدواداچوونی ئەندامان
+            تۆمارکردن، دیاریکردنی بەش، هاوردەکردن بە Excel/Word و چاپکردنی کارتی ئەندامێتی
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 no-print">
@@ -1497,16 +1532,16 @@ function MembersModule({
             <>
               <button
                 onClick={handleExport}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-slate-50 text-sm font-medium text-[#26342F]"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-slate-50 text-sm font-medium text-[#162C25] cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[#155B49]" />
+                <Download className="w-4 h-4 text-[#0F513E]" />
                 ئێکسڵ
               </button>
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-slate-50 text-sm font-medium text-[#26342F]"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-slate-50 text-sm font-medium text-[#162C25] cursor-pointer"
               >
-                <Printer className="w-4 h-4 text-[#155B49]" />
+                <Printer className="w-4 h-4 text-[#0F513E]" />
                 چاپکردن
               </button>
             </>
@@ -1546,31 +1581,32 @@ function MembersModule({
             type="text"
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
-            placeholder="گەڕان بەپێی ناو یان ژمارەی ئەندامێتی..."
-            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm focus:border-[#155B49] focus:outline-none"
+            placeholder="گەڕان بەپێی ناوی سیانی، مۆبایل، پسپۆڕی یان ئەرک..."
+            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
           />
         </div>
         <select
+          value={deptFilter}
+          onChange={(e: any) => setDeptFilter(e.target.value)}
+          className="px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+        >
+          <option value="هەمووان">هەموو بەشەکان (ئەندامی بەش)</option>
+          <option value="__unassigned__">بەشیان دیارینەکراوە</option>
+          {departments.map((d: any) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+        <select
           value={statusFilter}
           onChange={(e: any) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm focus:border-[#155B49] focus:outline-none"
+          className="px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
         >
           <option value="هەمووان">هەموو دۆخەکان</option>
           {MEMBER_STATUSES.map((s: string) => (
             <option key={s} value={s}>
               {s}
-            </option>
-          ))}
-        </select>
-        <select
-          value={typeFilter}
-          onChange={(e: any) => setTypeFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm focus:border-[#155B49] focus:outline-none"
-        >
-          <option value="هەمووان">هەموو جۆرەکانی ئەندامێتی</option>
-          {MEMBER_TYPES.map((t: any) => (
-            <option key={t} value={t}>
-              {t}
             </option>
           ))}
         </select>
@@ -1589,10 +1625,12 @@ function MembersModule({
           <table className="w-full text-right text-sm">
             <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
               <tr>
-                <th className="py-3.5 px-4 font-bold">ئەندام</th>
-                <th className="py-3.5 px-4 font-bold">ژمارەی ئەندامێتی</th>
-                <th className="py-3.5 px-4 font-bold">جۆر</th>
-                <th className="py-3.5 px-4 font-bold">مۆبایل</th>
+                <th className="py-3.5 px-4 font-bold">ناوی سیانی</th>
+                <th className="py-3.5 px-4 font-bold">ئەندامی بەش</th>
+                <th className="py-3.5 px-4 font-bold">ئەرک لە ژیار</th>
+                <th className="py-3.5 px-4 font-bold">ژ.مۆبایل</th>
+                <th className="py-3.5 px-4 font-bold">بڕوانامە / پسپۆڕی</th>
+                <th className="py-3.5 px-4 font-bold">ساڵی پەیوەندی</th>
                 <th className="py-3.5 px-4 font-bold">دۆخ</th>
                 <th className="py-3.5 px-4 font-bold text-center no-print">کردارەکان</th>
               </tr>
@@ -1606,41 +1644,50 @@ function MembersModule({
                         <img
                           src={m.photoUrl}
                           alt={m.fullName}
-                          className="w-9 h-9 rounded-full object-cover border border-[#E3EAE6]"
+                          className="w-9 h-9 rounded-full object-cover border border-[#DCE6E0]"
                         />
                       ) : (
-                        <div className="w-9 h-9 rounded-full bg-[#155B49]/10 text-[#155B49] font-bold flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-full bg-[#0F513E]/10 text-[#0F513E] font-bold flex items-center justify-center shrink-0">
                           {(m.fullName || 'ئ')[0]}
                         </div>
                       )}
                       <div>
-                        <p className="font-bold text-[#26342F]">{m.fullName}</p>
+                        <p className="font-bold text-[#162C25]">{m.fullName}</p>
                         <p className="text-xs text-slate-500">{m.address || '—'}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4 font-mono text-xs font-bold text-[#155B49]">
-                    {m.membershipNumber}
+                  <td className="py-3 px-4">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-[#EDF5F1] text-[#0F513E]">
+                      {getDeptName(m.departmentId)}
+                    </span>
                   </td>
-                  <td className="py-3 px-4 text-slate-700">{m.membershipType}</td>
-                  <td className="py-3 px-4 text-slate-700" dir="ltr">
+                  <td className="py-3 px-4 text-xs text-slate-700 font-medium">{m.zhyarRole || '—'}</td>
+                  <td className="py-3 px-4 text-xs text-slate-700" dir="ltr">
                     {m.phone || '—'}
                   </td>
+                  <td className="py-3 px-4 text-xs text-slate-600">
+                    <div>{m.certificate || '—'}</div>
+                    {m.specialty && <div className="text-[11px] text-slate-400">{m.specialty}</div>}
+                  </td>
+                  <td className="py-3 px-4 text-xs font-bold text-[#162C25] tabular-nums">
+                    {m.joiningYear || (m.joiningDate ? String(m.joiningDate).slice(0, 4) : '—')}
+                  </td>
                   <td className="py-3 px-4">
-                    <StatusBadge status={m.status} />
+                    <StatusBadge status={m.status || 'چالاک'} />
                   </td>
                   <td className="py-3 px-4 no-print">
-                    <div className="flex items-center justify-center gap-1.5">
+                    <div className="flex items-center justify-center gap-1">
                       <button
                         onClick={() => setViewingProfile(m)}
-                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#155B49]"
+                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#0F513E] cursor-pointer"
                         title="پرۆفایل"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setPrintingCard(m)}
-                        className="p-1.5 rounded-lg hover:bg-amber-50 text-[#9A7B36]"
+                        className="p-1.5 rounded-lg hover:bg-amber-50 text-[#9A7B36] cursor-pointer"
                         title="کارتی ئەندامێتی"
                       >
                         <QrCode className="w-4 h-4" />
@@ -1649,14 +1696,14 @@ function MembersModule({
                         <>
                           <button
                             onClick={() => toggleStatus(m)}
-                            className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600"
+                            className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 cursor-pointer"
                             title="چالاککردن / ناچالاککردن"
                           >
                             <RefreshCw className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => openEdit(m)}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700"
+                            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
                             title="دەستکاری"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -1666,7 +1713,7 @@ function MembersModule({
                       {perms.canDelete && (
                         <button
                           onClick={() => setDeleteTarget(m)}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
                           title="سڕینەوە"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1681,21 +1728,130 @@ function MembersModule({
         </div>
       )}
 
-      {/* Add/Edit Modal */}
+      {/* Add/Edit Modal — All 9 Exact Fields + ئەندامی بەش */}
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'دەستکاریکردنی زانیاری ئەندام' : 'تۆمارکردنی ئەندامی نوێ'}
+        maxWidth="max-w-3xl"
       >
         <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold mb-1">ناوی تەواو *</label>
+            <label className="block text-xs font-bold mb-1">ناوی سیانی *</label>
             <input
               type="text"
               value={form.fullName}
               onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              placeholder="بۆ نموونە: ئارام محەمەد عەلی"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
               required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ژ.مۆبایل</label>
+            <input
+              type="text"
+              value={form.phone}
+              onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
+              placeholder="0750xxxxxxx"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+              dir="ltr"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ئەندامی بەش</label>
+            <select
+              value={form.departmentId}
+              onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            >
+              <option value="">هەڵبژاردنی بەش...</option>
+              {departments.map((d: any) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ئەرک لە ژیار</label>
+            <input
+              type="text"
+              value={form.zhyarRole}
+              onChange={(e: any) => setForm({ ...form, zhyarRole: e.target.value })}
+              placeholder="بۆ نموونە: بەرپرسی بەش، ئەندام..."
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ناونیشان</label>
+            <input
+              type="text"
+              value={form.address}
+              onChange={(e: any) => setForm({ ...form, address: e.target.value })}
+              placeholder="شار / گەڕەک"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ڕێکەوتی لەدایکبوون</label>
+            <input
+              type="date"
+              value={form.birthDate}
+              onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">بڕوانامە</label>
+            <input
+              type="text"
+              value={form.certificate}
+              onChange={(e: any) => setForm({ ...form, certificate: e.target.value })}
+              placeholder="بەکالۆریۆس، دبلۆم، ماستەر..."
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">پسپۆڕی</label>
+            <input
+              type="text"
+              value={form.specialty}
+              onChange={(e: any) => setForm({ ...form, specialty: e.target.value })}
+              placeholder="پسپۆڕی زانستی یان پیشەیی"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">پیشە و شوێنی کارکردن</label>
+            <input
+              type="text"
+              value={form.occupationWorkplace}
+              onChange={(e: any) => setForm({ ...form, occupationWorkplace: e.target.value })}
+              placeholder="بۆ نموونە: مامۆستا - قوتابخانەی فام"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ساڵی پەیوەندی بە ڕێکخراو</label>
+            <input
+              type="text"
+              value={form.joiningYear}
+              onChange={(e: any) => setForm({ ...form, joiningYear: e.target.value })}
+              placeholder="بۆ نموونە: 2024"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+              dir="ltr"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">ئیمەیڵ (بۆ بەستنەوە بە هەژماری ئەندام)</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e: any) => setForm({ ...form, email: e.target.value })}
+              placeholder="name@example.com"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+              dir="ltr"
             />
           </div>
           <div>
@@ -1704,68 +1860,7 @@ function MembersModule({
               type="text"
               value={form.membershipNumber}
               onChange={(e: any) => setForm({ ...form, membershipNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm bg-[#F7F9F7] font-mono"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">جۆری ئەندامێتی</label>
-            <select
-              value={form.membershipType}
-              onChange={(e: any) => setForm({ ...form, membershipType: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            >
-              {MEMBER_TYPES.map((t: any) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">ژمارە مۆبایل</label>
-            <input
-              type="text"
-              value={form.phone}
-              onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">ئیمەیڵ</label>
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e: any) => setForm({ ...form, email: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">بەرواری لەدایکبوون</label>
-            <input
-              type="date"
-              value={form.birthDate}
-              onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">ڕەگەز</label>
-            <select
-              value={form.gender}
-              onChange={(e: any) => setForm({ ...form, gender: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            >
-              <option value="نێر">نێر</option>
-              <option value="مێ">مێ</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">بەرواری پەیوەندیکردن</label>
-            <input
-              type="date"
-              value={form.joiningDate}
-              onChange={(e: any) => setForm({ ...form, joiningDate: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm bg-[#F7F9F7] font-mono"
             />
           </div>
           <div>
@@ -1773,7 +1868,7 @@ function MembersModule({
             <select
               value={form.status}
               onChange={(e: any) => setForm({ ...form, status: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
             >
               {MEMBER_STATUSES.map((s: string) => (
                 <option key={s} value={s}>
@@ -1781,15 +1876,6 @@ function MembersModule({
                 </option>
               ))}
             </select>
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-bold mb-1">ناونیشان</label>
-            <input
-              type="text"
-              value={form.address}
-              onChange={(e: any) => setForm({ ...form, address: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
           </div>
           <div className="sm:col-span-2">
             <label className="block text-xs font-bold mb-1">وێنەی کەسی (ئارەزوومەندانە)</label>
@@ -1800,26 +1886,17 @@ function MembersModule({
               className="w-full text-xs text-slate-600"
             />
           </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-bold mb-1">تێبینی</label>
-            <textarea
-              rows={2}
-              value={form.notes}
-              onChange={(e: any) => setForm({ ...form, notes: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
           <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -1831,7 +1908,8 @@ function MembersModule({
       <Modal
         isOpen={!!viewingProfile}
         onClose={() => setViewingProfile(null)}
-        title="پرۆفایلی ئەندام"
+        title="زانیاری تەواوی ئەندام"
+        maxWidth="max-w-2xl"
       >
         {viewingProfile && (
           <div className="space-y-5">
@@ -1840,46 +1918,66 @@ function MembersModule({
                 <img
                   src={viewingProfile.photoUrl}
                   alt={viewingProfile.fullName}
-                  className="w-16 h-16 rounded-2xl object-cover border border-[#E3EAE6]"
+                  className="w-16 h-16 rounded-2xl object-cover border border-[#DCE6E0]"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#155B49] text-white text-2xl font-bold flex items-center justify-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#0F513E] text-white text-2xl font-bold flex items-center justify-center">
                   {(viewingProfile.fullName || 'ئ')[0]}
                 </div>
               )}
               <div>
-                <h4 className="text-lg font-extrabold text-[#26342F]">
+                <h4 className="text-lg font-extrabold text-[#162C25]">
                   {viewingProfile.fullName}
                 </h4>
-                <p className="text-xs font-mono text-[#155B49] font-bold">
-                  {viewingProfile.membershipNumber}
+                <p className="text-xs font-mono text-[#0F513E] font-bold">
+                  {viewingProfile.membershipNumber || '—'}
                 </p>
-                <div className="mt-1 flex items-center gap-2">
-                  <StatusBadge status={viewingProfile.status} />
-                  <span className="text-xs text-slate-500">{viewingProfile.membershipType}</span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <StatusBadge status={viewingProfile.status || 'چالاک'} />
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EDF5F1] text-[#0F513E]">
+                    ئەندامی بەش: {getDeptName(viewingProfile.departmentId)}
+                  </span>
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-[#F7F9F7]">
-                <span className="text-xs text-slate-500 block">مۆبایل</span>
-                <span className="font-bold">{viewingProfile.phone || '—'}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">ژ.مۆبایل</span>
+                <span className="font-bold" dir="ltr">{viewingProfile.phone || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7F9F7]">
-                <span className="text-xs text-slate-500 block">ئیمەیڵ</span>
-                <span className="font-bold">{viewingProfile.email || '—'}</span>
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">ئەرک لە ژیار</span>
+                <span className="font-bold">{viewingProfile.zhyarRole || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7F9F7]">
-                <span className="text-xs text-slate-500 block">بەرواری پەیوەندیکردن</span>
-                <span className="font-bold">{formatDate(viewingProfile.joiningDate)}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#F7F9F7]">
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
                 <span className="text-xs text-slate-500 block">ناونیشان</span>
                 <span className="font-bold">{viewingProfile.address || '—'}</span>
               </div>
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">ڕێکەوتی لەدایکبوون</span>
+                <span className="font-bold">{formatDate(viewingProfile.birthDate)}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">بڕوانامە</span>
+                <span className="font-bold">{viewingProfile.certificate || '—'}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">پسپۆڕی</span>
+                <span className="font-bold">{viewingProfile.specialty || '—'}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">پیشە و شوێنی کارکردن</span>
+                <span className="font-bold">{viewingProfile.occupationWorkplace || '—'}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+                <span className="text-xs text-slate-500 block">ساڵی پەیوەندی بە ڕێکخراو</span>
+                <span className="font-bold">
+                  {viewingProfile.joiningYear || (viewingProfile.joiningDate ? String(viewingProfile.joiningDate).slice(0, 4) : '—')}
+                </span>
+              </div>
             </div>
             <div>
-              <h5 className="text-sm font-bold text-[#155B49] mb-2">
+              <h5 className="text-sm font-bold text-[#0F513E] mb-2">
                 مێژووی بەشداریکردن لە چالاکییەکان ({getMemberHistory(viewingProfile.id).length})
               </h5>
               {getMemberHistory(viewingProfile.id).length === 0 ? (
@@ -1913,8 +2011,8 @@ function MembersModule({
       >
         {printingCard && (
           <div className="space-y-4">
-            <div className="rounded-2xl border-2 border-[#155B49] overflow-hidden bg-white shadow-md">
-              <div className="bg-[#155B49] text-white p-4 flex items-center justify-between">
+            <div className="rounded-2xl border-2 border-[#0F513E] overflow-hidden bg-white shadow-md">
+              <div className="bg-[#0F513E] text-white p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <OrgLogo logoUrl={orgSettings.logoUrl} size="sm" showLabel={false} />
                   <div>
@@ -1926,30 +2024,33 @@ function MembersModule({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#C7A45B] text-[#26342F]">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#D8B970] text-[#112A22]">
                   کارتی ئەندامێتی
                 </span>
               </div>
               <div className="p-5 flex items-center justify-between gap-4">
                 <div className="space-y-1.5 text-sm">
-                  <p className="text-lg font-extrabold text-[#26342F]">
+                  <p className="text-lg font-extrabold text-[#162C25]">
                     {printingCard.fullName}
                   </p>
                   <p className="text-xs text-slate-600">
                     ژمارەی ئەندامێتی:{' '}
-                    <strong className="font-mono text-[#155B49]">
-                      {printingCard.membershipNumber}
+                    <strong className="font-mono text-[#0F513E]">
+                      {printingCard.membershipNumber || '—'}
                     </strong>
                   </p>
                   <p className="text-xs text-slate-600">
-                    جۆر: <strong>{printingCard.membershipType}</strong>
+                    ئەندامی بەش: <strong>{getDeptName(printingCard.departmentId)}</strong>
                   </p>
                   <p className="text-xs text-slate-600">
-                    بەرواری پەیوەندی: <strong>{formatDate(printingCard.joiningDate)}</strong>
+                    ئەرک لە ژیار: <strong>{printingCard.zhyarRole || '—'}</strong>
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    ساڵی پەیوەندی: <strong>{printingCard.joiningYear || '—'}</strong>
                   </p>
                 </div>
                 <QRCodeSVG
-                  value={`${printingCard.membershipNumber}|${printingCard.fullName}`}
+                  value={`${printingCard.membershipNumber || printingCard.id}|${printingCard.fullName}`}
                   size={88}
                 />
               </div>
@@ -1957,7 +2058,7 @@ function MembersModule({
             <div className="flex justify-end gap-2 no-print">
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 چاپکردنی کارت
@@ -1981,7 +2082,7 @@ function MembersModule({
                 پشتگیری فایلی Excel (.xlsx, .xls, .csv) و Word (.docx) دەکات
               </p>
               <p>
-                دەتوانیت خشتەی ئەندامان لە Excel یان Word باربکەیت (ستوونەکان وەک: ناوی تەواو، مۆبایل، ئیمەیڵ، ناونیشان، ڕەگەز، جۆری ئەندامێتی). ژمارەی ئەندامێتی بە خۆکار بۆ ئەوانەی نیانە دروست دەکرێت.
+                ستوونە پشتگیریکراوەکان: ناوی سیانی، ژ.مۆبایل، ئەندامی بەش، ئەرک لە ژیار، ناونیشان، ڕێکەوتی لەدایکبوون، بڕوانامە، پسپۆڕی، پیشە و شوێنی کارکردن، ساڵی پەیوەندی بە ڕێکخراو.
               </p>
             </div>
             <button
@@ -1999,9 +2100,7 @@ function MembersModule({
             <span className="text-sm font-extrabold text-[#162C25]">
               {importFileName ? `فایلی هەڵبژێردراو: ${importFileName}` : 'کرتە بکە بۆ هەڵبژاردنی فایلی Excel یان Word'}
             </span>
-            <span className="text-xs text-slate-500 mt-1">
-              .xlsx • .xls • .csv • .docx
-            </span>
+            <span className="text-xs text-slate-500 mt-1">.xlsx • .xls • .csv • .docx</span>
             <input
               type="file"
               accept=".xlsx,.xls,.csv,.docx"
@@ -2047,19 +2146,17 @@ function MembersModule({
                   <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] sticky top-0">
                     <tr>
                       <th className="py-2.5 px-3 w-10 text-center">✓</th>
-                      <th className="py-2.5 px-3 font-bold">ناوی تەواو</th>
-                      <th className="py-2.5 px-3 font-bold">مۆبایل</th>
-                      <th className="py-2.5 px-3 font-bold">ئیمەیڵ</th>
-                      <th className="py-2.5 px-3 font-bold">ناونیشان</th>
-                      <th className="py-2.5 px-3 font-bold">جۆر</th>
+                      <th className="py-2.5 px-3 font-bold">ناوی سیانی</th>
+                      <th className="py-2.5 px-3 font-bold">ژ.مۆبایل</th>
+                      <th className="py-2.5 px-3 font-bold">ئەندامی بەش</th>
+                      <th className="py-2.5 px-3 font-bold">ئەرک لە ژیار</th>
+                      <th className="py-2.5 px-3 font-bold">بڕوانامە / پسپۆڕی</th>
+                      <th className="py-2.5 px-3 font-bold">ساڵی پەیوەندی</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2EAE5]">
                     {importRows.map((row: ImportedMemberRow, idx: number) => {
                       const checked = selectedImportIdx.includes(idx);
-                      const isDupEmail =
-                        Boolean(row.email) &&
-                        members.some((m: any) => (m.email || '').toLowerCase() === row.email.toLowerCase());
                       return (
                         <tr key={idx} className={checked ? 'bg-emerald-50/35' : 'opacity-60'}>
                           <td className="py-2 px-3 text-center">
@@ -2070,18 +2167,14 @@ function MembersModule({
                               className="w-4 h-4 accent-[#0F513E]"
                             />
                           </td>
-                          <td className="py-2 px-3 font-bold text-[#162C25]">
-                            {row.fullName}
-                            {isDupEmail && (
-                              <span className="mr-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                                ئیمەیڵ دووبارەیە
-                              </span>
-                            )}
-                          </td>
+                          <td className="py-2 px-3 font-bold text-[#162C25]">{row.fullName}</td>
                           <td className="py-2 px-3" dir="ltr">{row.phone || '—'}</td>
-                          <td className="py-2 px-3" dir="ltr">{row.email || '—'}</td>
-                          <td className="py-2 px-3">{row.address || '—'}</td>
-                          <td className="py-2 px-3">{row.membershipType}</td>
+                          <td className="py-2 px-3">{row.departmentName || '—'}</td>
+                          <td className="py-2 px-3">{row.zhyarRole || '—'}</td>
+                          <td className="py-2 px-3">
+                            {[row.certificate, row.specialty].filter(Boolean).join(' • ') || '—'}
+                          </td>
+                          <td className="py-2 px-3">{row.joiningYear || '—'}</td>
                         </tr>
                       );
                     })}
@@ -2128,357 +2221,32 @@ function MembersModule({
 }
 
 // ============================================================================
-// MODULE 3: EMPLOYEES & VOLUNTEERS (کارمەندان و خۆبەخشان)
+// MODULE 4: DEPARTMENTS MANAGEMENT (بەشەکان — ئەندامانی ناو بەش + دابەزاندنی Excel و PDF)
 // ============================================================================
-function StaffModule({
-  staff,
+function DepartmentsModule({
   departments,
-  tasks,
+  members,
+  orgSettings,
   perms,
   onSave,
   onDelete,
+  onAssignMemberDept,
   onToast,
 }: any) {
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('هەمووان');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<any>(null);
-  const [viewing, setViewing] = useState<any>(null);
-  const [deleteTarget, setDeleteTarget] = useState<any>(null);
-
-  const emptyForm = {
-    fullName: '',
-    staffType: 'کارمەند',
-    departmentId: '',
-    position: '',
-    supervisor: '',
-    phone: '',
-    email: '',
-    joiningDate: new Date().toISOString().split('T')[0],
-    status: 'چالاک',
-  };
-  const [form, setForm] = useState<any>(emptyForm);
-
-  const filtered = useMemo(
-    () =>
-      staff.filter((s: any) => {
-        const q = search.trim().toLowerCase();
-        const matchQ =
-          !q ||
-          (s.fullName || '').toLowerCase().includes(q) ||
-          (s.position || '').toLowerCase().includes(q);
-        const matchT = typeFilter === 'هەمووان' || s.staffType === typeFilter;
-        return matchQ && matchT;
-      }),
-    [staff, search, typeFilter]
-  );
-
-  const getDeptName = (id: string) => departments.find((d: any) => d.id === id)?.name || 'دیارینەکراو';
-
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
-    if (!form.fullName.trim()) {
-      onToast('تکایە ناوی تەواو بنووسە.', 'error');
-      return;
-    }
-    await onSave(form, editing?.id);
-    setModalOpen(false);
-  };
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
-            کارمەندان و خۆبەخشان
-          </h2>
-          <p className="text-sm text-slate-500">
-            بەڕێوەبردنی ستافی کارگێڕی، خۆبەخشان و دابەشکردنیان بەسەر بەشەکاندا
-          </p>
-        </div>
-        {perms.canCreate && (
-          <button
-            onClick={() => {
-              setEditing(null);
-              setForm(emptyForm);
-              setModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
-          >
-            <Plus className="w-4 h-4" />
-            زیادکردنی کارمەند / خۆبەخش
-          </button>
-        )}
-      </div>
-
-      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e: any) => setSearch(e.target.value)}
-            placeholder="گەڕان بەپێی ناو یان پلە..."
-            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-          />
-        </div>
-        <select
-          value={typeFilter}
-          onChange={(e: any) => setTypeFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-        >
-          <option value="هەمووان">هەمووان (کارمەند و خۆبەخش)</option>
-          <option value="کارمەند">کارمەند</option>
-          <option value="خۆبەخش">خۆبەخش</option>
-        </select>
-      </div>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="هیچ کارمەند یان خۆبەخشێک نەدۆزرایەوە"
-          actionLabel={perms.canCreate ? 'زیادکردنی نوێ' : undefined}
-          onAction={() => {
-            setEditing(null);
-            setForm(emptyForm);
-            setModalOpen(true);
-          }}
-        />
-      ) : (
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
-          <table className="w-full text-right text-sm">
-            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
-              <tr>
-                <th className="py-3.5 px-4 font-bold">ناوی تەواو</th>
-                <th className="py-3.5 px-4 font-bold">جۆر</th>
-                <th className="py-3.5 px-4 font-bold">بەش</th>
-                <th className="py-3.5 px-4 font-bold">پلە / ئەرک</th>
-                <th className="py-3.5 px-4 font-bold">سەرپەرشتیار</th>
-                <th className="py-3.5 px-4 font-bold">دۆخ</th>
-                <th className="py-3.5 px-4 font-bold text-center">کردارەکان</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E3EAE6]">
-              {filtered.map((s: any) => (
-                <tr key={s.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
-                  <td className="py-3 px-4 font-bold text-[#26342F]">{s.fullName}</td>
-                  <td className="py-3 px-4">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#155B49]/10 text-[#155B49]">
-                      {s.staffType}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4">{getDeptName(s.departmentId)}</td>
-                  <td className="py-3 px-4">{s.position || '—'}</td>
-                  <td className="py-3 px-4">{s.supervisor || '—'}</td>
-                  <td className="py-3 px-4">
-                    <StatusBadge status={s.status} />
-                  </td>
-                  <td className="py-3 px-4">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <button
-                        onClick={() => setViewing(s)}
-                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#155B49]"
-                        title="وردەکاری"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      {perms.canEdit && (
-                        <button
-                          onClick={() => {
-                            setEditing(s);
-                            setForm({ ...emptyForm, ...s });
-                            setModalOpen(true);
-                          }}
-                          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700"
-                          title="دەستکاری"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                      )}
-                      {perms.canDelete && (
-                        <button
-                          onClick={() => setDeleteTarget(s)}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"
-                          title="سڕینەوە"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editing ? 'دەستکاریکردنی کارمەند / خۆبەخش' : 'زیادکردنی کارمەند / خۆبەخش'}
-      >
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-bold mb-1">ناوی تەواو *</label>
-            <input
-              type="text"
-              value={form.fullName}
-              onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">جۆر</label>
-            <select
-              value={form.staffType}
-              onChange={(e: any) => setForm({ ...form, staffType: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            >
-              <option value="کارمەند">کارمەند</option>
-              <option value="خۆبەخش">خۆبەخش</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">بەش</label>
-            <select
-              value={form.departmentId}
-              onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            >
-              <option value="">هەڵبژاردنی بەش...</option>
-              {departments.map((d: any) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">پلە / ناونیشانی وەزیفی</label>
-            <input
-              type="text"
-              value={form.position}
-              onChange={(e: any) => setForm({ ...form, position: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">سەرپەرشتیار</label>
-            <input
-              type="text"
-              value={form.supervisor}
-              onChange={(e: any) => setForm({ ...form, supervisor: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">مۆبایل</label>
-            <input
-              type="text"
-              value={form.phone}
-              onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">بەرواری دەستبەکاربوون</label>
-            <input
-              type="date"
-              value={form.joiningDate}
-              onChange={(e: any) => setForm({ ...form, joiningDate: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">دۆخ</label>
-            <select
-              value={form.status}
-              onChange={(e: any) => setForm({ ...form, status: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            >
-              <option value="چالاک">چالاک</option>
-              <option value="ناچالاک">ناچالاک</option>
-            </select>
-          </div>
-          <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
-            >
-              پاشگەزبوونەوە
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
-            >
-              پاشەکەوتکردن
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal
-        isOpen={!!viewing}
-        onClose={() => setViewing(null)}
-        title="پرۆفایل و ئەرکەکانی کارمەند"
-      >
-        {viewing && (
-          <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[#F7F9F7] border border-[#E3EAE6]">
-              <h4 className="font-extrabold text-base text-[#155B49]">{viewing.fullName}</h4>
-              <p className="text-xs text-slate-600 mt-1">
-                {viewing.staffType} • {viewing.position || '—'} • بەشی{' '}
-                {getDeptName(viewing.departmentId)}
-              </p>
-            </div>
-            <div>
-              <h5 className="text-sm font-bold mb-2">ئەرکە ڕاسپێردراوەکان</h5>
-              {tasks.filter((t: any) => t.assignee === viewing.fullName).length === 0 ? (
-                <p className="text-xs text-slate-400">هیچ ئەرکێک تۆمار نەکراوە.</p>
-              ) : (
-                <div className="space-y-2">
-                  {tasks
-                    .filter((t: any) => t.assignee === viewing.fullName)
-                    .map((t: any) => (
-                      <div
-                        key={t.id}
-                        className="p-2.5 rounded-xl border border-[#E3EAE6] flex justify-between text-xs"
-                      >
-                        <span className="font-bold">{t.title}</span>
-                        <StatusBadge status={t.status} />
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      <ConfirmDialog
-        isOpen={!!deleteTarget}
-        title="سڕینەوەی تۆمار"
-        message={`ئایا دڵنیایت لە سڕینەوەی "${deleteTarget?.fullName}"؟`}
-        onCancel={() => setDeleteTarget(null)}
-        onConfirm={async () => {
-          await onDelete(deleteTarget.id, deleteTarget.fullName);
-          setDeleteTarget(null);
-        }}
-      />
-    </div>
-  );
-}
-
-// ============================================================================
-// MODULE 4: DEPARTMENTS MANAGEMENT (بەشەکان)
-// ============================================================================
-function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToast }: any) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
+  const [viewingDeptId, setViewingDeptId] = useState<string | null>(null);
+  const [assignMemberId, setAssignMemberId] = useState<string>('');
   const [form, setForm] = useState({ name: '', manager: '', description: '' });
+
+  const viewingDept = useMemo(
+    () => departments.find((d: any) => d.id === viewingDeptId) || null,
+    [departments, viewingDeptId]
+  );
+
+  const getDeptMembers = (deptId: string) =>
+    members.filter((m: any) => m.departmentId === deptId);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
@@ -2486,19 +2254,48 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
       onToast('تکایە ناوی بەش بنووسە.', 'error');
       return;
     }
-    await onSave(form, editing?.id);
+    await onSave(form, editing?.id || null);
     setModalOpen(false);
+  };
+
+  const handleExportDeptExcel = (dept: any) => {
+    const deptMembers = getDeptMembers(dept.id);
+    if (deptMembers.length === 0) {
+      onToast('هیچ ئەندامێک لەم بەشەدا تۆمار نەکراوە بۆ دابەزاندن.', 'error');
+      return;
+    }
+    exportMembersWorkbook(
+      `ئەندامانی-بەشی-${dept.name}`,
+      dept.name,
+      deptMembers,
+      () => dept.name
+    );
+    onToast(`فایلی Excelـی ئەندامانی بەشی (${dept.name}) دابەزێنرا.`, 'success');
+  };
+
+  const handleExportDeptPdf = (dept: any) => {
+    const deptMembers = getDeptMembers(dept.id);
+    const opened = exportDepartmentMembersToPdf(dept, deptMembers, orgSettings);
+    if (!opened) {
+      onToast('تکایە ڕێگە بدە بە کردنەوەی پەنجەرەی نوێ (Pop-up) بۆ دابەزاندنی PDF.', 'error');
+    }
+  };
+
+  const handleQuickAssign = async () => {
+    if (!viewingDept || !assignMemberId) return;
+    await onAssignMemberDept(assignMemberId, viewingDept.id, viewingDept.name);
+    setAssignMemberId('');
   };
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
-            بەڕێوەبردنی بەشەکان
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
+            بەڕێوەبردنی بەشەکان و ئەندامانی بەش
           </h2>
           <p className="text-sm text-slate-500">
-            پێکهاتەی کارگێڕی و بەشەکانی لقی ڕاپەڕین
+            بینینی ئەندامانی هەر بەشێک و دابەزاندنی زانیاری تەواویان بە یەک کلیک بە Excel و PDF
           </p>
         </div>
         {perms.canCreate && (
@@ -2519,6 +2316,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
       {departments.length === 0 ? (
         <EmptyState
           title="هیچ بەشێک دروست نەکراوە"
+          subtitle="بەشەکانی لقی ڕاپەڕین لێرەدا دروست بکە تا ئەندامان بتوانن هەڵیانبژێرن."
           actionLabel={perms.canCreate ? 'دروستکردنی بەش' : undefined}
           onAction={() => {
             setEditing(null);
@@ -2527,22 +2325,22 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {departments.map((dept: any) => {
-            const deptStaff = staff.filter((s: any) => s.departmentId === dept.id);
+            const deptMembers = getDeptMembers(dept.id);
             return (
               <div
                 key={dept.id}
-                className="bg-white rounded-2xl border border-[#E3EAE6] p-5 flex flex-col justify-between shadow-xs"
+                className="bg-white rounded-3xl border border-[#E2EAE5] p-5 flex flex-col justify-between shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] hover:shadow-md transition-all"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-xl bg-[#155B49]/10 text-[#155B49] flex items-center justify-center">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0F513E]/15 to-[#1D785E]/10 text-[#0F513E] flex items-center justify-center shrink-0">
                         <Building2 className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="font-extrabold text-[#26342F]">{dept.name}</h3>
+                        <h3 className="font-extrabold text-base text-[#162C25]">{dept.name}</h3>
                         <p className="text-xs text-slate-500">
                           بەرپرسی بەش: {dept.manager || 'دیارینەکراو'}
                         </p>
@@ -2560,7 +2358,8 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
                             });
                             setModalOpen(true);
                           }}
-                          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"
+                          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                          title="دەستکاری بەش"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -2568,22 +2367,87 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
                       {perms.canDelete && (
                         <button
                           onClick={() => setDeleteTarget(dept)}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
+                          title="سڕینەوەی بەش"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 mt-3 leading-relaxed">
-                    {dept.description || 'بێ وەسف'}
-                  </p>
+
+                  {dept.description && (
+                    <p className="text-xs text-slate-600 mt-3 leading-relaxed">
+                      {dept.description}
+                    </p>
+                  )}
+
+                  {/* Members preview inside the department card */}
+                  <div className="mt-4 p-3 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                    <div className="flex items-center justify-between text-xs mb-2">
+                      <span className="font-bold text-[#0F513E] flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5" />
+                        ئەندامانی بەش
+                      </span>
+                      <span className="font-extrabold text-[#0F513E] bg-emerald-100/80 px-2.5 py-0.5 rounded-full tabular-nums">
+                        {deptMembers.length} ئەندام
+                      </span>
+                    </div>
+                    {deptMembers.length === 0 ? (
+                      <p className="text-[11px] text-slate-400">
+                        هێشتا هیچ ئەندامێک لەم بەشەدا نییە.
+                      </p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {deptMembers.slice(0, 4).map((m: any) => (
+                          <div
+                            key={m.id}
+                            className="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-xl border border-[#E6EFEA]"
+                          >
+                            <span className="font-bold text-[#162C25] truncate">{m.fullName}</span>
+                            <span className="text-[11px] text-slate-500 shrink-0">
+                              {m.zhyarRole || 'ئەندام'}
+                            </span>
+                          </div>
+                        ))}
+                        {deptMembers.length > 4 && (
+                          <p className="text-[11px] text-[#0F513E] font-bold text-center pt-1">
+                            + {deptMembers.length - 4} ئەندامی تر...
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#E3EAE6] flex items-center justify-between text-xs">
-                  <span className="text-slate-500">ژمارەی ستاف:</span>
-                  <span className="font-bold text-[#155B49] bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                    {deptStaff.length} کەس
-                  </span>
+
+                {/* One-Click Actions: View All, Excel, PDF */}
+                <div className="mt-4 pt-3.5 border-t border-[#E6EFEA] space-y-2">
+                  <button
+                    onClick={() => {
+                      setViewingDeptId(dept.id);
+                      setAssignMemberId('');
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EDF5F1] hover:bg-[#0F513E] text-[#0F513E] hover:text-white text-xs font-extrabold transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    کردنەوەی لیستی تەواوی ئەندامان ({deptMembers.length})
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => handleExportDeptExcel(dept)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-800 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5" />
+                      دابەزاندن Excel
+                    </button>
+                    <button
+                      onClick={() => handleExportDeptPdf(dept)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      دابەزاندن PDF
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -2591,6 +2455,118 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
         </div>
       )}
 
+      {/* Department Members Detail Modal */}
+      <Modal
+        isOpen={!!viewingDept}
+        onClose={() => setViewingDeptId(null)}
+        title={`ئەندامانی بەشی ${viewingDept?.name || ''}`}
+        maxWidth="max-w-5xl"
+      >
+        {viewingDept && (() => {
+          const deptMembers = getDeptMembers(viewingDept.id);
+          const otherMembers = members.filter((m: any) => m.departmentId !== viewingDept.id);
+          return (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#F4F8F6] border border-[#DCE6E0]">
+                <div className="text-xs space-y-1">
+                  <p className="text-sm font-extrabold text-[#0F513E]">{viewingDept.name}</p>
+                  <p className="text-slate-600">
+                    بەرپرسی بەش: <strong>{viewingDept.manager || 'دیارینەکراو'}</strong> • ژمارەی ئەندامان:{' '}
+                    <strong>{deptMembers.length}</strong>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => handleExportDeptExcel(viewingDept)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F513E] hover:bg-[#1A7359] text-white text-xs font-bold cursor-pointer"
+                  >
+                    <FileSpreadsheet className="w-4 h-4" />
+                    دابەزاندنی هەمووان بە Excel
+                  </button>
+                  <button
+                    onClick={() => handleExportDeptPdf(viewingDept)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    <FileText className="w-4 h-4" />
+                    دابەزاندنی هەمووان بە PDF
+                  </button>
+                </div>
+              </div>
+
+              {perms.canEdit && otherMembers.length > 0 && (
+                <div className="flex flex-wrap gap-2 items-center p-3.5 rounded-2xl bg-[#FAF8F2] border border-[#E9DFC5]">
+                  <select
+                    value={assignMemberId}
+                    onChange={(e: any) => setAssignMemberId(e.target.value)}
+                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-[#DCE6E0] bg-white text-xs"
+                  >
+                    <option value="">هەڵبژاردنی ئەندام بۆ زیادکردن بۆ ئەم بەشە...</option>
+                    {otherMembers.map((m: any) => (
+                      <option key={m.id} value={m.id}>
+                        {m.fullName} {m.phone ? `(${m.phone})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!assignMemberId}
+                    onClick={handleQuickAssign}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F513E] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    زیادکردن بۆ بەش
+                  </button>
+                </div>
+              )}
+
+              {deptMembers.length === 0 ? (
+                <p className="text-sm text-slate-400 text-center py-8">
+                  هیچ ئەندامێک لەم بەشەدا تۆمار نەکراوە.
+                </p>
+              ) : (
+                <div className="overflow-x-auto rounded-2xl border border-[#E2EAE5]">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600">
+                      <tr>
+                        <th className="py-3 px-3 font-bold">#</th>
+                        <th className="py-3 px-3 font-bold">ناوی سیانی</th>
+                        <th className="py-3 px-3 font-bold">ژ.مۆبایل</th>
+                        <th className="py-3 px-3 font-bold">ئەرک لە ژیار</th>
+                        <th className="py-3 px-3 font-bold">ناونیشان</th>
+                        <th className="py-3 px-3 font-bold">ڕێکەوتی لەدایکبوون</th>
+                        <th className="py-3 px-3 font-bold">بڕوانامە</th>
+                        <th className="py-3 px-3 font-bold">پسپۆڕی</th>
+                        <th className="py-3 px-3 font-bold">پیشە و شوێنی کارکردن</th>
+                        <th className="py-3 px-3 font-bold">ساڵی پەیوەندی</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E6EFEA]">
+                      {deptMembers.map((m: any, idx: number) => (
+                        <tr key={m.id} className="hover:bg-[#F7FAF8]">
+                          <td className="py-2.5 px-3 text-slate-500">{idx + 1}</td>
+                          <td className="py-2.5 px-3 font-bold text-[#162C25]">{m.fullName}</td>
+                          <td className="py-2.5 px-3" dir="ltr">{m.phone || '—'}</td>
+                          <td className="py-2.5 px-3">{m.zhyarRole || '—'}</td>
+                          <td className="py-2.5 px-3">{m.address || '—'}</td>
+                          <td className="py-2.5 px-3">{formatDate(m.birthDate)}</td>
+                          <td className="py-2.5 px-3">{m.certificate || '—'}</td>
+                          <td className="py-2.5 px-3">{m.specialty || '—'}</td>
+                          <td className="py-2.5 px-3">{m.occupationWorkplace || '—'}</td>
+                          <td className="py-2.5 px-3 font-bold">
+                            {m.joiningYear || (m.joiningDate ? String(m.joiningDate).slice(0, 4) : '—')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+      </Modal>
+
+      {/* Add/Edit Department Modal */}
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -2603,7 +2579,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
               type="text"
               value={form.name}
               onChange={(e: any) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
               required
             />
           </div>
@@ -2613,7 +2589,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
               type="text"
               value={form.manager}
               onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
             />
           </div>
           <div>
@@ -2622,20 +2598,20 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
               rows={3}
               value={form.description}
               onChange={(e: any) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3862,7 +3838,7 @@ function ArchiveModule({
 // ============================================================================
 function ReportsModule({
   members,
-  staff,
+  departments,
   activities,
   documents,
   feedbacks,
@@ -3871,10 +3847,13 @@ function ReportsModule({
 }: any) {
   const [reportType, setReportType] = useState('annual');
 
+  const getDeptName = (id?: string) =>
+    departments.find((d: any) => d.id === id)?.name || 'دیارینەکراوە';
+
   const reportOptions = [
     { id: 'annual', label: 'ڕاپۆرتی ساڵانەی گشتی' },
     { id: 'members', label: 'ڕاپۆرتی ئەندامان' },
-    { id: 'staff', label: 'ڕاپۆرتی کارمەندان' },
+    { id: 'departments', label: 'ڕاپۆرتی بەشەکان' },
     { id: 'activities', label: 'ڕاپۆرتی چالاکییەکان' },
     { id: 'feedbacks', label: 'ڕاپۆرتی فیدباکەکان' },
     { id: 'archive', label: 'ڕاپۆرتی ئەرشیف' },
@@ -3900,10 +3879,16 @@ function ReportsModule({
 
   const handleExportCurrent = () => {
     if (reportType === 'members') {
+      exportMembersWorkbook('ڕاپۆرتی-ئەندامان', 'ئەندامان', members, getDeptName);
+    } else if (reportType === 'departments') {
       exportToExcelCSV(
-        'ڕاپۆرتی-ئەندامان',
-        ['ژمارە', 'ناو', 'جۆر', 'مۆبایل', 'دۆخ'],
-        members.map((m: any) => [m.membershipNumber, m.fullName, m.membershipType, m.phone, m.status])
+        'ڕاپۆرتی-بەشەکان',
+        ['بەش', 'بەرپرسی بەش', 'ژمارەی ئەندامان'],
+        departments.map((d: any) => [
+          d.name,
+          d.manager || '',
+          members.filter((m: any) => m.departmentId === d.id).length,
+        ])
       );
     } else if (reportType === 'activities') {
       exportToExcelCSV(
@@ -3914,7 +3899,7 @@ function ReportsModule({
     } else if (reportType === 'feedbacks') {
       exportToExcelCSV(
         'ڕاپۆرتی-فیدباکەکان',
-        ['ناونیشان', 'جۆر', 'نێردەر', 'دۆخ', 'وەڵامی بەڕێوەبەر'],
+        ['ناونیشان', 'جۆر', 'نێردەر', 'دۆخ', 'وەڵام'],
         feedbacks.map((f: any) => [f.title, f.category, f.senderName, f.status, f.adminReply || ''])
       );
     } else {
@@ -3923,7 +3908,7 @@ function ReportsModule({
         ['بەش', 'کۆی گشتی'],
         [
           ['ئەندامان', members.length],
-          ['کارمەندان و خۆبەخشان', staff.length],
+          ['بەشەکان', departments.length],
           ['چالاکییەکان', activities.length],
           ['بەڵگەنامەکان', documents.length],
           ['فیدباکەکان', feedbacks.length],
@@ -3937,7 +3922,7 @@ function ReportsModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
             ڕاپۆرت و شیکارییەکان
           </h2>
           <p className="text-sm text-slate-500">
@@ -3947,9 +3932,9 @@ function ReportsModule({
         <div className="flex gap-2">
           <button
             onClick={handleExportCurrent}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white text-sm font-bold text-[#26342F] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCE6E0] bg-white text-sm font-bold text-[#162C25] cursor-pointer"
           >
-            <Download className="w-4 h-4 text-[#155B49]" />
+            <Download className="w-4 h-4 text-[#0F513E]" />
             هەناردەکردن بۆ ئێکسڵ
           </button>
           <button
@@ -3970,7 +3955,7 @@ function ReportsModule({
             className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
               reportType === opt.id
                 ? 'bg-[#0F513E] text-white'
-                : 'bg-white border border-[#E3EAE6] text-slate-600'
+                : 'bg-white border border-[#DCE6E0] text-slate-600'
             }`}
           >
             {opt.label}
@@ -3983,7 +3968,7 @@ function ReportsModule({
           <div className="flex items-center gap-3">
             <OrgLogo logoUrl={orgSettings.logoUrl} size="md" showLabel={false} />
             <div>
-              <h3 className="text-lg font-extrabold text-[#155B49]">
+              <h3 className="text-lg font-extrabold text-[#0F513E]">
                 {orgSettings.orgName || 'ڕێکخراوی ژیار'} — {orgSettings.branchName || 'لقی ڕاپەڕین'}
               </h3>
               <p className="text-xs text-slate-500">
@@ -3999,29 +3984,29 @@ function ReportsModule({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
           <div className="p-3 rounded-2xl bg-[#F7F9F7]">
             <span className="text-xs text-slate-500 block">ئەندامان</span>
-            <strong className="text-xl text-[#155B49]">{members.length}</strong>
+            <strong className="text-xl text-[#0F513E]">{members.length}</strong>
           </div>
           <div className="p-3 rounded-2xl bg-[#F7F9F7]">
-            <span className="text-xs text-slate-500 block">ستاف</span>
-            <strong className="text-xl text-[#155B49]">{staff.length}</strong>
+            <span className="text-xs text-slate-500 block">بەشەکان</span>
+            <strong className="text-xl text-[#0F513E]">{departments.length}</strong>
           </div>
           <div className="p-3 rounded-2xl bg-[#F7F9F7]">
             <span className="text-xs text-slate-500 block">چالاکییەکان</span>
-            <strong className="text-xl text-[#155B49]">{activities.length}</strong>
+            <strong className="text-xl text-[#0F513E]">{activities.length}</strong>
           </div>
           <div className="p-3 rounded-2xl bg-[#F7F9F7]">
             <span className="text-xs text-slate-500 block">بەڵگەنامەکان</span>
-            <strong className="text-xl text-[#155B49]">{documents.length}</strong>
+            <strong className="text-xl text-[#0F513E]">{documents.length}</strong>
           </div>
           <div className="p-3 rounded-2xl bg-[#F7F9F7]">
             <span className="text-xs text-slate-500 block">فیدباکەکان</span>
-            <strong className="text-xl text-[#155B49]">{feedbacks.length}</strong>
+            <strong className="text-xl text-[#0F513E]">{feedbacks.length}</strong>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <h4 className="text-sm font-bold text-[#26342F] mb-3">دابەشبوونی دۆخی ئەندامان</h4>
+            <h4 className="text-sm font-bold text-[#162C25] mb-3">دابەشبوونی دۆخی ئەندامان</h4>
             <div className="h-60" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -4046,7 +4031,7 @@ function ReportsModule({
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-[#26342F] mb-3">ژمارەی ئامادەبووان لە چالاکییەکان</h4>
+            <h4 className="text-sm font-bold text-[#162C25] mb-3">ژمارەی ئامادەبووان لە چالاکییەکان</h4>
             {activityParticipantsBar.length === 0 ? (
               <p className="text-sm text-slate-400 text-center py-12">هیچ چالاکییەک تۆمار نەکراوە.</p>
             ) : (
@@ -4785,14 +4770,16 @@ export default function App() {
   });
   const [installModalOpen, setInstallModalOpen] = useState(false);
 
+  // Firestore Collections State (Staff removed, Chat added!)
   const [members, setMembers] = useState<any[]>([]);
-  const [staff, setStaff] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
   const [meetings, setMeetings] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
+  const [chatGroups, setChatGroups] = useState<any[]>([]);
+  const [chatMessages, setChatMessages] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -4804,6 +4791,11 @@ export default function App() {
     email: '',
     logoUrl: '',
   });
+
+  // Per-group last-seen timestamps for real-time unread chat badges
+  const [chatSeenMap, setChatSeenMap] = useState<Record<string, string>>({});
+  const knownChatIdsRef = useRef<Set<string>>(new Set());
+  const chatInitializedRef = useRef<boolean>(false);
 
   const addToast = useCallback((message: string, type: string = 'success') => {
     const id = Date.now() + Math.random();
@@ -4824,6 +4816,38 @@ export default function App() {
     return null;
   }, [sessionUserId, users, fallbackUser]);
 
+  // Load saved chat lastSeen map when currentUser changes
+  useEffect(() => {
+    if (!currentUser?.id) {
+      setChatSeenMap({});
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(`zhyar_chat_seen_${currentUser.id}`);
+      setChatSeenMap(raw ? JSON.parse(raw) : {});
+    } catch {
+      setChatSeenMap({});
+    }
+  }, [currentUser?.id]);
+
+  const markGroupSeen = useCallback(
+    (groupId: string) => {
+      if (!currentUser?.id) return;
+      const now = new Date().toISOString();
+      setChatSeenMap((prev: Record<string, string>) => {
+        const next = { ...prev, [groupId]: now };
+        try {
+          localStorage.setItem(`zhyar_chat_seen_${currentUser.id}`, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    [currentUser?.id]
+  );
+
+  // PWA install prompt listener
   useEffect(() => {
     const onBeforeInstall = (e: any) => {
       e.preventDefault();
@@ -4855,6 +4879,7 @@ export default function App() {
     }
   };
 
+  // 1) Firebase Auth Init
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -4872,6 +4897,7 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  // 2) Firestore Real-time Subscriptions
   useEffect(() => {
     if (!fbUser) return;
 
@@ -4886,13 +4912,14 @@ export default function App() {
 
     const unsubs = [
       bindCol('members', setMembers),
-      bindCol('staff', setStaff),
       bindCol('departments', setDepartments),
       bindCol('activities', setActivities),
       bindCol('tasks', setTasks),
       bindCol('meetings', setMeetings),
       bindCol('documents', setDocuments),
       bindCol('feedbacks', setFeedbacks),
+      bindCol('chat_groups', setChatGroups),
+      bindCol('chat_messages', setChatMessages),
       bindCol('notifications', setNotifications),
       bindCol('users', setUsers),
       bindCol('audit_logs', setAuditLogs),
@@ -4914,6 +4941,61 @@ export default function App() {
   const allowedAdminModules = useMemo(() => getUserAllowedModules(currentUser), [currentUser]);
   const perms = useMemo(() => getUserPermissions(currentUser), [currentUser]);
 
+  // Visible chat group IDs for current user
+  const myChatGroupIds = useMemo(() => {
+    if (!currentUser) return new Set<string>();
+    const ids = new Set<string>([GENERAL_CHAT_ID]);
+    chatGroups.forEach((g: any) => {
+      if (
+        isSystemAdmin ||
+        g.createdBy === currentUser.id ||
+        (Array.isArray(g.memberIds) && g.memberIds.includes(currentUser.id))
+      ) {
+        ids.add(g.id);
+      }
+    });
+    return ids;
+  }, [chatGroups, currentUser, isSystemAdmin]);
+
+  // Total unread chat messages across all rooms user belongs to
+  const unreadChatCount = useMemo(() => {
+    if (!currentUser) return 0;
+    return chatMessages.filter((m: any) => {
+      if (!myChatGroupIds.has(m.groupId)) return false;
+      if (m.senderId === currentUser.id) return false;
+      const seenAt = chatSeenMap[m.groupId] || '';
+      return (m.createdAt || '') > seenAt;
+    }).length;
+  }, [chatMessages, myChatGroupIds, currentUser, chatSeenMap]);
+
+  // Real-time Toast Alert when a brand new chat message arrives!
+  useEffect(() => {
+    if (!currentUser) {
+      chatInitializedRef.current = false;
+      knownChatIdsRef.current = new Set();
+      return;
+    }
+    if (!chatInitializedRef.current) {
+      chatMessages.forEach((m: any) => knownChatIdsRef.current.add(m.id));
+      chatInitializedRef.current = true;
+      return;
+    }
+    const newlyArrived = chatMessages.filter(
+      (m: any) =>
+        !knownChatIdsRef.current.has(m.id) &&
+        m.senderId !== currentUser.id &&
+        myChatGroupIds.has(m.groupId)
+    );
+    chatMessages.forEach((m: any) => knownChatIdsRef.current.add(m.id));
+    if (newlyArrived.length > 0 && activeModule !== 'chat') {
+      const latest = newlyArrived[newlyArrived.length - 1];
+      const preview =
+        (latest.text || '').length > 42 ? `${latest.text.slice(0, 42)}...` : latest.text;
+      addToast(`نامەی نوێ لە ${latest.senderName}: ${preview}`);
+    }
+  }, [chatMessages, currentUser, myChatGroupIds, activeModule, addToast]);
+
+  // Route guard
   useEffect(() => {
     if (!currentUser) return;
     const isMemberPage = MEMBER_NAV_ITEMS.some((i: any) => i.id === activeModule);
@@ -5018,6 +5100,7 @@ export default function App() {
     }
   };
 
+  // Bulk Import Members from Excel / Word (matches departmentName to departmentId!)
   const handleBulkImportMembers = async (rows: ImportedMemberRow[]) => {
     if (!fbUser || rows.length === 0) return;
     const now = new Date().toISOString();
@@ -5027,16 +5110,26 @@ export default function App() {
         row.membershipNumber && row.membershipNumber.trim()
           ? row.membershipNumber.trim()
           : generateMembershipNumber(members, offset++);
+      const matchedDept = row.departmentName
+        ? departments.find(
+            (d: any) =>
+              (d.name || '').trim().toLowerCase() === row.departmentName.trim().toLowerCase() ||
+              (d.name || '').includes(row.departmentName.trim())
+          )
+        : null;
       await addDoc(getPublicCol('members'), {
         fullName: row.fullName,
         phone: row.phone,
         email: row.email,
-        birthDate: row.birthDate,
-        gender: row.gender || 'نێر',
+        departmentId: matchedDept ? matchedDept.id : '',
+        zhyarRole: row.zhyarRole,
         address: row.address,
+        birthDate: row.birthDate,
+        certificate: row.certificate,
+        specialty: row.specialty,
+        occupationWorkplace: row.occupationWorkplace,
+        joiningYear: row.joiningYear || String(new Date().getFullYear()),
         membershipNumber,
-        membershipType: row.membershipType || MEMBER_TYPES[0],
-        joiningDate: row.joiningDate || now.split('T')[0],
         status: row.status || 'چالاک',
         notes: row.notes,
         photoUrl: '',
@@ -5046,6 +5139,79 @@ export default function App() {
     }
     await logAudit(`هاوردەکردنی ${rows.length} ئەندام لە فایلی Excel/Word`);
     addToast(`${rows.length} ئەندام بە سەرکەوتوویی هاوردە کران.`);
+  };
+
+  const handleAssignMemberDept = async (memberId: string, deptId: string, deptName: string) => {
+    if (!fbUser) return;
+    await updateDoc(getPublicDoc('members', memberId), {
+      departmentId: deptId,
+      updatedAt: new Date().toISOString(),
+    });
+    await logAudit(`زیادکردنی ئەندام بۆ بەشی (${deptName})`);
+    addToast(`ئەندام بە سەرکەوتوویی خرایە ناو بەشی (${deptName}).`);
+  };
+
+  // Chat Handlers
+  const handleSendChatMessage = async (groupId: string, text: string, _roomName: string) => {
+    if (!fbUser || !currentUser) return;
+    const now = new Date().toISOString();
+    await addDoc(getPublicCol('chat_messages'), {
+      groupId,
+      senderId: currentUser.id,
+      senderName: currentUser.fullName,
+      senderRole: currentUser.role,
+      text,
+      createdAt: now,
+    });
+    if (groupId !== GENERAL_CHAT_ID) {
+      try {
+        await updateDoc(getPublicDoc('chat_groups', groupId), {
+          lastMessage: text,
+          lastMessageAt: now,
+          lastMessageSender: currentUser.fullName,
+        });
+      } catch {
+        // ignore if group was deleted
+      }
+    }
+    markGroupSeen(groupId);
+  };
+
+  const handleCreateChatGroup = async (data: {
+    name: string;
+    description: string;
+    memberIds: string[];
+  }) => {
+    if (!fbUser || !currentUser) return null;
+    const now = new Date().toISOString();
+    const ref = await addDoc(getPublicCol('chat_groups'), {
+      name: data.name,
+      description: data.description,
+      memberIds: data.memberIds,
+      createdBy: currentUser.id,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await logAudit(`دروستکردنی گرووپی گفتوگۆ (${data.name})`);
+    addToast(`گرووپی (${data.name}) بە سەرکەوتوویی دروستکرا.`);
+    return ref.id;
+  };
+
+  const handleUpdateChatGroup = async (
+    groupId: string,
+    data: { name: string; description: string; memberIds: string[] }
+  ) => {
+    if (!fbUser) return;
+    await updateDoc(getPublicDoc('chat_groups', groupId), {
+      ...data,
+      updatedAt: new Date().toISOString(),
+    });
+    await logAudit(`نوێکردنەوەی گرووپی گفتوگۆ (${data.name})`);
+    addToast(`گرووپی (${data.name}) نوێکرایەوە.`);
+  };
+
+  const handleDeleteChatGroup = async (groupId: string, name: string) => {
+    await deleteRecord('chat_groups', groupId, `گرووپی (${name})`);
   };
 
   const handleLogin = async (email: string, password: string) => {
@@ -5061,14 +5227,14 @@ export default function App() {
     try {
       localStorage.setItem(SESSION_KEY, found.id);
     } catch {
-      // ignore storage errors
+      // ignore
     }
     setActiveModule(found.role === 'بەڕێوەبەری سیستەم' ? 'dashboard' : 'member_home');
     addToast(`بەخێربێیتەوە، ${found.fullName}`);
     return true;
   };
 
-  const handleRegisterMember = async ({ fullName, email, phone, password }: any) => {
+  const handleRegisterMember = async ({ fullName, email, phone, departmentId, password }: any) => {
     const isFirst = users.length === 0;
     const role = isFirst ? 'بەڕێوەبەری سیستەم' : 'ئەندام';
     const passwordHash = await hashPassword(password);
@@ -5096,6 +5262,7 @@ export default function App() {
     if (existingMember) {
       await updateDoc(getPublicDoc('members', existingMember.id), {
         userId: userRef.id,
+        departmentId: departmentId || existingMember.departmentId || '',
         updatedAt: now,
       });
     } else {
@@ -5104,12 +5271,15 @@ export default function App() {
         fullName,
         email,
         phone: phone || '',
-        birthDate: '',
-        gender: 'نێر',
+        departmentId: departmentId || '',
+        zhyarRole: isFirst ? 'بەڕێوەبەری سیستەم' : 'ئەندامی بەش',
         address: '',
+        birthDate: '',
+        certificate: '',
+        specialty: '',
+        occupationWorkplace: '',
+        joiningYear: String(new Date().getFullYear()),
         membershipNumber: generateMembershipNumber(members),
-        membershipType: isFirst ? 'ئەندامی هەمیشەیی' : 'ئەندامی هاوکار',
-        joiningDate: now.split('T')[0],
         status: 'چالاک',
         notes: 'تۆمارکراوە لە ڕێگەی ئیمەیڵ',
         photoUrl: '',
@@ -5131,7 +5301,7 @@ export default function App() {
     try {
       localStorage.setItem(SESSION_KEY, userRef.id);
     } catch {
-      // ignore storage errors
+      // ignore
     }
     setActiveModule(isFirst ? 'dashboard' : 'member_home');
     addToast(
@@ -5169,8 +5339,6 @@ export default function App() {
         userId: currentUser.id,
         email: currentUser.email,
         membershipNumber: generateMembershipNumber(members),
-        membershipType: 'ئەندامی هاوکار',
-        joiningDate: now.split('T')[0],
         status: 'چالاک',
         notes: '',
         ...profileData,
@@ -5199,18 +5367,18 @@ export default function App() {
     ? [
         { id: 'dashboard', label: 'داشبۆرد', icon: LayoutDashboard },
         { id: 'members', label: 'ئەندامان', icon: Users },
-        { id: 'activities', label: 'چالاکی', icon: CalendarDays },
+        { id: 'chat', label: 'گفتوگۆ', icon: MessageCircle, badge: unreadChatCount },
         { id: 'feedback_admin', label: 'فیدباک', icon: MessageSquare, badge: newFeedbackCount },
       ]
     : [
         { id: 'member_home', label: 'سەرەتا', icon: Home },
         { id: 'member_profile', label: 'پڕۆفایل', icon: UserCircle },
-        { id: 'member_activities', label: 'چالاکییەکان', icon: CalendarCheck },
+        { id: 'chat', label: 'گفتوگۆ', icon: MessageCircle, badge: unreadChatCount },
         { id: 'member_feedback', label: 'فیدباک', icon: MessageSquarePlus },
       ];
 
-  const unlockedAdminItems = ADMIN_NAV_ITEMS.filter((item: any) =>
-    allowedAdminModules.includes(item.id)
+  const unlockedAdminItems = ADMIN_NAV_ITEMS.filter(
+    (item: any) => item.id !== 'chat' && allowedAdminModules.includes(item.id)
   );
 
   return (
@@ -5219,6 +5387,7 @@ export default function App() {
         <LoginScreen
           orgSettings={orgSettings}
           users={users}
+          departments={departments}
           onLogin={handleLogin}
           onRegisterMember={handleRegisterMember}
           loadingAuth={!authReady}
@@ -5286,6 +5455,11 @@ export default function App() {
                             <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E8CE8E]' : 'text-emerald-200/75'}`} />
                             {item.label}
                           </span>
+                          {item.id === 'chat' && unreadChatCount > 0 && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-[#0B2D22] tabular-nums">
+                              {unreadChatCount}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -5322,6 +5496,11 @@ export default function App() {
                                 <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E8CE8E]' : 'text-emerald-200/75'}`} />
                                 {item.label}
                               </span>
+                              {item.id === 'chat' && unreadChatCount > 0 && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-[#0B2D22] tabular-nums">
+                                  {unreadChatCount}
+                                </span>
+                              )}
                               {item.id === 'notifications' && unreadCount > 0 && (
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#D8B970] text-[#112A22] tabular-nums">
                                   {unreadCount}
@@ -5438,6 +5617,20 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2 sm:gap-3">
+                <button
+                  onClick={() => setActiveModule('chat')}
+                  className="relative p-2.5 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F7F5] text-[#1A2E28] transition-colors cursor-pointer"
+                  aria-label="گفتوگۆ"
+                  title="گفتوگۆ"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#0F513E]" />
+                  {unreadChatCount > 0 && (
+                    <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1C8568] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
+                      {unreadChatCount}
+                    </span>
+                  )}
+                </button>
+
                 {!isInstalled && (
                   <button
                     onClick={handleInstallAppClick}
@@ -5481,8 +5674,10 @@ export default function App() {
                 <MemberHomeModule
                   currentUser={currentUser}
                   myMemberRecord={myMemberRecord}
+                  departments={departments}
                   activities={activities}
                   myFeedbacks={myFeedbacks}
+                  unreadChatCount={unreadChatCount}
                   orgSettings={orgSettings}
                   unlockedAdminCount={unlockedAdminItems.length}
                   onNavigate={setActiveModule}
@@ -5494,6 +5689,7 @@ export default function App() {
                 <MemberProfileModule
                   currentUser={currentUser}
                   myMemberRecord={myMemberRecord}
+                  departments={departments}
                   activities={activities}
                   orgSettings={orgSettings}
                   onUpdateMyProfile={handleUpdateMyProfile}
@@ -5531,16 +5727,37 @@ export default function App() {
                 />
               )}
 
+              {/* TELEGRAM-STYLE CHAT (Accessible to ALL Members & Admins) */}
+              {activeModule === 'chat' && (
+                <ChatModule
+                  currentUser={currentUser}
+                  isSystemAdmin={isSystemAdmin}
+                  canCreateGroup={perms.canCreate}
+                  users={users}
+                  chatGroups={chatGroups}
+                  chatMessages={chatMessages}
+                  lastSeenMap={chatSeenMap}
+                  onMarkGroupSeen={markGroupSeen}
+                  onSendMessage={handleSendChatMessage}
+                  onCreateGroup={handleCreateChatGroup}
+                  onUpdateGroup={handleUpdateChatGroup}
+                  onDeleteGroup={handleDeleteChatGroup}
+                  onToast={addToast}
+                  Modal={Modal}
+                  ConfirmDialog={ConfirmDialog}
+                />
+              )}
+
               {activeModule === 'dashboard' && allowedAdminModules.includes('dashboard') && (
                 <DashboardModule
                   members={members}
-                  staff={staff}
                   departments={departments}
                   activities={activities}
                   documents={documents}
                   tasks={tasks}
                   feedbacks={feedbacks}
                   notifications={notifications}
+                  unreadChatCount={unreadChatCount}
                   currentUser={currentUser}
                   orgSettings={orgSettings}
                   onNavigate={setActiveModule}
@@ -5550,6 +5767,7 @@ export default function App() {
               {activeModule === 'members' && allowedAdminModules.includes('members') && (
                 <MembersModule
                   members={members}
+                  departments={departments}
                   activities={activities}
                   orgSettings={orgSettings}
                   perms={perms}
@@ -5564,28 +5782,14 @@ export default function App() {
                 />
               )}
 
-              {activeModule === 'staff' && allowedAdminModules.includes('staff') && (
-                <StaffModule
-                  staff={staff}
-                  departments={departments}
-                  tasks={tasks}
-                  perms={perms}
-                  onToast={addToast}
-                  onSave={(data: any, id: string | null) =>
-                    saveRecord('staff', data, id, `کارمەند/خۆبەخش (${data.fullName})`)
-                  }
-                  onDelete={(id: string, name: string) =>
-                    deleteRecord('staff', id, `ستاف (${name})`)
-                  }
-                />
-              )}
-
               {activeModule === 'departments' && allowedAdminModules.includes('departments') && (
                 <DepartmentsModule
                   departments={departments}
-                  staff={staff}
+                  members={members}
+                  orgSettings={orgSettings}
                   perms={perms}
                   onToast={addToast}
+                  onAssignMemberDept={handleAssignMemberDept}
                   onSave={(data: any, id: string | null) =>
                     saveRecord('departments', data, id, `بەشی (${data.name})`)
                   }
@@ -5667,7 +5871,7 @@ export default function App() {
               {activeModule === 'reports' && allowedAdminModules.includes('reports') && (
                 <ReportsModule
                   members={members}
-                  staff={staff}
+                  departments={departments}
                   activities={activities}
                   documents={documents}
                   feedbacks={feedbacks}
@@ -5757,7 +5961,7 @@ export default function App() {
                     <Icon className="w-5 h-5" />
                     <span className="text-[10px] leading-none">{item.label}</span>
                     {item.badge > 0 && (
-                      <span className="absolute -top-0.5 left-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">
+                      <span className="absolute -top-0.5 left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1C8568] text-white text-[9px] font-bold flex items-center justify-center">
                         {item.badge}
                       </span>
                     )}

@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   MessageSquarePlus,
   MessageSquare,
+  MessageCircle,
   Printer,
   CheckCircle2,
   Clock,
@@ -21,6 +22,7 @@ import {
   Download,
   X,
   Upload,
+  Building2,
 } from 'lucide-react';
 
 const FEEDBACK_CATEGORIES = [
@@ -59,14 +61,24 @@ function FeedbackStatusBadge({ status }: { status: string }) {
 export function MemberHomeModule({
   currentUser,
   myMemberRecord,
+  departments,
   activities,
   myFeedbacks,
+  unreadChatCount,
   orgSettings,
   unlockedAdminCount,
   onNavigate,
   StatusBadge,
 }: any) {
   const today = new Date().toISOString().split('T')[0];
+
+  const myDepartmentName = useMemo(() => {
+    if (!myMemberRecord?.departmentId) return 'بەش دیارینەکراوە';
+    return (
+      departments.find((d: any) => d.id === myMemberRecord.departmentId)?.name ||
+      'بەش دیارینەکراوە'
+    );
+  }, [departments, myMemberRecord]);
 
   const conductedActivities = useMemo(
     () =>
@@ -102,12 +114,15 @@ export function MemberHomeModule({
               بەخێربێیت، {currentUser?.fullName}
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/90 mt-1.5 flex flex-wrap items-center gap-2">
-              {myMemberRecord?.membershipNumber && (
-                <span className="font-mono bg-white/12 px-2.5 py-0.5 rounded-lg border border-white/15">
-                  {myMemberRecord.membershipNumber}
+              <span className="inline-flex items-center gap-1 bg-white/12 px-2.5 py-0.5 rounded-lg border border-white/15">
+                <Building2 className="w-3.5 h-3.5 text-[#EAD39C]" />
+                ئەندامی بەش: {myDepartmentName}
+              </span>
+              {myMemberRecord?.zhyarRole && (
+                <span className="bg-white/10 px-2.5 py-0.5 rounded-lg">
+                  {myMemberRecord.zhyarRole}
                 </span>
               )}
-              <span>{myMemberRecord?.membershipType || 'ئەندام'}</span>
               {unlockedAdminCount > 0 && (
                 <span className="bg-[#D2B065]/25 text-[#F6E3B4] px-2.5 py-0.5 rounded-lg text-xs font-bold">
                   {unlockedAdminCount} بەشی کارگێڕیت بۆ کراوەتەوە
@@ -116,6 +131,18 @@ export function MemberHomeModule({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => onNavigate('chat')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              گفتوگۆ
+              {unreadChatCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-[#112A22] text-[10px] font-extrabold">
+                  {unreadChatCount}
+                </span>
+              )}
+            </button>
             <button
               onClick={() => onNavigate('member_profile')}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer"
@@ -136,13 +163,11 @@ export function MemberHomeModule({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-xs">
-          <p className="text-xs font-semibold text-slate-500">دۆخی ئەندامێتی</p>
-          <div className="mt-2.5">
+          <p className="text-xs font-semibold text-slate-500">ئەندامی بەش</p>
+          <p className="text-base font-extrabold text-[#0F513E] mt-2 truncate">{myDepartmentName}</p>
+          <div className="mt-2">
             <StatusBadge status={myMemberRecord?.status || 'چالاک'} />
           </div>
-          <p className="text-xs text-slate-400 mt-2 font-mono">
-            {myMemberRecord?.membershipNumber || 'تۆمارکراو'}
-          </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-xs">
@@ -248,7 +273,7 @@ export function MemberHomeModule({
                   </div>
                   {fb.adminReply && (
                     <p className="text-xs text-emerald-800 bg-emerald-50/80 border border-emerald-200/70 rounded-xl p-2 mt-2">
-                      <strong>وەڵامی بەڕێوەبەر:</strong> {fb.adminReply}
+                      <strong>وەڵام:</strong> {fb.adminReply}
                     </p>
                   )}
                 </div>
@@ -262,11 +287,12 @@ export function MemberHomeModule({
 }
 
 // ============================================================================
-// MEMBER SECTION 2: پڕۆفایلی من (MemberProfileModule)
+// MEMBER SECTION 2: پڕۆفایلی من (MemberProfileModule — هەموو ٩ خانەکە + هەڵبژاردنی بەش)
 // ============================================================================
 export function MemberProfileModule({
   currentUser,
   myMemberRecord,
+  departments,
   activities,
   orgSettings,
   onUpdateMyProfile,
@@ -277,14 +303,32 @@ export function MemberProfileModule({
 }: any) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
+
+  const buildForm = () => ({
     fullName: myMemberRecord?.fullName || currentUser?.fullName || '',
     phone: myMemberRecord?.phone || '',
-    birthDate: myMemberRecord?.birthDate || '',
-    gender: myMemberRecord?.gender || 'نێر',
+    departmentId: myMemberRecord?.departmentId || '',
+    zhyarRole: myMemberRecord?.zhyarRole || '',
     address: myMemberRecord?.address || '',
+    birthDate: myMemberRecord?.birthDate || '',
+    certificate: myMemberRecord?.certificate || '',
+    specialty: myMemberRecord?.specialty || '',
+    occupationWorkplace: myMemberRecord?.occupationWorkplace || '',
+    joiningYear:
+      myMemberRecord?.joiningYear ||
+      (myMemberRecord?.joiningDate ? String(myMemberRecord.joiningDate).slice(0, 4) : String(new Date().getFullYear())),
     photoUrl: myMemberRecord?.photoUrl || '',
   });
+
+  const [form, setForm] = useState(buildForm);
+
+  const myDepartmentName = useMemo(() => {
+    if (!myMemberRecord?.departmentId) return 'دیارینەکراوە';
+    return (
+      departments.find((d: any) => d.id === myMemberRecord.departmentId)?.name ||
+      'دیارینەکراوە'
+    );
+  }, [departments, myMemberRecord]);
 
   const myHistory = useMemo(() => {
     if (!myMemberRecord) return [];
@@ -308,7 +352,7 @@ export function MemberProfileModule({
   const handleSave = async (e: any) => {
     e.preventDefault();
     if (!form.fullName.trim()) {
-      onToast('تکایە ناوی تەواو بنووسە.', 'error');
+      onToast('تکایە ناوی سیانی بنووسە.', 'error');
       return;
     }
     setSaving(true);
@@ -326,7 +370,7 @@ export function MemberProfileModule({
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">پڕۆفایلی من</h2>
           <p className="text-sm text-slate-500">
-            زانیارییە کەسییەکان، کارتی فەرمی ئەندامێتی و مێژووی بەشداربوونت
+            زانیارییە کەسییەکان، هەڵبژاردنی بەش و کارتی فەرمی ئەندامێتیت
           </p>
         </div>
         <div className="flex gap-2">
@@ -339,14 +383,7 @@ export function MemberProfileModule({
           </button>
           <button
             onClick={() => {
-              setForm({
-                fullName: myMemberRecord?.fullName || currentUser?.fullName || '',
-                phone: myMemberRecord?.phone || '',
-                birthDate: myMemberRecord?.birthDate || '',
-                gender: myMemberRecord?.gender || 'نێر',
-                address: myMemberRecord?.address || '',
-                photoUrl: myMemberRecord?.photoUrl || '',
-              });
+              setForm(buildForm());
               setEditing(!editing);
             }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
@@ -358,6 +395,7 @@ export function MemberProfileModule({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Official Printable Membership Card */}
         <div className="lg:col-span-5">
           <div className="rounded-3xl border-2 border-[#0F513E] overflow-hidden bg-white shadow-lg">
             <div className="bg-gradient-to-l from-[#0B3B2E] to-[#1A6B54] text-white p-5 flex items-center justify-between">
@@ -402,10 +440,13 @@ export function MemberProfileModule({
                   </strong>
                 </p>
                 <p className="text-xs text-slate-600">
-                  جۆر: <strong>{myMemberRecord?.membershipType || 'ئەندامی هاوکار'}</strong>
+                  ئەندامی بەش: <strong>{myDepartmentName}</strong>
                 </p>
                 <p className="text-xs text-slate-600">
-                  بەرواری پەیوەندی: <strong>{formatDate(myMemberRecord?.joiningDate)}</strong>
+                  ئەرک لە ژیار: <strong>{myMemberRecord?.zhyarRole || '—'}</strong>
+                </p>
+                <p className="text-xs text-slate-600">
+                  ساڵی پەیوەندی: <strong>{myMemberRecord?.joiningYear || '—'}</strong>
                 </p>
               </div>
               <QRCodeSVG
@@ -416,11 +457,12 @@ export function MemberProfileModule({
           </div>
         </div>
 
+        {/* Personal Details or Edit Form */}
         <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] no-print">
           {editing ? (
             <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold mb-1.5">ناوی تەواو *</label>
+                <label className="block text-xs font-bold mb-1.5">ناوی سیانی *</label>
                 <input
                   type="text"
                   value={form.fullName}
@@ -430,33 +472,39 @@ export function MemberProfileModule({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1.5">ژمارە مۆبایل</label>
+                <label className="block text-xs font-bold mb-1.5">ژ.مۆبایل</label>
                 <input
                   type="text"
                   value={form.phone}
                   onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm text-left"
+                  dir="ltr"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1.5">بەرواری لەدایکبوون</label>
-                <input
-                  type="date"
-                  value={form.birthDate}
-                  onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1.5">ڕەگەز</label>
+                <label className="block text-xs font-bold mb-1.5">ئەندامی بەش</label>
                 <select
-                  value={form.gender}
-                  onChange={(e: any) => setForm({ ...form, gender: e.target.value })}
+                  value={form.departmentId}
+                  onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
                 >
-                  <option value="نێر">نێر</option>
-                  <option value="مێ">مێ</option>
+                  <option value="">هەڵبژاردنی بەش...</option>
+                  {departments.map((d: any) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
                 </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1.5">ئەرک لە ژیار</label>
+                <input
+                  type="text"
+                  value={form.zhyarRole}
+                  onChange={(e: any) => setForm({ ...form, zhyarRole: e.target.value })}
+                  placeholder="بۆ نموونە: ئەندامی بەش، سەرپەرشتیار..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                />
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1.5">ناونیشان</label>
@@ -465,6 +513,54 @@ export function MemberProfileModule({
                   value={form.address}
                   onChange={(e: any) => setForm({ ...form, address: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1.5">ڕێکەوتی لەدایکبوون</label>
+                <input
+                  type="date"
+                  value={form.birthDate}
+                  onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1.5">بڕوانامە</label>
+                <input
+                  type="text"
+                  value={form.certificate}
+                  onChange={(e: any) => setForm({ ...form, certificate: e.target.value })}
+                  placeholder="بەکالۆریۆس، دبلۆم، ماستەر..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1.5">پسپۆڕی</label>
+                <input
+                  type="text"
+                  value={form.specialty}
+                  onChange={(e: any) => setForm({ ...form, specialty: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1.5">پیشە و شوێنی کارکردن</label>
+                <input
+                  type="text"
+                  value={form.occupationWorkplace}
+                  onChange={(e: any) => setForm({ ...form, occupationWorkplace: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1.5">ساڵی پەیوەندی بە ڕێکخراو</label>
+                <input
+                  type="text"
+                  value={form.joiningYear}
+                  onChange={(e: any) => setForm({ ...form, joiningYear: e.target.value })}
+                  placeholder="بۆ نموونە: 2024"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm text-left"
+                  dir="ltr"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -497,28 +593,44 @@ export function MemberProfileModule({
               <h3 className="text-base font-extrabold text-[#162C25]">زانیارییە کەسییەکانم</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-                  <span className="text-xs text-slate-500 block">ناوی تەواو</span>
+                  <span className="text-xs text-slate-500 block">ناوی سیانی</span>
                   <strong className="text-[#162C25]">{myMemberRecord?.fullName || currentUser?.fullName}</strong>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-                  <span className="text-xs text-slate-500 block">ئیمەیڵ</span>
-                  <strong className="text-[#162C25]" dir="ltr">{currentUser?.email}</strong>
+                  <span className="text-xs text-slate-500 block">ژ.مۆبایل</span>
+                  <strong className="text-[#162C25]" dir="ltr">{myMemberRecord?.phone || '—'}</strong>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-                  <span className="text-xs text-slate-500 block">ژمارە مۆبایل</span>
-                  <strong className="text-[#162C25]" dir="ltr">{myMemberRecord?.phone || '—'}</strong>
+                  <span className="text-xs text-slate-500 block">ئەندامی بەش</span>
+                  <strong className="text-[#0F513E]">{myDepartmentName}</strong>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                  <span className="text-xs text-slate-500 block">ئەرک لە ژیار</span>
+                  <strong className="text-[#162C25]">{myMemberRecord?.zhyarRole || '—'}</strong>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
                   <span className="text-xs text-slate-500 block">ناونیشان</span>
                   <strong className="text-[#162C25]">{myMemberRecord?.address || '—'}</strong>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-                  <span className="text-xs text-slate-500 block">بەرواری لەدایکبوون</span>
+                  <span className="text-xs text-slate-500 block">ڕێکەوتی لەدایکبوون</span>
                   <strong className="text-[#162C25]">{formatDate(myMemberRecord?.birthDate)}</strong>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-                  <span className="text-xs text-slate-500 block">ڕۆڵ لە سیستەمدا</span>
-                  <strong className="text-[#0F513E]">{currentUser?.role}</strong>
+                  <span className="text-xs text-slate-500 block">بڕوانامە</span>
+                  <strong className="text-[#162C25]">{myMemberRecord?.certificate || '—'}</strong>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                  <span className="text-xs text-slate-500 block">پسپۆڕی</span>
+                  <strong className="text-[#162C25]">{myMemberRecord?.specialty || '—'}</strong>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                  <span className="text-xs text-slate-500 block">پیشە و شوێنی کارکردن</span>
+                  <strong className="text-[#162C25]">{myMemberRecord?.occupationWorkplace || '—'}</strong>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                  <span className="text-xs text-slate-500 block">ساڵی پەیوەندی بە ڕێکخراو</span>
+                  <strong className="text-[#162C25]">{myMemberRecord?.joiningYear || '—'}</strong>
                 </div>
               </div>
             </div>
@@ -754,7 +866,7 @@ export function MemberActivitiesModule({
 }
 
 // ============================================================================
-// MEMBER SECTION 4: فیدباک و پێشنیار (MemberFeedbackModule)
+// MEMBER SECTION 4: فیدباک و پێشنیار (MemberFeedbackModule — بێ پیشاندانی ناوی وەڵامدەرەوە!)
 // ============================================================================
 export function MemberFeedbackModule({
   currentUser,
@@ -880,7 +992,7 @@ export function MemberFeedbackModule({
           {myFeedbacks.length === 0 ? (
             <EmptyState
               title="هیچ فیدباکێکت نەناردووە"
-              subtitle="هەر فیدباکێک بنێریت لێرەدا دۆخەکەی و وەڵامی بەڕێوەبەر دەبینیت."
+              subtitle="هەر فیدباکێک بنێریت لێرەدا دۆخەکەی و وەڵامەکەی دەبینیت."
             />
           ) : (
             <div className="space-y-3">
@@ -907,7 +1019,7 @@ export function MemberFeedbackModule({
                   {fb.adminReply && (
                     <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-xs text-emerald-950 space-y-1">
                       <p className="font-extrabold text-[#0F513E]">
-                        وەڵامی بەڕێوەبەر ({fb.repliedBy || 'کارگێڕی'}):
+                        وەڵامی کارگێڕی:
                       </p>
                       <p className="leading-relaxed whitespace-pre-line">{fb.adminReply}</p>
                     </div>
@@ -981,7 +1093,7 @@ export function AdminFeedbackModule({
         ...replyTarget,
         status: replyStatus,
         adminReply: replyText.trim(),
-        repliedBy: currentUser?.fullName || 'بەڕێوەبەر',
+        repliedBy: currentUser?.fullName || 'کارگێڕی',
         repliedAt: new Date().toISOString(),
       },
       replyTarget.id
@@ -994,7 +1106,7 @@ export function AdminFeedbackModule({
       <div>
         <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">فیدباک و پێشنیاری ئەندامان</h2>
         <p className="text-sm text-slate-500">
-          پێداچوونەوە، بەدواداچوون و وەڵامدانەوەی فیدباکی ئەندامانی ڕێکخراو
+          پێداچوونەوە، بەدواداچوون و وەڵامدانەوەی فیدباکی ئەندامانی ڕێکخراو (ناوی وەڵامدەرەوە لای ئەندام نیشان نادرێت)
         </p>
       </div>
 
@@ -1099,8 +1211,7 @@ export function AdminFeedbackModule({
 
               {fb.adminReply && (
                 <div className="p-3.5 rounded-2xl bg-emerald-50/75 border border-emerald-200/80 text-xs text-emerald-950">
-                  <strong className="text-[#0F513E]">وەڵامی تۆمارکراو ({fb.repliedBy}):</strong>{' '}
-                  {fb.adminReply}
+                  <strong className="text-[#0F513E]">وەڵامی تۆمارکراو:</strong> {fb.adminReply}
                 </div>
               )}
             </div>
@@ -1134,7 +1245,9 @@ export function AdminFeedbackModule({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1.5">وەڵامی بەڕێوەبەر (بۆ ئەندام پیشان دەدرێت)</label>
+              <label className="block text-xs font-bold mb-1.5">
+                وەڵام (بەبێ دەرکەوتنی ناوی تۆ لای ئەندام پیشان دەدرێت)
+              </label>
               <textarea
                 rows={4}
                 value={replyText}
@@ -1177,7 +1290,7 @@ export function AdminFeedbackModule({
 }
 
 // ============================================================================
-// PWA INSTALL GUIDE MODAL (کۆمپیوتەر و مۆبایل)
+// PWA INSTALL GUIDE MODAL
 // ============================================================================
 export function PwaInstallModal({
   isOpen,
