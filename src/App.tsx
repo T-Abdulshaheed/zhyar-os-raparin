@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -33,7 +33,6 @@ import {
   X,
   Plus,
   Search,
-  Filter,
   Download,
   Printer,
   Edit3,
@@ -52,17 +51,7 @@ import {
   ChevronRight,
   UserPlus,
   Briefcase,
-  Target,
-  Flag,
-  MessageSquare,
-  Lock,
-  Unlock,
-  Check,
   RefreshCw,
-  Award,
-  MapPin,
-  Phone,
-  Mail,
   Info,
 } from 'lucide-react';
 import {
@@ -105,16 +94,6 @@ const getPublicDoc = (name: string, id: string) =>
 // ============================================================================
 // CONSTANTS & KURDISH SORANI DEFINITIONS
 // ============================================================================
-const COLORS = {
-  primary: '#155B49',
-  secondary: '#218568',
-  bg: '#F7F9F7',
-  white: '#FFFFFF',
-  gold: '#C7A45B',
-  text: '#26342F',
-  border: '#E3EAE6',
-};
-
 const CHART_COLORS = ['#155B49', '#218568', '#C7A45B', '#3B82F6', '#8B5CF6', '#EC4899'];
 
 const ROLES = [
@@ -279,7 +258,7 @@ function exportToExcelCSV(filename: string, headers: string[], rows: any[][]) {
   };
   const csvContent =
     '\uFEFF' +
-    [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join(
+    [headers.map(escapeCell).join(','), ...rows.map((r: any[]) => r.map(escapeCell).join(','))].join(
       '\r\n'
     );
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -295,11 +274,11 @@ function exportToExcelCSV(filename: string, headers: string[], rows: any[][]) {
 
 function generateMembershipNumber(existingMembers: any[]) {
   const nums = existingMembers
-    .map((m) => {
+    .map((m: any) => {
       const match = String(m.membershipNumber || '').match(/ZHY-RPR-(\d+)/);
       return match ? parseInt(match[1], 10) : 0;
     })
-    .filter((n) => !isNaN(n));
+    .filter((n: number) => !isNaN(n));
   const next = (nums.length > 0 ? Math.max(...nums) : 1000) + 1;
   return `ZHY-RPR-${String(next).padStart(4, '0')}`;
 }
@@ -376,8 +355,8 @@ function QRCodeSVG({ value, size = 96 }: { value: string; size?: number }) {
       className="bg-white p-1 rounded border border-[#E3EAE6]"
       aria-label="کۆدی کیوئاڕ"
     >
-      {cells.map((row, r) =>
-        row.map((filled, c) =>
+      {cells.map((row: boolean[], r: number) =>
+        row.map((filled: boolean, c: number) =>
           filled ? (
             <rect
               key={`${r}-${c}`}
@@ -682,7 +661,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
                 <input
                   type="text"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e: any) => setFullName(e.target.value)}
                   placeholder="بۆ نموونە: ئارام محەمەد"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3EAE6] focus:border-[#155B49] focus:outline-none text-sm"
                 />
@@ -696,7 +675,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e: any) => setEmail(e.target.value)}
                 placeholder="name@zhyar.org"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3EAE6] focus:border-[#155B49] focus:outline-none text-sm text-left"
                 dir="ltr"
@@ -710,7 +689,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
               <input
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e: any) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3EAE6] focus:border-[#155B49] focus:outline-none text-sm text-left"
                 dir="ltr"
@@ -737,7 +716,7 @@ function LoginScreen({ orgSettings, users, onLogin, onRegisterFirstAdmin, loadin
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {users
-                  .filter((u) => u.active !== false)
+                  .filter((u: any) => u.active !== false)
                   .slice(0, 3)
                   .map((u: any) => (
                     <button
@@ -792,7 +771,7 @@ function DashboardModule({
         if (!isNaN(m) && m >= 0 && m < 12) counts[m] += 1;
       }
     });
-    return KURDISH_MONTHS.map((month, idx) => ({
+    return KURDISH_MONTHS.map((month: string, idx: number) => ({
       مانگ: month,
       چالاکییەکان: counts[idx],
     }));
@@ -1159,7 +1138,7 @@ function MembersModule({
       'بەرواری پەیوەندیکردن',
       'دۆخ',
     ];
-    const rows = filtered.map((m) => [
+    const rows = filtered.map((m: any) => [
       m.membershipNumber,
       m.fullName,
       m.membershipType,
@@ -1225,18 +1204,18 @@ function MembersModule({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناو یان ژمارەی ئەندامێتی..."
             className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm focus:border-[#155B49] focus:outline-none"
           />
         </div>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e: any) => setStatusFilter(e.target.value)}
           className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm focus:border-[#155B49] focus:outline-none"
         >
           <option value="هەمووان">هەموو دۆخەکان</option>
-          {MEMBER_STATUSES.map((s) => (
+          {MEMBER_STATUSES.map((s: string) => (
             <option key={s} value={s}>
               {s}
             </option>
@@ -1244,7 +1223,7 @@ function MembersModule({
         </select>
         <select
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
+          onChange={(e: any) => setTypeFilter(e.target.value)}
           className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm focus:border-[#155B49] focus:outline-none"
         >
           <option value="هەمووان">هەموو جۆرەکانی ئەندامێتی</option>
@@ -1373,7 +1352,7 @@ function MembersModule({
             <input
               type="text"
               value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -1383,7 +1362,7 @@ function MembersModule({
             <input
               type="text"
               value={form.membershipNumber}
-              onChange={(e) => setForm({ ...form, membershipNumber: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, membershipNumber: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm bg-[#F7F9F7] font-mono"
             />
           </div>
@@ -1391,7 +1370,7 @@ function MembersModule({
             <label className="block text-xs font-bold mb-1">جۆری ئەندامێتی</label>
             <select
               value={form.membershipType}
-              onChange={(e) => setForm({ ...form, membershipType: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, membershipType: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               {MEMBER_TYPES.map((t: any) => (
@@ -1406,7 +1385,7 @@ function MembersModule({
             <input
               type="text"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1415,7 +1394,7 @@ function MembersModule({
             <input
               type="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, email: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1424,7 +1403,7 @@ function MembersModule({
             <input
               type="date"
               value={form.birthDate}
-              onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1432,7 +1411,7 @@ function MembersModule({
             <label className="block text-xs font-bold mb-1">ڕەگەز</label>
             <select
               value={form.gender}
-              onChange={(e) => setForm({ ...form, gender: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, gender: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               <option value="نێر">نێر</option>
@@ -1444,7 +1423,7 @@ function MembersModule({
             <input
               type="date"
               value={form.joiningDate}
-              onChange={(e) => setForm({ ...form, joiningDate: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, joiningDate: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1452,10 +1431,10 @@ function MembersModule({
             <label className="block text-xs font-bold mb-1">دۆخی ئەندامێتی</label>
             <select
               value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, status: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {MEMBER_STATUSES.map((s) => (
+              {MEMBER_STATUSES.map((s: string) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -1467,7 +1446,7 @@ function MembersModule({
             <input
               type="text"
               value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, address: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1485,7 +1464,7 @@ function MembersModule({
             <textarea
               rows={2}
               value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, notes: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1752,14 +1731,14 @@ function StaffModule({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناو یان پلە..."
             className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
           />
         </div>
         <select
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
+          onChange={(e: any) => setTypeFilter(e.target.value)}
           className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
         >
           <option value="هەمووان">هەمووان (کارمەند و خۆبەخش)</option>
@@ -1793,7 +1772,7 @@ function StaffModule({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
-              {filtered.map((s) => (
+              {filtered.map((s: any) => (
                 <tr key={s.id} className="hover:bg-[#F7F9F7]/60">
                   <td className="py-3 px-4 font-bold text-[#26342F]">{s.fullName}</td>
                   <td className="py-3 px-4">
@@ -1858,7 +1837,7 @@ function StaffModule({
             <input
               type="text"
               value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -1867,7 +1846,7 @@ function StaffModule({
             <label className="block text-xs font-bold mb-1">جۆر</label>
             <select
               value={form.staffType}
-              onChange={(e) => setForm({ ...form, staffType: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, staffType: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               <option value="کارمەند">کارمەند</option>
@@ -1878,7 +1857,7 @@ function StaffModule({
             <label className="block text-xs font-bold mb-1">بەش</label>
             <select
               value={form.departmentId}
-              onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               <option value="">هەڵبژاردنی بەش...</option>
@@ -1894,7 +1873,7 @@ function StaffModule({
             <input
               type="text"
               value={form.position}
-              onChange={(e) => setForm({ ...form, position: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, position: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1903,7 +1882,7 @@ function StaffModule({
             <input
               type="text"
               value={form.supervisor}
-              onChange={(e) => setForm({ ...form, supervisor: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, supervisor: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1912,7 +1891,7 @@ function StaffModule({
             <input
               type="text"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1921,7 +1900,7 @@ function StaffModule({
             <input
               type="date"
               value={form.joiningDate}
-              onChange={(e) => setForm({ ...form, joiningDate: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, joiningDate: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -1929,7 +1908,7 @@ function StaffModule({
             <label className="block text-xs font-bold mb-1">دۆخ</label>
             <select
               value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, status: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               <option value="چالاک">چالاک</option>
@@ -1971,7 +1950,7 @@ function StaffModule({
             <div>
               <h5 className="text-sm font-bold mb-2">پڕۆژە پەیوەندیدارەکان</h5>
               {projects.filter(
-                (p) =>
+                (p: any) =>
                   p.manager === viewing.fullName ||
                   (p.teamMembers || '').includes(viewing.fullName)
               ).length === 0 ? (
@@ -1980,7 +1959,7 @@ function StaffModule({
                 <div className="space-y-2">
                   {projects
                     .filter(
-                      (p) =>
+                      (p: any) =>
                         p.manager === viewing.fullName ||
                         (p.teamMembers || '').includes(viewing.fullName)
                     )
@@ -2003,7 +1982,7 @@ function StaffModule({
               ) : (
                 <div className="space-y-2">
                   {tasks
-                    .filter((t) => t.assignee === viewing.fullName)
+                    .filter((t: any) => t.assignee === viewing.fullName)
                     .map((t: any) => (
                       <div
                         key={t.id}
@@ -2165,7 +2144,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
             <input
               type="text"
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, name: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -2175,7 +2154,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
             <input
               type="text"
               value={form.manager}
-              onChange={(e) => setForm({ ...form, manager: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2184,7 +2163,7 @@ function DepartmentsModule({ departments, staff, perms, onSave, onDelete, onToas
             <textarea
               rows={3}
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, description: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2306,7 +2285,7 @@ function ProjectsModule({
 
   const toggleMilestone = async (mId: string) => {
     if (!selectedProject) return;
-    const updated = (selectedProject.milestones || []).map((m) =>
+    const updated = (selectedProject.milestones || []).map((m: any) =>
       m.id === mId ? { ...m, done: !m.done } : m
     );
     await onSave({ ...selectedProject, milestones: updated }, selectedProject.id);
@@ -2438,7 +2417,7 @@ function ProjectsModule({
                   <input
                     type="text"
                     value={newMilestone.title}
-                    onChange={(e) =>
+                    onChange={(e: any) =>
                       setNewMilestone({ ...newMilestone, title: e.target.value })
                     }
                     placeholder="ناونیشانی قۆناغی نوێ..."
@@ -2447,7 +2426,7 @@ function ProjectsModule({
                   <input
                     type="date"
                     value={newMilestone.dueDate}
-                    onChange={(e) =>
+                    onChange={(e: any) =>
                       setNewMilestone({ ...newMilestone, dueDate: e.target.value })
                     }
                     className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
@@ -2550,7 +2529,7 @@ function ProjectsModule({
                   <input
                     type="text"
                     value={newUpdate}
-                    onChange={(e) => setNewUpdate(e.target.value)}
+                    onChange={(e: any) => setNewUpdate(e.target.value)}
                     placeholder="نوێکارییەکی نوێ بنووسە..."
                     className="flex-1 px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
                   />
@@ -2654,18 +2633,18 @@ function ProjectsModule({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناو یان کۆدی پڕۆژە..."
             className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
           />
         </div>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e: any) => setStatusFilter(e.target.value)}
           className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
         >
           <option value="هەمووان">هەموو دۆخەکان</option>
-          {PROJECT_STATUSES.map((s) => (
+          {PROJECT_STATUSES.map((s: string) => (
             <option key={s} value={s}>
               {s}
             </option>
@@ -2768,7 +2747,7 @@ function ProjectsModule({
             <input
               type="text"
               value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, code: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm font-mono"
             />
           </div>
@@ -2776,10 +2755,10 @@ function ProjectsModule({
             <label className="block text-xs font-bold mb-1">پۆلێن</label>
             <select
               value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, category: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {PROJECT_CATEGORIES.map((c) => (
+              {PROJECT_CATEGORIES.map((c: string) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -2791,7 +2770,7 @@ function ProjectsModule({
             <input
               type="text"
               value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, title: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -2801,7 +2780,7 @@ function ProjectsModule({
             <input
               type="text"
               value={form.manager}
-              onChange={(e) => setForm({ ...form, manager: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2809,10 +2788,10 @@ function ProjectsModule({
             <label className="block text-xs font-bold mb-1">دۆخ</label>
             <select
               value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, status: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {PROJECT_STATUSES.map((s) => (
+              {PROJECT_STATUSES.map((s: string) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -2824,7 +2803,7 @@ function ProjectsModule({
             <input
               type="date"
               value={form.startDate}
-              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, startDate: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2833,7 +2812,7 @@ function ProjectsModule({
             <input
               type="date"
               value={form.endDate}
-              onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, endDate: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2842,7 +2821,7 @@ function ProjectsModule({
             <input
               type="text"
               value={form.budget}
-              onChange={(e) => setForm({ ...form, budget: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, budget: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2855,7 +2834,7 @@ function ProjectsModule({
               min="0"
               max="100"
               value={form.progress}
-              onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })}
+              onChange={(e: any) => setForm({ ...form, progress: Number(e.target.value) })}
               className="w-full accent-[#155B49]"
             />
           </div>
@@ -2864,7 +2843,7 @@ function ProjectsModule({
             <input
               type="text"
               value={form.teamMembers}
-              onChange={(e) => setForm({ ...form, teamMembers: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, teamMembers: e.target.value })}
               placeholder="ناوی ئەندامان بە کۆما جیا بکەرەوە..."
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
@@ -2874,7 +2853,7 @@ function ProjectsModule({
             <textarea
               rows={2}
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, description: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -2883,7 +2862,7 @@ function ProjectsModule({
             <textarea
               rows={2}
               value={form.objectives}
-              onChange={(e) => setForm({ ...form, objectives: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, objectives: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3069,7 +3048,7 @@ function ActivitiesModule({
             ))}
           </div>
           <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: daysInMonth }, (_, i) => {
+            {Array.from({ length: daysInMonth }, (_: any, i: number) => {
               const day = i + 1;
               const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(
                 day
@@ -3187,7 +3166,7 @@ function ActivitiesModule({
             <input
               type="text"
               value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, title: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -3196,7 +3175,7 @@ function ActivitiesModule({
             <label className="block text-xs font-bold mb-1">پڕۆژەی پەیوەندیدار (ئارەزوومەندانە)</label>
             <select
               value={form.projectId}
-              onChange={(e) => setForm({ ...form, projectId: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, projectId: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               <option value="">چالاکی سەربەخۆ</option>
@@ -3212,7 +3191,7 @@ function ActivitiesModule({
             <input
               type="text"
               value={form.manager}
-              onChange={(e) => setForm({ ...form, manager: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3221,7 +3200,7 @@ function ActivitiesModule({
             <input
               type="date"
               value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, date: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3230,7 +3209,7 @@ function ActivitiesModule({
             <input
               type="time"
               value={form.time}
-              onChange={(e) => setForm({ ...form, time: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, time: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3239,7 +3218,7 @@ function ActivitiesModule({
             <input
               type="text"
               value={form.location}
-              onChange={(e) => setForm({ ...form, location: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, location: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3248,7 +3227,7 @@ function ActivitiesModule({
             <input
               type="number"
               value={form.expectedParticipants}
-              onChange={(e) => setForm({ ...form, expectedParticipants: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, expectedParticipants: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3257,7 +3236,7 @@ function ActivitiesModule({
             <input
               type="number"
               value={form.actualParticipants}
-              onChange={(e) => setForm({ ...form, actualParticipants: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, actualParticipants: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3266,7 +3245,7 @@ function ActivitiesModule({
             <textarea
               rows={2}
               value={form.outcomes}
-              onChange={(e) => setForm({ ...form, outcomes: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, outcomes: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3581,7 +3560,7 @@ function TasksMeetingsModule({
         title={editingTask ? 'دەستکاریکردنی ئەرک' : 'زیادکردنی ئەرکی نوێ'}
       >
         <form
-          onSubmit={async (e) => {
+          onSubmit={async (e: any) => {
             e.preventDefault();
             await onSaveTask(taskForm, editingTask?.id);
             setTaskModal(false);
@@ -3593,7 +3572,7 @@ function TasksMeetingsModule({
             <input
               type="text"
               value={taskForm.title}
-              onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
+              onChange={(e: any) => setTaskForm({ ...taskForm, title: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -3603,7 +3582,7 @@ function TasksMeetingsModule({
             <input
               type="text"
               value={taskForm.assignee}
-              onChange={(e) => setTaskForm({ ...taskForm, assignee: e.target.value })}
+              onChange={(e: any) => setTaskForm({ ...taskForm, assignee: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3612,7 +3591,7 @@ function TasksMeetingsModule({
             <input
               type="date"
               value={taskForm.deadline}
-              onChange={(e) => setTaskForm({ ...taskForm, deadline: e.target.value })}
+              onChange={(e: any) => setTaskForm({ ...taskForm, deadline: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3620,7 +3599,7 @@ function TasksMeetingsModule({
             <label className="block text-xs font-bold mb-1">لەپێشینەیی</label>
             <select
               value={taskForm.priority}
-              onChange={(e) => setTaskForm({ ...taskForm, priority: e.target.value })}
+              onChange={(e: any) => setTaskForm({ ...taskForm, priority: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               {TASK_PRIORITIES.map((p: any) => (
@@ -3634,10 +3613,10 @@ function TasksMeetingsModule({
             <label className="block text-xs font-bold mb-1">دۆخ</label>
             <select
               value={taskForm.status}
-              onChange={(e) => setTaskForm({ ...taskForm, status: e.target.value })}
+              onChange={(e: any) => setTaskForm({ ...taskForm, status: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {TASK_STATUSES.map((s) => (
+              {TASK_STATUSES.map((s: string) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -3669,7 +3648,7 @@ function TasksMeetingsModule({
         title={editingMeeting ? 'دەستکاریکردنی کۆبوونەوە' : 'تۆمارکردنی کۆبوونەوەی نوێ'}
       >
         <form
-          onSubmit={async (e) => {
+          onSubmit={async (e: any) => {
             e.preventDefault();
             await onSaveMeeting(meetingForm, editingMeeting?.id);
             setMeetingModal(false);
@@ -3681,7 +3660,7 @@ function TasksMeetingsModule({
             <input
               type="text"
               value={meetingForm.title}
-              onChange={(e) => setMeetingForm({ ...meetingForm, title: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, title: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -3691,7 +3670,7 @@ function TasksMeetingsModule({
             <input
               type="date"
               value={meetingForm.date}
-              onChange={(e) => setMeetingForm({ ...meetingForm, date: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, date: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3700,7 +3679,7 @@ function TasksMeetingsModule({
             <input
               type="text"
               value={meetingForm.location}
-              onChange={(e) => setMeetingForm({ ...meetingForm, location: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, location: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3709,7 +3688,7 @@ function TasksMeetingsModule({
             <input
               type="text"
               value={meetingForm.participants}
-              onChange={(e) => setMeetingForm({ ...meetingForm, participants: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, participants: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3718,7 +3697,7 @@ function TasksMeetingsModule({
             <textarea
               rows={2}
               value={meetingForm.agenda}
-              onChange={(e) => setMeetingForm({ ...meetingForm, agenda: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, agenda: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3727,7 +3706,7 @@ function TasksMeetingsModule({
             <textarea
               rows={2}
               value={meetingForm.minutes}
-              onChange={(e) => setMeetingForm({ ...meetingForm, minutes: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, minutes: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3736,7 +3715,7 @@ function TasksMeetingsModule({
             <textarea
               rows={2}
               value={meetingForm.decisions}
-              onChange={(e) => setMeetingForm({ ...meetingForm, decisions: e.target.value })}
+              onChange={(e: any) => setMeetingForm({ ...meetingForm, decisions: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -3879,18 +3858,18 @@ function ArchiveModule({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناونیشان یان ژمارەی نووسراو..."
             className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
           />
         </div>
         <select
           value={catFilter}
-          onChange={(e) => setCatFilter(e.target.value)}
+          onChange={(e: any) => setCatFilter(e.target.value)}
           className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
         >
           <option value="هەمووان">هەموو پۆلێنەکان</option>
-          {DOCUMENT_CATEGORIES.map((c) => (
+          {DOCUMENT_CATEGORIES.map((c: string) => (
             <option key={c} value={c}>
               {c}
             </option>
@@ -3979,7 +3958,7 @@ function ArchiveModule({
         title={editing ? 'دەستکاریکردنی بەڵگەنامە' : 'بارکردنی بەڵگەنامەی نوێ'}
       >
         <form
-          onSubmit={async (e) => {
+          onSubmit={async (e: any) => {
             e.preventDefault();
             await onSave(form, editing?.id);
             setModalOpen(false);
@@ -3991,7 +3970,7 @@ function ArchiveModule({
             <input
               type="text"
               value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, title: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -4001,7 +3980,7 @@ function ArchiveModule({
             <input
               type="text"
               value={form.docNumber}
-              onChange={(e) => setForm({ ...form, docNumber: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, docNumber: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -4009,10 +3988,10 @@ function ArchiveModule({
             <label className="block text-xs font-bold mb-1">پۆلێن</label>
             <select
               value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, category: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {DOCUMENT_CATEGORIES.map((c) => (
+              {DOCUMENT_CATEGORIES.map((c: string) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -4024,7 +4003,7 @@ function ArchiveModule({
             <input
               type="date"
               value={form.docDate}
-              onChange={(e) => setForm({ ...form, docDate: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, docDate: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -4032,10 +4011,10 @@ function ArchiveModule({
             <label className="block text-xs font-bold mb-1">ئاستی نهێنیبوون</label>
             <select
               value={form.confidentiality}
-              onChange={(e) => setForm({ ...form, confidentiality: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, confidentiality: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {CONFIDENTIALITY_LEVELS.map((l) => (
+              {CONFIDENTIALITY_LEVELS.map((l: string) => (
                 <option key={l} value={l}>
                   {l}
                 </option>
@@ -4047,7 +4026,7 @@ function ArchiveModule({
             <input
               type="text"
               value={form.sender}
-              onChange={(e) => setForm({ ...form, sender: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, sender: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -4056,7 +4035,7 @@ function ArchiveModule({
             <input
               type="text"
               value={form.recipient}
-              onChange={(e) => setForm({ ...form, recipient: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, recipient: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
           </div>
@@ -4064,7 +4043,7 @@ function ArchiveModule({
             <label className="block text-xs font-bold mb-1">پڕۆژەی پەیوەندیدار</label>
             <select
               value={form.projectId}
-              onChange={(e) => setForm({ ...form, projectId: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, projectId: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
               <option value="">هیچ پڕۆژەیەک</option>
@@ -4184,7 +4163,7 @@ function ReportsModule({
 
   const memberStatusPie = useMemo(
     () =>
-      MEMBER_STATUSES.map((s) => ({
+      MEMBER_STATUSES.map((s: string) => ({
         name: s,
         value: members.filter((m: any) => m.status === s).length,
       })),
@@ -4193,7 +4172,7 @@ function ReportsModule({
 
   const projectStatusBar = useMemo(
     () =>
-      PROJECT_STATUSES.map((s) => ({
+      PROJECT_STATUSES.map((s: string) => ({
         دۆخ: s,
         ژمارە: projects.filter((p: any) => p.status === s).length,
       })),
@@ -4259,7 +4238,7 @@ function ReportsModule({
       </div>
 
       <div className="flex flex-wrap gap-2 no-print">
-        {reportOptions.map((opt) => (
+        {reportOptions.map((opt: any) => (
           <button
             key={opt.id}
             onClick={() => setReportType(opt.id)}
@@ -4284,7 +4263,7 @@ function ReportsModule({
                 {orgSettings.orgName || 'ڕێکخراوی ژیار'} — {orgSettings.branchName || 'لقی ڕاپەڕین'}
               </h3>
               <p className="text-xs text-slate-500">
-                {reportOptions.find((r) => r.id === reportType)?.label}
+                {reportOptions.find((r: any) => r.id === reportType)?.label}
               </p>
             </div>
           </div>
@@ -4331,7 +4310,7 @@ function ReportsModule({
                     outerRadius={80}
                     label
                   >
-                    {memberStatusPie.map((_, i) => (
+                    {memberStatusPie.map((_: any, i: number) => (
                       <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                     ))}
                   </Pie>
@@ -4439,7 +4418,7 @@ function NotificationsModule({ notifications, onMarkRead, onMarkAllRead }: any) 
 // ============================================================================
 // MODULE 11: USERS, ROLES & AUDIT LOGS (بەکارهێنەران و دەسەڵاتەکان)
 // ============================================================================
-function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToast }: any) {
+function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
   const [tab, setTab] = useState('users');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
@@ -4578,7 +4557,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
-              {ROLES.map((r) => {
+              {ROLES.map((r: string) => {
                 const p = DEFAULT_ROLE_PERMISSIONS[r];
                 return (
                   <tr key={r}>
@@ -4590,7 +4569,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
                       p.canManageUsers,
                       p.canManageSettings,
                       p.canExport,
-                    ].map((v, i) => (
+                    ].map((v: boolean, i: number) => (
                       <td key={i} className="py-3 px-3 text-center">
                         {v ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" />
@@ -4617,7 +4596,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
             [...auditLogs]
               .sort((a: any, b: any) => (b.createdAt || '').localeCompare(a.createdAt || ''))
               .slice(0, 40)
-              .map((log) => (
+              .map((log: any) => (
                 <div
                   key={log.id}
                   className="p-3 rounded-xl bg-[#F7F9F7] border border-[#E3EAE6] flex flex-wrap justify-between text-xs gap-2"
@@ -4640,7 +4619,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
         title={editing ? 'دەستکاریکردنی هەژمار' : 'دروستکردنی هەژماری نوێ'}
       >
         <form
-          onSubmit={async (e) => {
+          onSubmit={async (e: any) => {
             e.preventDefault();
             if (!form.fullName || !form.email || !form.password) {
               onToast('تکایە هەموو خانە پێویستەکان پڕبکەرەوە.', 'error');
@@ -4659,7 +4638,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
             <input
               type="text"
               value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -4669,7 +4648,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
             <input
               type="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, email: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -4679,7 +4658,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
             <input
               type="password"
               value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, password: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
               required
             />
@@ -4688,10 +4667,10 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
             <label className="block text-xs font-bold mb-1">ڕۆڵ و دەسەڵات</label>
             <select
               value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, role: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             >
-              {ROLES.map((r) => (
+              {ROLES.map((r: any) => (
                 <option key={r} value={r}>
                   {r}
                 </option>
@@ -4702,7 +4681,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onDeleteUser, onToas
             <input
               type="checkbox"
               checked={form.active !== false}
-              onChange={(e) => setForm({ ...form, active: e.target.checked })}
+              onChange={(e: any) => setForm({ ...form, active: e.target.checked })}
               className="accent-[#155B49]"
             />
             هەژمار چالاکە
@@ -4762,7 +4741,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
       </div>
 
       <form
-        onSubmit={async (e) => {
+        onSubmit={async (e: any) => {
           e.preventDefault();
           await onSaveSettings(form);
         }}
@@ -4807,7 +4786,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
             <input
               type="text"
               value={form.orgName || ''}
-              onChange={(e) => setForm({ ...form, orgName: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, orgName: e.target.value })}
               disabled={!perms.canManageSettings}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
@@ -4817,7 +4796,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
             <input
               type="text"
               value={form.branchName || ''}
-              onChange={(e) => setForm({ ...form, branchName: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, branchName: e.target.value })}
               disabled={!perms.canManageSettings}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
@@ -4827,7 +4806,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
             <input
               type="text"
               value={form.phone || ''}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
               disabled={!perms.canManageSettings}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
@@ -4837,7 +4816,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
             <input
               type="email"
               value={form.email || ''}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, email: e.target.value })}
               disabled={!perms.canManageSettings}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
@@ -4847,7 +4826,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
             <input
               type="text"
               value={form.address || ''}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              onChange={(e: any) => setForm({ ...form, address: e.target.value })}
               disabled={!perms.canManageSettings}
               className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
             />
@@ -4901,11 +4880,11 @@ export default function App() {
     logoUrl: '',
   });
 
-  const addToast = useCallback((message, type = 'success') => {
+  const addToast = useCallback((message: string, type: string = 'success') => {
     const id = Date.now() + Math.random();
     setToasts((prev: any[]) => [...prev, { id, message, type }]);
     setTimeout(() => {
-      setToasts((prev: any[]) => prev.filter((t) => t.id !== id));
+      setToasts((prev: any[]) => prev.filter((t: any) => t.id !== id));
     }, 3500);
   }, []);
 
@@ -4921,7 +4900,7 @@ export default function App() {
       }
     };
     initAuth();
-    const unsub = onAuthStateChanged(auth, (u) => {
+    const unsub = onAuthStateChanged(auth, (u: any) => {
       setFbUser(u);
     });
     return () => unsub();
@@ -4934,10 +4913,10 @@ export default function App() {
     const bindCol = (name: string, setter: any) =>
       onSnapshot(
         getPublicCol(name),
-        (snap) => {
+        (snap: any) => {
           setter(snap.docs.map((d: any) => ({ id: d.id, ...d.data() })));
         },
-        (err) => console.error(`Firestore error (${name}):`, err)
+        (err: any) => console.error(`Firestore error (${name}):`, err)
       );
 
     const unsubs = [
@@ -4954,16 +4933,16 @@ export default function App() {
       bindCol('audit_logs', setAuditLogs),
       onSnapshot(
         getPublicDoc('settings', 'organization'),
-        (snap) => {
+        (snap: any) => {
           if (snap.exists()) {
             setOrgSettings((prev: any) => ({ ...prev, ...snap.data() }));
           }
         },
-        (err) => console.error('Settings listener error:', err)
+        (err: any) => console.error('Settings listener error:', err)
       ),
     ];
 
-    return () => unsubs.forEach((u) => u && u());
+    return () => unsubs.forEach((u: any) => u && u());
   }, [fbUser]);
 
   // Audit & Notification Helpers
@@ -5037,7 +5016,7 @@ export default function App() {
 
   const handleLogin = (email: string, password: string) => {
     const found = users.find(
-      (u) => u.email === email && u.password === password && u.active !== false
+      (u: any) => u.email === email && u.password === password && u.active !== false
     );
     if (found) {
       setCurrentUser(found);
@@ -5135,7 +5114,7 @@ export default function App() {
             </div>
 
             <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-              {NAV_ITEMS.map((item) => {
+              {NAV_ITEMS.map((item: any) => {
                 const Icon = item.icon;
                 const active = activeModule === item.id;
                 return (
@@ -5194,7 +5173,7 @@ export default function App() {
                   <Menu className="w-5 h-5" />
                 </button>
                 <span className="text-sm font-bold text-[#155B49]">
-                  {NAV_ITEMS.find((i) => i.id === activeModule)?.label}
+                  {NAV_ITEMS.find((i: any) => i.id === activeModule)?.label}
                 </span>
               </div>
 
@@ -5240,10 +5219,10 @@ export default function App() {
                   orgSettings={orgSettings}
                   perms={perms}
                   onToast={addToast}
-                  onSave={(data, id) =>
+                  onSave={(data: any, id: string | null) =>
                     saveRecord('members', data, id, `ئەندام (${data.fullName})`)
                   }
-                  onDelete={(id, name) => deleteRecord('members', id, `ئەندام (${name})`)}
+                  onDelete={(id: string, name: string) => deleteRecord('members', id, `ئەندام (${name})`)} 
                 />
               )}
 
@@ -5255,10 +5234,10 @@ export default function App() {
                   tasks={tasks}
                   perms={perms}
                   onToast={addToast}
-                  onSave={(data, id) =>
+                  onSave={(data: any, id: string | null) =>
                     saveRecord('staff', data, id, `کارمەند/خۆبەخش (${data.fullName})`)
                   }
-                  onDelete={(id, name) => deleteRecord('staff', id, `ستاف (${name})`)}
+                  onDelete={(id: string, name: string) => deleteRecord('staff', id, `ستاف (${name})`)} 
                 />
               )}
 
@@ -5268,10 +5247,10 @@ export default function App() {
                   staff={staff}
                   perms={perms}
                   onToast={addToast}
-                  onSave={(data, id) =>
+                  onSave={(data: any, id: string | null) =>
                     saveRecord('departments', data, id, `بەشی (${data.name})`)
                   }
-                  onDelete={(id, name) => deleteRecord('departments', id, `بەشی (${name})`)}
+                  onDelete={(id: string, name: string) => deleteRecord('departments', id, `بەشی (${name})`)} 
                 />
               )}
 
@@ -5282,7 +5261,7 @@ export default function App() {
                   documents={documents}
                   perms={perms}
                   onToast={addToast}
-                  onSave={(data, id) =>
+                  onSave={(data: any, id: string | null) =>
                     saveRecord(
                       'projects',
                       data,
@@ -5291,7 +5270,7 @@ export default function App() {
                       'پڕۆژەی نوێ تۆمارکرا'
                     )
                   }
-                  onDelete={(id, title) => deleteRecord('projects', id, `پڕۆژەی (${title})`)}
+                  onDelete={(id: string, title: string) => deleteRecord('projects', id, `پڕۆژەی (${title})`)} 
                 />
               )}
 
@@ -5302,7 +5281,7 @@ export default function App() {
                   members={members}
                   perms={perms}
                   onToast={addToast}
-                  onSave={(data, id) =>
+                  onSave={(data: any, id: string | null) =>
                     saveRecord(
                       'activities',
                       data,
@@ -5311,7 +5290,7 @@ export default function App() {
                       'چالاکی نوێ زیادکرا'
                     )
                   }
-                  onDelete={(id, title) => deleteRecord('activities', id, `چالاکی (${title})`)}
+                  onDelete={(id: string, title: string) => deleteRecord('activities', id, `چالاکی (${title})`)} 
                 />
               )}
 
@@ -5321,14 +5300,14 @@ export default function App() {
                   meetings={meetings}
                   perms={perms}
                   onToast={addToast}
-                  onSaveTask={(data, id) =>
+                  onSaveTask={(data: any, id: string | null) =>
                     saveRecord('tasks', data, id, `ئەرکی (${data.title})`, 'ئەرکی نوێ ڕاسپێردرا')
                   }
-                  onDeleteTask={(id, title) => deleteRecord('tasks', id, `ئەرکی (${title})`)}
-                  onSaveMeeting={(data, id) =>
+                  onDeleteTask={(id: string, title: string) => deleteRecord('tasks', id, `ئەرکی (${title})`)} 
+                  onSaveMeeting={(data: any, id: string | null) =>
                     saveRecord('meetings', data, id, `کۆبوونەوەی (${data.title})`)
                   }
-                  onDeleteMeeting={(id, title) =>
+                  onDeleteMeeting={(id: string, title: string) =>
                     deleteRecord('meetings', id, `کۆبوونەوەی (${title})`)
                   }
                 />
@@ -5341,7 +5320,7 @@ export default function App() {
                   perms={perms}
                   currentUser={currentUser}
                   onToast={addToast}
-                  onSave={(data, id) =>
+                  onSave={(data: any, id: string | null) =>
                     saveRecord(
                       'documents',
                       data,
@@ -5350,7 +5329,7 @@ export default function App() {
                       'بەڵگەنامەی نوێ بارکرا'
                     )
                   }
-                  onDelete={(id, title) =>
+                  onDelete={(id: string, title: string) =>
                     deleteRecord('documents', id, `بەڵگەنامەی (${title})`)
                   }
                 />
@@ -5371,13 +5350,13 @@ export default function App() {
               {activeModule === 'notifications' && (
                 <NotificationsModule
                   notifications={notifications}
-                  onMarkRead={async (id) => {
+                  onMarkRead={async (id: string) => {
                     await updateDoc(getPublicDoc('notifications', id), { read: true });
                   }}
                   onMarkAllRead={async () => {
                     const unread = notifications.filter((n: any) => !n.read);
                     await Promise.all(
-                      unread.map((n) =>
+                      unread.map((n: any) =>
                         updateDoc(getPublicDoc('notifications', n.id), { read: true })
                       )
                     );
@@ -5392,10 +5371,9 @@ export default function App() {
                   auditLogs={auditLogs}
                   perms={perms}
                   onToast={addToast}
-                  onSaveUser={(data, id) =>
+                  onSaveUser={(data: any, id: string | null) =>
                     saveRecord('users', data, id, `هەژماری (${data.fullName})`)
                   }
-                  onDeleteUser={(id: string, name: string) => deleteRecord('users', id, `هەژماری (${name})`)}
                 />
               )}
 
@@ -5404,7 +5382,7 @@ export default function App() {
                   orgSettings={orgSettings}
                   perms={perms}
                   onToast={addToast}
-                  onSaveSettings={async (data) => {
+                  onSaveSettings={async (data: any) => {
                     await setDoc(getPublicDoc('settings', 'organization'), data, {
                       merge: true,
                     });
