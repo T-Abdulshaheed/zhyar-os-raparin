@@ -739,112 +739,33 @@ function StatCard({ title, value, icon: Icon, accent = 'purple', badgeText, subt
 }
 
 // ============================================================================
-// FULL-SCREEN LOGIN / EMAIL REGISTRATION SCREEN (پڕ بە شاشەی کۆمپیوتەر)
+// FULL-SCREEN LOGIN SCREEN (پڕ بە شاشەی کۆمپیوتەر — تەنها چوونەژوورەوە)
 // ============================================================================
 function LoginScreen({
   orgSettings,
-  users,
-  members,
-  departments,
   onLogin,
-  onRegisterMember,
   loadingAuth,
   isInstalled,
   onOpenInstall,
 }: any) {
-  const isFirstSetup = users.length === 0;
-  const [mode, setMode] = useState(isFirstSetup ? 'register' : 'login');
   const [identifier, setIdentifier] = useState('');
-  const [membershipNumber, setMembershipNumber] = useState(() =>
-    isFirstSetup ? 'ZHY-RPR-1001' : ''
-  );
-  const [adminEmail, setAdminEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [departmentId, setDepartmentId] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (users.length === 0) {
-      setMode('register');
-      setMembershipNumber((prev: string) => prev || 'ZHY-RPR-1001');
-    }
-  }, [users.length]);
-
-  // If member enters a membershipNumber already created by admin, auto-preview their name/department!
-  const matchedPreMember = useMemo(() => {
-    const clean = membershipNumber.trim().toLowerCase();
-    if (!clean) return null;
-    return (
-      members.find((m: any) => (m.membershipNumber || '').toLowerCase() === clean) || null
-    );
-  }, [membershipNumber, members]);
-
-  useEffect(() => {
-    if (matchedPreMember && mode === 'register') {
-      if (!fullName && matchedPreMember.fullName) setFullName(matchedPreMember.fullName);
-      if (!phone && matchedPreMember.phone) setPhone(matchedPreMember.phone);
-      if (!departmentId && matchedPreMember.departmentId) setDepartmentId(matchedPreMember.departmentId);
-    }
-  }, [matchedPreMember, mode]);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     setError('');
+    const cleanId = identifier.trim();
+    if (!cleanId || !password.trim()) {
+      setError('تکایە ژمارەی ئەندامێتی و پاسوۆرد بە تەواوی بنووسە.');
+      return;
+    }
     setSubmitting(true);
     try {
-      if (mode === 'register') {
-        const cleanMemNum = membershipNumber.trim().toUpperCase();
-        if (!cleanMemNum) {
-          setError('تکایە ژمارەی ئەندامێتی بنووسە.');
-          setSubmitting(false);
-          return;
-        }
-        if (!fullName.trim()) {
-          setError('تکایە ناوی سیانی بنووسە.');
-          setSubmitting(false);
-          return;
-        }
-        if (password.trim().length < 4) {
-          setError('پاسوۆرد دەبێت لانیکەم ٤ پیت یان ژمارە بێت.');
-          setSubmitting(false);
-          return;
-        }
-        if (password.trim() !== confirmPassword.trim()) {
-          setError('پاسوۆرد و دووبارەکردنەوەکەی یەکسان نین.');
-          setSubmitting(false);
-          return;
-        }
-        const exists = users.some(
-          (u: any) => (u.membershipNumber || '').toLowerCase() === cleanMemNum.toLowerCase()
-        );
-        if (exists) {
-          setError('ئەم ژمارەی ئەندامێتییە پێشتر هەژماری بۆ دروستکراوە، تکایە لە بەشی چوونەژوورەوە بچۆ ژوورەوە.');
-          setSubmitting(false);
-          return;
-        }
-        await onRegisterMember({
-          fullName: fullName.trim(),
-          membershipNumber: cleanMemNum,
-          email: isFirstSetup ? adminEmail.trim().toLowerCase() : '',
-          phone: phone.trim(),
-          departmentId,
-          password: password.trim(),
-        });
-      } else {
-        const cleanId = identifier.trim();
-        if (!cleanId || !password.trim()) {
-          setError('تکایە ژمارەی ئەندامێتی و پاسوۆرد بە تەواوی بنووسە.');
-          setSubmitting(false);
-          return;
-        }
-        const res = await onLogin(cleanId, password.trim());
-        if (!res.ok) {
-          setError(res.error || 'ژمارەی ئەندامێتی یان پاسوۆرد هەڵەیە، یان هەژمارەکەت ناچالاک کراوە.');
-        }
+      const res = await onLogin(cleanId, password.trim());
+      if (!res.ok) {
+        setError(res.error || 'ژمارەی ئەندامێتی یان پاسوۆرد هەڵەیە، یان هەژمارەکەت ناچالاک کراوە.');
       }
     } catch {
       setError('هەڵەیەک ڕوویدا، تکایە دووبارە هەوڵبدەرەوە.');
@@ -905,7 +826,7 @@ function LoginScreen({
           </div>
 
           <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
-            پلاتفۆرمێکی سەردەمیانە و یەکگرتوو بۆ ئەندامان و کارگێڕی ڕێکخراو؛ چوونەژوورەوە و خۆتۆمارکردن لە ڕێگەی ژمارەی ئەندامێتی، هەڵبژاردنی بەش، ڕاپۆرتی چالاکییەکان، گفتوگۆی ڕاستەوخۆ و فیدباک.
+            پلاتفۆرمێکی سەردەمیانە و یەکگرتوو بۆ ئەندامان و کارگێڕی ڕێکخراو؛ چوونەژوورەوە لە ڕێگەی ژمارەی ئەندامێتی، هەڵبژاردنی بەش، ڕاپۆرتی چالاکییەکان، گفتوگۆی ڕاستەوخۆ و فیدباک.
           </p>
         </div>
 
@@ -925,51 +846,16 @@ function LoginScreen({
         </div>
       </div>
 
-      {/* Left Full-Height Form Panel */}
+      {/* Left Full-Height Form Panel (Login Only) */}
       <div className="lg:col-span-6 bg-[#F8FBF9] p-6 sm:p-12 xl:p-16 flex items-center justify-center overflow-y-auto">
         <div className="w-full max-w-lg">
           <div className="mb-7">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2620]">
-              {mode === 'register'
-                ? 'خۆتۆمارکردن بە ژمارەی ئەندامێتی'
-                : 'چوونەژوورەوە بۆ سیستەم'}
+              چوونەژوورەوە بۆ سیستەم
             </h2>
             <p className="text-sm text-slate-500 mt-1.5">
-              {mode === 'register'
-                ? 'ژمارەی ئەندامێتی و زانیارییەکانت بنووسە بۆ دروستکردنی هەژمار'
-                : 'ژمارەی ئەندامێتی و پاسوۆردی سەر کارتەکەت بنووسە'}
+              ژمارەی ئەندامێتی و پاسوۆردی سەر کارتەکەت بنووسە بۆ چوونەژوورەوە
             </p>
-          </div>
-
-          <div className="flex rounded-2xl bg-[#E8F2ED] p-1.5 border border-[#D9E7E0] mb-6">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-              }}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                mode === 'login'
-                  ? 'bg-white text-[#059669] shadow-sm ring-1 ring-black/5'
-                  : 'text-slate-500 hover:text-[#0F2620]'
-              }`}
-            >
-              چوونەژوورەوە
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setError('');
-              }}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                mode === 'register'
-                  ? 'bg-white text-[#059669] shadow-sm ring-1 ring-black/5'
-                  : 'text-slate-500 hover:text-[#0F2620]'
-              }`}
-            >
-              خۆتۆمارکردن (هەژماری نوێ)
-            </button>
           </div>
 
           {error && (
@@ -980,143 +866,37 @@ function LoginScreen({
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'login' ? (
-              <div>
-                <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                  ژمارەی ئەندامێتی *
-                </label>
-                <input
-                  type="text"
-                  value={identifier}
-                  onChange={(e: any) => setIdentifier(e.target.value)}
-                  placeholder="ZHY-RPR-1001"
-                  className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left font-mono"
-                  dir="ltr"
-                  required
-                />
-                <p className="text-[11px] text-slate-400 mt-1.5">
-                  بەڕێوەبەری سیستەم دەتوانێت بە ژمارەی ئەندامێتی یان ئیمەیڵ بچێتە ژوورەوە.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                    ژمارەی ئەندامێتی *
-                  </label>
-                  <input
-                    type="text"
-                    value={membershipNumber}
-                    onChange={(e: any) => setMembershipNumber(e.target.value)}
-                    placeholder="بۆ نموونە: ZHY-RPR-1001"
-                    className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left font-mono uppercase"
-                    dir="ltr"
-                    required
-                  />
-                  {matchedPreMember && (
-                    <p className="text-[11px] text-emerald-700 font-bold mt-1">
-                      ✓ تۆماری ئەندامێتی دۆزرایەوە: {matchedPreMember.fullName}
-                    </p>
-                  )}
-                </div>
+            <div>
+              <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
+                ژمارەی ئەندامێتی *
+              </label>
+              <input
+                type="text"
+                value={identifier}
+                onChange={(e: any) => setIdentifier(e.target.value)}
+                placeholder="ZHY-RPR-1001"
+                className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left font-mono"
+                dir="ltr"
+                required
+              />
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                بەڕێوەبەری سیستەم دەتوانێت بە ژمارەی ئەندامێتی یان ئیمەیڵ بچێتە ژوورەوە.
+              </p>
+            </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                    ناوی سیانی *
-                  </label>
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e: any) => setFullName(e.target.value)}
-                    placeholder="بۆ نموونە: ئارام محەمەد عەلی"
-                    className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm"
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                      ژ.مۆبایل
-                    </label>
-                    <input
-                      type="text"
-                      value={phone}
-                      onChange={(e: any) => setPhone(e.target.value)}
-                      placeholder="0750xxxxxxx"
-                      className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                      ئەندامی بەش
-                    </label>
-                    <select
-                      value={departmentId}
-                      onChange={(e: any) => setDepartmentId(e.target.value)}
-                      className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm"
-                    >
-                      <option value="">هەڵبژاردنی بەش...</option>
-                      {departments.map((d: any) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {isFirstSetup && (
-                  <div>
-                    <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                      ئیمەیڵ (ئارەزوومەندانە بۆ چوونەژوورەوەی بەڕێوەبەر)
-                    </label>
-                    <input
-                      type="email"
-                      value={adminEmail}
-                      onChange={(e: any) => setAdminEmail(e.target.value)}
-                      placeholder="admin@zhyar.org"
-                      className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
-                      dir="ltr"
-                    />
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className={mode === 'register' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' : ''}>
-              <div>
-                <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                  پاسوۆردی داخڵبوون *
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e: any) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
-                  dir="ltr"
-                  required
-                />
-              </div>
-
-              {mode === 'register' && (
-                <div>
-                  <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                    دووبارەکردنەوەی پاسوۆرد *
-                  </label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e: any) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
-                    dir="ltr"
-                    required
-                  />
-                </div>
-              )}
+            <div>
+              <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
+                پاسوۆردی داخڵبوون *
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e: any) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
+                dir="ltr"
+                required
+              />
             </div>
 
             <button
@@ -1124,11 +904,7 @@ function LoginScreen({
               disabled={submitting || loadingAuth}
               className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#059669] shadow-emerald-500/20 disabled:opacity-60 text-white font-bold text-sm transition-all shadow-md hover:shadow-lg cursor-pointer mt-2"
             >
-              {submitting
-                ? 'تکایە چاوەڕوان بە...'
-                : mode === 'register'
-                ? 'دروستکردنی هەژمار و چوونەژوورەوە'
-                : 'چوونەژوورەوە بۆ سیستەم'}
+              {submitting ? 'تکایە چاوەڕوان بە...' : 'چوونەژوورەوە بۆ سیستەم'}
             </button>
           </form>
         </div>
@@ -5974,94 +5750,6 @@ export default function App() {
     return { ok: true };
   };
 
-  const handleRegisterMember = async ({
-    fullName,
-    membershipNumber,
-    email,
-    phone,
-    departmentId,
-    password,
-  }: any) => {
-    const isFirst = users.length === 0;
-    const role = isFirst ? 'بەڕێوەبەری سیستەم' : 'ئەندام';
-    const passwordHash = await hashPassword(password);
-    const now = new Date().toISOString();
-    const cleanMemNum =
-      String(membershipNumber || '').trim().toUpperCase() || generateMembershipNumber(members);
-
-    const newUser: any = {
-      fullName,
-      membershipNumber: cleanMemNum,
-      email: (email || '').trim().toLowerCase(),
-      phone: phone || '',
-      loginPassword: password,
-      passwordHash,
-      role,
-      active: true,
-      allowedModules: isFirst ? ALL_ADMIN_MODULE_IDS : [],
-      permissions: isFirst
-        ? { ...DEFAULT_ROLE_PERMISSIONS['بەڕێوەبەری سیستەم'] }
-        : { ...DEFAULT_ROLE_PERMISSIONS['ئەندام'] },
-      createdAt: now,
-    };
-
-    const userRef = await addDoc(getPublicCol('users'), newUser);
-
-    const existingMember = members.find(
-      (m: any) => (m.membershipNumber || '').toLowerCase() === cleanMemNum.toLowerCase()
-    );
-    if (existingMember) {
-      await updateDoc(getPublicDoc('members', existingMember.id), {
-        userId: userRef.id,
-        fullName: fullName || existingMember.fullName,
-        phone: phone || existingMember.phone || '',
-        departmentId: departmentId || existingMember.departmentId || '',
-        loginPassword: password,
-        updatedAt: now,
-      });
-    } else {
-      await addDoc(getPublicCol('members'), {
-        userId: userRef.id,
-        fullName,
-        membershipNumber: cleanMemNum,
-        loginPassword: password,
-        email: (email || '').trim().toLowerCase(),
-        phone: phone || '',
-        departmentId: departmentId || '',
-        zhyarRole: isFirst ? 'بەڕێوەبەری سیستەم' : 'ئەندامی بەش',
-        address: '',
-        birthDate: '',
-        certificate: '',
-        specialty: '',
-        occupationWorkplace: '',
-        joiningYear: String(new Date().getFullYear()),
-        status: 'چالاک',
-        notes: 'تۆمارکراوە لە ڕێگەی ژمارەی ئەندامێتی',
-        photoUrl: '',
-        createdAt: now,
-        updatedAt: now,
-      });
-    }
-
-    if (!isFirst) {
-      await pushNotification(
-        'ئەندامی نوێ تۆمار بوو',
-        `${fullName} (${cleanMemNum}) هەژماری نوێی دروست کرد.`
-      );
-    }
-
-    const created = { id: userRef.id, ...newUser };
-    setFallbackUser(sanitizeUserForCache(created));
-    setSessionUserId(userRef.id);
-    persistSession(created);
-    setActiveModule(isFirst ? 'dashboard' : 'member_home');
-    addToast(
-      isFirst
-        ? 'هەژماری بەڕێوەبەری سیستەم بە سەرکەوتوویی دروستکرا.'
-        : 'هەژمارەکەت بە سەرکەوتوویی دروستکرا، بەخێربێیت!'
-    );
-  };
-
   const handleLogout = () => {
     setSessionUserId(null);
     setFallbackUser(null);
@@ -6150,11 +5838,7 @@ export default function App() {
       ) : !currentUser ? (
         <LoginScreen
           orgSettings={orgSettings}
-          users={users}
-          members={members}
-          departments={departments}
           onLogin={handleLogin}
-          onRegisterMember={handleRegisterMember}
           loadingAuth={!authReady}
           isInstalled={isInstalled}
           onOpenInstall={handleInstallAppClick}
