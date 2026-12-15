@@ -35,7 +35,7 @@ import {
   getMostActiveMember,
   matchesMonthYear,
 } from '../utils/activityHelpers';
-import { exportMembersWorkbook, exportTableToExcel } from '../utils/importMembers';
+import { exportTableToExcel } from '../utils/importMembers';
 
 const CHART_COLORS = ['#059669', '#10B981', '#14B8A6', '#0EA5E9', '#F59E0B', '#047857'];
 const MEMBER_STATUSES = ['چالاک', 'ناچالاک', 'هەڵپەسێردراو'];
@@ -259,16 +259,32 @@ export function ReportsModule({
   const handleExportCurrent = () => {
     const suffix = `${selectedYear === 'all' ? 'هەموو' : selectedYear}-${selectedMonth === 'all' ? 'ساڵانە' : selectedMonth}`;
     if (reportType === 'members') {
-      exportMembersWorkbook(`ڕاپۆرتی-ئەندامان-${suffix}`, 'ئەندامان', members, getDeptName);
+      exportTableToExcel(
+        `ڕاپۆرتی-ئەندامان-${suffix}`,
+        'ئەندامان',
+        ['#', 'ناوی سیانی', 'ئەندامی بەش', 'ئەرک لە ژیار', 'ژ.مۆبایل', 'بڕوانامە', 'پسپۆڕی', 'پیشە و شوێنی کارکردن', 'ساڵی پەیوەندی', 'بەشداربوون', 'دۆخ'],
+        members.map((m: any, idx: number) => [
+          idx + 1,
+          m.fullName || '—',
+          getDeptName(m.departmentId),
+          m.zhyarRole || '—',
+          m.phone || '—',
+          m.certificate || '—',
+          m.specialty || '—',
+          m.occupationWorkplace || '—',
+          m.joiningYear || (m.joiningDate ? String(m.joiningDate).slice(0, 4) : '—'),
+          participationMap[m.id] || 0,
+          m.status || 'چالاک',
+        ])
+      );
     } else if (reportType === 'top_members') {
       exportTableToExcel(
         `چالاکترین-ئەندامان-${suffix}`,
         'چالاکترین ئەندام',
-        ['پلە', 'ناوی سیانی', 'ژمارەی ئەندامێتی', 'ئەندامی بەش', 'ئەرک لە ژیار', 'ژمارەی بەشداربوون'],
+        ['پلە', 'ناوی سیانی', 'ئەندامی بەش', 'ئەرک لە ژیار', 'ژمارەی بەشداربوون'],
         rankedMembers.map((r: any, i: number) => [
           i + 1,
           r.member.fullName,
-          r.member.membershipNumber || '—',
           r.deptName,
           r.member.zhyarRole || '—',
           r.count,
@@ -697,7 +713,6 @@ export function ReportsModule({
                           <div className="min-w-0">
                             <p className="font-extrabold text-[#0F2620] truncate">{item.member.fullName}</p>
                             <p className="text-xs text-slate-500 truncate">{item.deptName}</p>
-                            <p className="text-[11px] text-[#059669] font-mono">{item.member.membershipNumber || '—'}</p>
                           </div>
                         </div>
                       </div>
@@ -744,7 +759,6 @@ export function ReportsModule({
                         <tr>
                           <th className="py-3 px-3 font-bold w-12">پلە</th>
                           <th className="py-3 px-3 font-bold">ناوی سیانی</th>
-                          <th className="py-3 px-3 font-bold">ژمارەی ئەندامێتی</th>
                           <th className="py-3 px-3 font-bold">ئەندامی بەش</th>
                           <th className="py-3 px-3 font-bold">ئەرک لە ژیار</th>
                           <th className="py-3 px-3 font-bold">ژمارەی بەشداربوون</th>
@@ -755,7 +769,6 @@ export function ReportsModule({
                           <tr key={r.member.id} className="hover:bg-[#F6FAF8]">
                             <td className="py-2.5 px-3 font-extrabold text-[#059669]">#{i + 1}</td>
                             <td className="py-2.5 px-3 font-bold text-[#0F2620]">{r.member.fullName}</td>
-                            <td className="py-2.5 px-3 font-mono">{r.member.membershipNumber || '—'}</td>
                             <td className="py-2.5 px-3">{r.deptName}</td>
                             <td className="py-2.5 px-3">{r.member.zhyarRole || '—'}</td>
                             <td className="py-2.5 px-3">
@@ -941,7 +954,6 @@ export function ReportsModule({
                 <thead className="bg-[#F0F7F4] border-b border-[#E2ECE7] text-slate-600">
                   <tr>
                     <th className="py-3 px-3 font-bold">#</th>
-                    <th className="py-3 px-3 font-bold">ژمارەی ئەندامێتی</th>
                     <th className="py-3 px-3 font-bold">ناوی سیانی</th>
                     <th className="py-3 px-3 font-bold">ئەندامی بەش</th>
                     <th className="py-3 px-3 font-bold">ئەرک لە ژیار</th>
@@ -953,7 +965,7 @@ export function ReportsModule({
                 <tbody className="divide-y divide-[#E6F0EB]">
                   {members.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-slate-400">
+                      <td colSpan={7} className="py-8 text-center text-slate-400">
                         هیچ ئەندامێک تۆمار نەکراوە.
                       </td>
                     </tr>
@@ -961,9 +973,6 @@ export function ReportsModule({
                     members.map((m: any, idx: number) => (
                       <tr key={m.id} className="hover:bg-[#F6FAF8]">
                         <td className="py-2.5 px-3 text-slate-500">{idx + 1}</td>
-                        <td className="py-2.5 px-3 font-mono font-bold text-[#059669]">
-                          {m.membershipNumber || '—'}
-                        </td>
                         <td className="py-2.5 px-3 font-bold text-[#0F2620]">{m.fullName}</td>
                         <td className="py-2.5 px-3">{getDeptName(m.departmentId)}</td>
                         <td className="py-2.5 px-3">{m.zhyarRole || '—'}</td>

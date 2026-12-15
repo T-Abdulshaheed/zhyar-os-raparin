@@ -252,7 +252,6 @@ export function downloadMembersExcelTemplate(): void {
   const headers = [
     'ناوی سیانی',
     'ژ.مۆبایل',
-    'ئیمەیڵ',
     'ئەندامی بەش',
     'ئەرک لە ژیار',
     'ناونیشان',
@@ -267,7 +266,6 @@ export function downloadMembersExcelTemplate(): void {
     [
       'ئارام محەمەد عەلی',
       '07501234567',
-      'aram@example.com',
       'ڕاگەیاندن',
       'ئەندامی بەش',
       'ڕانیە - گەڕەکی ڕاپەڕین',
@@ -281,9 +279,8 @@ export function downloadMembersExcelTemplate(): void {
     [
       'هێلین ئەحمەد کەریم',
       '07709876543',
-      'helin@example.com',
       'پەروەردە',
-      'بەرپرسی چالاکی',
+      'ئەندامی بەش',
       'قەڵادزێ',
       '2000-09-22',
       'دبلۆم',
@@ -321,7 +318,6 @@ export function exportMembersWorkbook(
     'پسپۆڕی',
     'پیشە و شوێنی کارکردن',
     'ساڵی پەیوەندی بە ڕێکخراو',
-    'ئیمەیڵ',
     'دۆخ',
   ];
   const rows = membersList.map((m: any, idx: number) => [
@@ -338,7 +334,6 @@ export function exportMembersWorkbook(
     m.specialty || '',
     m.occupationWorkplace || '',
     m.joiningYear || (m.joiningDate ? String(m.joiningDate).slice(0, 4) : ''),
-    m.email || '',
     m.status || 'چالاک',
   ]);
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
@@ -355,7 +350,6 @@ export function exportMembersWorkbook(
     { wch: 18 },
     { wch: 24 },
     { wch: 14 },
-    { wch: 22 },
     { wch: 12 },
   ];
   const wb = XLSX.utils.book_new();

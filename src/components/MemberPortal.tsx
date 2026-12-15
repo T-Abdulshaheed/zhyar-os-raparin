@@ -1173,7 +1173,7 @@ export function MemberActivitiesModule({
                     </span>
                   ) : (
                     <span className="text-xs text-slate-400">
-                      سەرپەرشتیار: {act.manager || '—'}
+                      {act.actualParticipants || 0} بەشداربوو
                     </span>
                   )}
                   <button
