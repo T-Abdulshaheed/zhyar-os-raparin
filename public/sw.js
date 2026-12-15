@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhyar-os-cache-v7';
+const CACHE_NAME = 'zhyar-os-cache-v8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

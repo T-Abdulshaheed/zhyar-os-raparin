@@ -913,12 +913,6 @@ function LoginScreen({
             </button>
           </div>
 
-          {users.length === 0 && (
-            <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs leading-relaxed">
-              یەکەمین هەژمار کە تۆمار دەکرێت بە شێوەی خۆکار دەسەڵاتی{' '}
-              <strong>بەڕێوەبەری سیستەم</strong>ی پێدەدرێت.
-            </div>
-          )}
 
           {error && (
             <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
