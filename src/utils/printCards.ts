@@ -88,9 +88,9 @@ export function printMembershipCards(
                 <span class="cred-label">ژمارەی ئەندامێتی:</span>
                 <span class="cred-val" dir="ltr">${escapeHtml(m.membershipNumber || '—')}</span>
               </div>
-              <div class="cred-row">
+              <div class="cred-row pass-row">
                 <span class="cred-label">پاسوۆردی داخڵبوون:</span>
-                <span class="cred-val pass" dir="ltr">${escapeHtml(m.loginPassword || 'دیارینەکراوە')}</span>
+                <span class="cred-val pass" dir="ltr">${escapeHtml(m.loginPassword || '—')}</span>
               </div>
             </div>
 
@@ -225,9 +225,9 @@ export function printMembershipCards(
       }
       .creds-box {
         background: #ECFDF5;
-        border: 1px solid #A7F3D0;
+        border: 1.5px solid #6EE7B7;
         border-radius: 10px;
-        padding: 7px 10px;
+        padding: 8px 10px;
         margin-bottom: 7px;
       }
       .cred-row {
@@ -235,22 +235,30 @@ export function printMembershipCards(
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        font-size: 10.5px;
-        line-height: 1.65;
+        font-size: 11px;
+        line-height: 1.75;
       }
-      .cred-label { color: #334155; font-weight: 600; }
+      .cred-row.pass-row {
+        margin-top: 3px;
+        padding-top: 4px;
+        border-top: 1px dashed #A7F3D0;
+      }
+      .cred-label { color: #1E293B; font-weight: 700; }
       .cred-val {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-weight: 800;
         color: #064E3B;
-        font-size: 11.5px;
+        font-size: 12px;
+        letter-spacing: 0.4px;
       }
       .cred-val.pass {
         background: #ffffff;
-        padding: 1px 7px;
-        border-radius: 6px;
-        border: 1px solid #6EE7B7;
-        color: #047857;
+        padding: 2px 9px;
+        border-radius: 7px;
+        border: 1.5px solid #059669;
+        color: #064E3B;
+        font-size: 13px;
+        letter-spacing: 1px;
       }
       .meta-line {
         font-size: 10px;

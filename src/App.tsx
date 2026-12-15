@@ -1587,11 +1587,13 @@ function DashboardModule({
 // ============================================================================
 function MembersModule({
   members,
+  users,
   departments,
   activities,
   orgSettings,
   perms,
   onSave,
+  onEnsureMemberPasswords,
   onBulkImport,
   onDelete,
   onToast,
@@ -1640,6 +1642,65 @@ function MembersModule({
     [departments]
   );
 
+  // Resolve member login password from either the member document or its linked user account
+  const getMemberPassword = useCallback(
+    (m: any): string => {
+      if (!m) return '';
+      if (m.loginPassword && String(m.loginPassword).trim()) {
+        return String(m.loginPassword).trim();
+      }
+      const memNum = String(m.membershipNumber || '').trim().toLowerCase();
+      const email = String(m.email || '').trim().toLowerCase();
+      const linkedUser = (users || []).find(
+        (u: any) =>
+          (m.userId && u.id === m.userId) ||
+          (memNum && String(u.membershipNumber || '').trim().toLowerCase() === memNum) ||
+          (email && String(u.email || '').trim().toLowerCase() === email)
+      );
+      if (linkedUser?.loginPassword && String(linkedUser.loginPassword).trim()) {
+        return String(linkedUser.loginPassword).trim();
+      }
+      return '';
+    },
+    [users]
+  );
+
+  // Prepare cards for printing: guarantee EVERY card has a real membershipNumber & loginPassword,
+  // and persist any newly generated/synced credentials to Firestore so they work immediately for login.
+  const prepareCardsWithPasswords = useCallback(
+    (list: any[]) => {
+      let offset = 0;
+      const toPersist: any[] = [];
+      const prepared = list.map((m: any) => {
+        const existingPass = getMemberPassword(m);
+        const existingNum = String(m.membershipNumber || '').trim();
+        const finalNum = existingNum || generateMembershipNumber(members, offset++);
+        const finalPass = existingPass || generateMemberPassword(6);
+
+        if (!m.loginPassword || m.loginPassword !== finalPass || !existingNum) {
+          toPersist.push({
+            ...m,
+            membershipNumber: finalNum,
+            loginPassword: finalPass,
+          });
+        }
+
+        return {
+          ...m,
+          membershipNumber: finalNum,
+          loginPassword: finalPass,
+        };
+      });
+
+      if (toPersist.length > 0 && onEnsureMemberPasswords) {
+        onEnsureMemberPasswords(toPersist);
+      }
+
+      return prepared;
+    },
+    [getMemberPassword, members, onEnsureMemberPasswords]
+  );
+
   const filtered = useMemo(() => {
     return members.filter((m: any) => {
       const q = search.trim().toLowerCase();
@@ -1670,11 +1731,12 @@ function MembersModule({
 
   const openEdit = (member: any) => {
     setEditing(member);
+    const resolvedPass = getMemberPassword(member);
     setForm({
       ...emptyForm,
       ...member,
       membershipNumber: member.membershipNumber || generateMembershipNumber(members),
-      loginPassword: member.loginPassword || generateMemberPassword(6),
+      loginPassword: resolvedPass || generateMemberPassword(6),
       joiningYear:
         member.joiningYear ||
         (member.joiningDate ? String(member.joiningDate).slice(0, 4) : String(new Date().getFullYear())),
@@ -1682,27 +1744,35 @@ function MembersModule({
     setModalOpen(true);
   };
 
+  const openCardPreview = (member: any) => {
+    const [prepared] = prepareCardsWithPasswords([member]);
+    setPrintingCard(prepared);
+  };
+
   const handlePrintAllCards = () => {
     if (filtered.length === 0) {
       onToast('هیچ ئەندامێک نییە بۆ چاپکردنی کارتی ئەندامێتی.', 'error');
       return;
     }
+    const preparedList = prepareCardsWithPasswords(filtered);
     const title =
       deptFilter !== 'هەمووان' && deptFilter !== '__unassigned__'
         ? `کارتی ئەندامانی بەشی ${getDeptName(deptFilter)}`
         : 'کارتی سەرجەم ئەندامان';
-    const ok = printMembershipCards(filtered, getDeptName, orgSettings, title);
+    const ok = printMembershipCards(preparedList, getDeptName, orgSettings, title);
     if (!ok) {
       onToast('تکایە ڕێگە بدە بە کردنەوەی پەنجەرەی چاپکردن (Pop-up).', 'error');
     }
   };
 
   const handlePrintSingleCard = (member: any) => {
+    const [prepared] = prepareCardsWithPasswords([member]);
+    setPrintingCard(prepared);
     const ok = printMembershipCards(
-      [member],
+      [prepared],
       getDeptName,
       orgSettings,
-      `کارتی ئەندامێتی — ${member.fullName}`
+      `کارتی ئەندامێتی — ${prepared.fullName}`
     );
     if (!ok) {
       onToast('تکایە ڕێگە بدە بە کردنەوەی پەنجەرەی چاپکردن (Pop-up).', 'error');
@@ -1945,7 +2015,7 @@ function MembersModule({
                     </div>
                     <div className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 mt-0.5" dir="ltr">
                       <KeyRound className="w-3 h-3 text-[#059669]" />
-                      {m.loginPassword || '—'}
+                      {getMemberPassword(m) || '—'}
                     </div>
                   </td>
                   <td className="py-3 px-4">
@@ -1977,7 +2047,7 @@ function MembersModule({
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => setPrintingCard(m)}
+                        onClick={() => openCardPreview(m)}
                         className="p-1.5 rounded-lg hover:bg-amber-50 text-[#9A7B36] cursor-pointer"
                         title="کارتی ئەندامێتی"
                       >
@@ -2248,7 +2318,7 @@ function MembersModule({
                   <span>{viewingProfile.membershipNumber || '—'}</span>
                   <span className="text-slate-400">|</span>
                   <span className="bg-[#ECFDF5] px-2 py-0.5 rounded border border-emerald-200 text-[#047857]">
-                    پاسوۆرد: {viewingProfile.loginPassword || '—'}
+                    پاسوۆرد: {getMemberPassword(viewingProfile) || '—'}
                   </span>
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -2343,7 +2413,7 @@ function MembersModule({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#10B981] text-white text-[#112A22]">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/20 text-white border border-white/30">
                   کارتی ئەندامێتی
                 </span>
               </div>
@@ -2362,7 +2432,7 @@ function MembersModule({
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-slate-600">پاسوۆردی داخڵبوون:</span>
                       <strong className="font-mono text-[#047857] bg-white px-2 py-0.5 rounded border border-emerald-200" dir="ltr">
-                        {printingCard.loginPassword || 'دیارینەکراوە'}
+                        {getMemberPassword(printingCard) || '—'}
                       </strong>
                     </div>
                   </div>
@@ -5542,6 +5612,50 @@ export default function App() {
   };
 
   // Bulk Import Members from Excel / Word (auto-generates membershipNumber + loginPassword & syncs accounts!)
+  // Ensure printed cards always have persisted passwords synced across `members` and `users`
+  const handleEnsureMemberPasswords = async (records: any[]) => {
+    if (!fbUser || !records || records.length === 0) return;
+    const now = new Date().toISOString();
+    try {
+      for (const rec of records) {
+        if (!rec.id) continue;
+        await updateDoc(getPublicDoc('members', rec.id), {
+          membershipNumber: rec.membershipNumber,
+          loginPassword: rec.loginPassword,
+          updatedAt: now,
+        });
+        await syncMemberUserAccount(rec, rec.id);
+      }
+    } catch (err) {
+      console.error('Ensure member passwords error:', err);
+    }
+  };
+
+  // Save user from UsersModule and sync membershipNumber & loginPassword back to matching member record
+  const handleSaveUser = async (data: any, id: string | null) => {
+    if (!fbUser) return;
+    await saveRecord('users', data, id, `هەژمار و دەسەڵاتی (${data.fullName})`);
+    try {
+      const cleanMemNum = String(data.membershipNumber || '').trim().toLowerCase();
+      const cleanEmail = String(data.email || '').trim().toLowerCase();
+      const matchedMember = members.find(
+        (m: any) =>
+          (id && m.userId === id) ||
+          (cleanMemNum && String(m.membershipNumber || '').trim().toLowerCase() === cleanMemNum) ||
+          (cleanEmail && String(m.email || '').trim().toLowerCase() === cleanEmail)
+      );
+      if (matchedMember) {
+        const patch: any = { updatedAt: new Date().toISOString() };
+        if (data.membershipNumber) patch.membershipNumber = data.membershipNumber;
+        if (data.loginPassword) patch.loginPassword = data.loginPassword;
+        if (data.fullName) patch.fullName = data.fullName;
+        await updateDoc(getPublicDoc('members', matchedMember.id), patch);
+      }
+    } catch (err) {
+      console.error('Sync user to member error:', err);
+    }
+  };
+
   const handleBulkImportMembers = async (rows: ImportedMemberRow[]) => {
     if (!fbUser || rows.length === 0) return;
     const now = new Date().toISOString();
@@ -5827,10 +5941,34 @@ export default function App() {
       return { ok: false, error: 'پاسوۆردی داخڵبوون هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.' };
     }
 
-    const safeUser = sanitizeUserForCache(found);
+    // Backfill loginPassword for older accounts created before v11 so their real password appears on their card
+    let enrichedFound = found;
+    if (!found.loginPassword && password && fbUser) {
+      const now = new Date().toISOString();
+      enrichedFound = { ...found, loginPassword: password };
+      updateDoc(getPublicDoc('users', found.id), {
+        loginPassword: password,
+        updatedAt: now,
+      }).catch(() => {});
+      const matchedMem = members.find(
+        (m: any) =>
+          m.userId === found.id ||
+          (found.membershipNumber &&
+            (m.membershipNumber || '').toLowerCase() === found.membershipNumber.toLowerCase()) ||
+          (found.email && (m.email || '').toLowerCase() === found.email.toLowerCase())
+      );
+      if (matchedMem && !matchedMem.loginPassword) {
+        updateDoc(getPublicDoc('members', matchedMem.id), {
+          loginPassword: password,
+          updatedAt: now,
+        }).catch(() => {});
+      }
+    }
+
+    const safeUser = sanitizeUserForCache(enrichedFound);
     setFallbackUser(safeUser);
-    setSessionUserId(found.id);
-    persistSession(found);
+    setSessionUserId(enrichedFound.id);
+    persistSession(enrichedFound);
     setActiveModule(found.role === 'بەڕێوەبەری سیستەم' ? 'dashboard' : 'member_home');
     addToast(`بەخێربێیتەوە، ${found.fullName}`);
     return { ok: true };
@@ -6454,11 +6592,13 @@ export default function App() {
               {activeModule === 'members' && allowedAdminModules.includes('members') && (
                 <MembersModule
                   members={members}
+                  users={users}
                   departments={departments}
                   activities={activities}
                   orgSettings={orgSettings}
                   perms={perms}
                   onToast={addToast}
+                  onEnsureMemberPasswords={handleEnsureMemberPasswords}
                   onBulkImport={handleBulkImportMembers}
                   onSave={handleSaveMember}
                   onDelete={(id: string, name: string) =>
@@ -6610,9 +6750,7 @@ export default function App() {
                   auditLogs={auditLogs}
                   perms={perms}
                   onToast={addToast}
-                  onSaveUser={(data: any, id: string | null) =>
-                    saveRecord('users', data, id, `هەژمار و دەسەڵاتی (${data.fullName})`)
-                  }
+                  onSaveUser={handleSaveUser}
                 />
               )}
 

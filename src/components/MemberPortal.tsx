@@ -401,14 +401,23 @@ export function MemberProfileModule({
   };
 
   const handlePrintMyCard = () => {
-    const cardRecord = myMemberRecord || {
-      id: currentUser?.id,
-      fullName: currentUser?.fullName,
-      membershipNumber: currentUser?.membershipNumber || '—',
-      loginPassword: currentUser?.loginPassword || '—',
-      departmentId: '',
-      zhyarRole: currentUser?.role,
-      joiningYear: String(new Date().getFullYear()),
+    const resolvedMemNum =
+      myMemberRecord?.membershipNumber || currentUser?.membershipNumber || '—';
+    const resolvedPass =
+      myMemberRecord?.loginPassword || currentUser?.loginPassword || '—';
+    const cardRecord = {
+      ...(myMemberRecord || {}),
+      id: myMemberRecord?.id || currentUser?.id,
+      fullName: myMemberRecord?.fullName || currentUser?.fullName || '—',
+      membershipNumber: resolvedMemNum,
+      loginPassword: resolvedPass,
+      departmentId: myMemberRecord?.departmentId || '',
+      zhyarRole: myMemberRecord?.zhyarRole || currentUser?.role || 'ئەندام',
+      joiningYear:
+        myMemberRecord?.joiningYear ||
+        (myMemberRecord?.joiningDate
+          ? String(myMemberRecord.joiningDate).slice(0, 4)
+          : String(new Date().getFullYear())),
     };
     const ok = printMembershipCards(
       [cardRecord],
