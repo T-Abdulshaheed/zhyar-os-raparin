@@ -209,7 +209,7 @@ const getPublicDoc = (name: string, id: string) =>
 // ============================================================================
 // CONSTANTS & KURDISH SORANI DEFINITIONS
 // ============================================================================
-const CHART_COLORS = ['#0F513E', '#218568', '#C7A45B', '#3B82F6', '#8B5CF6', '#EC4899'];
+const CHART_COLORS = ['#7C3AED', '#C026D3', '#10B981', '#0EA5E9', '#F59E0B', '#EC4899'];
 
 const ROLES = [
   'بەڕێوەبەری سیستەم',
@@ -520,7 +520,7 @@ function QRCodeSVG({ value, size = 96 }: { value: string; size?: number }) {
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size}`}
-      className="bg-white p-1 rounded border border-[#E3EAE6]"
+      className="bg-white p-1 rounded border border-[#EAEBF4]"
       aria-label="کۆدی کیوئاڕ"
     >
       {cells.map((row: boolean[], r: number) =>
@@ -532,7 +532,7 @@ function QRCodeSVG({ value, size = 96 }: { value: string; size?: number }) {
               y={r * cellSize}
               width={cellSize + 0.2}
               height={cellSize + 0.2}
-              fill="#155B49"
+              fill="#4C1D95"
             />
           ) : null
         )
@@ -556,7 +556,7 @@ function OrgLogo({ logoUrl, size = 'md' }: { logoUrl?: string; size?: string; sh
 
   return (
     <div
-      className={`${dims} bg-gradient-to-br from-white via-[#F8FBF9] to-[#EAF3EE] border border-[#D8B970]/75 shadow-sm flex items-center justify-center shrink-0 overflow-hidden`}
+      className={`${dims} bg-gradient-to-br from-white via-[#FAF8FF] to-[#F3E8FF] border border-[#D8B4FE]/80 shadow-sm flex items-center justify-center shrink-0 overflow-hidden`}
       title="لۆگۆی فەرمی ڕێکخراوی ژیار — لقی ڕاپەڕین"
     >
       <img
@@ -570,24 +570,24 @@ function OrgLogo({ logoUrl, size = 'md' }: { logoUrl?: string; size?: string; sh
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, { badge: string; dot: string }> = {
-    چالاک: { badge: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
-    ناچالاک: { badge: 'bg-slate-100/90 text-slate-600 border-slate-200/80', dot: 'bg-slate-400' },
-    هەڵپەسێردراو: { badge: 'bg-amber-50/90 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
-    پلانداڕێژراو: { badge: 'bg-sky-50/90 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
-    'لە جێبەجێکردندایە': { badge: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
-    وەستاوە: { badge: 'bg-amber-50/90 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
-    تەواوبووە: { badge: 'bg-teal-50/90 text-teal-800 border-teal-200/80', dot: 'bg-teal-600' },
-    هەڵوەشاوەتەوە: { badge: 'bg-rose-50/90 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
-    بەرز: { badge: 'bg-rose-50/90 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
-    مامناوەند: { badge: 'bg-amber-50/90 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
-    نزم: { badge: 'bg-sky-50/90 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
-    چاوەڕوان: { badge: 'bg-slate-100/90 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
-    'لە جێبەجێکردن': { badge: 'bg-indigo-50/90 text-indigo-700 border-indigo-200/80', dot: 'bg-indigo-500' },
-    تەواوبوو: { badge: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    چالاک: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    ناچالاک: { badge: 'bg-slate-100 text-slate-600 border-slate-200/80', dot: 'bg-slate-400' },
+    هەڵپەسێردراو: { badge: 'bg-amber-50 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
+    پلانداڕێژراو: { badge: 'bg-sky-50 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
+    'لە جێبەجێکردندایە': { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    وەستاوە: { badge: 'bg-amber-50 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
+    تەواوبووە: { badge: 'bg-purple-50 text-purple-700 border-purple-200/80', dot: 'bg-purple-600' },
+    هەڵوەشاوەتەوە: { badge: 'bg-rose-50 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
+    بەرز: { badge: 'bg-rose-50 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
+    مامناوەند: { badge: 'bg-amber-50 text-amber-700 border-amber-200/80', dot: 'bg-amber-500' },
+    نزم: { badge: 'bg-sky-50 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
+    چاوەڕوان: { badge: 'bg-slate-100 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
+    'لە جێبەجێکردن': { badge: 'bg-purple-50 text-purple-700 border-purple-200/80', dot: 'bg-purple-500' },
+    تەواوبوو: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
     دواکەوتوو: { badge: 'bg-rose-100 text-rose-800 border-rose-300', dot: 'bg-rose-600' },
-    ئاسایی: { badge: 'bg-slate-100/90 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
-    نهێنی: { badge: 'bg-amber-50/90 text-amber-800 border-amber-200/80', dot: 'bg-amber-500' },
-    'زۆر نهێنی': { badge: 'bg-rose-50/90 text-rose-800 border-rose-200/80', dot: 'bg-rose-600' },
+    ئاسایی: { badge: 'bg-slate-100 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
+    نهێنی: { badge: 'bg-amber-50 text-amber-800 border-amber-200/80', dot: 'bg-amber-500' },
+    'زۆر نهێنی': { badge: 'bg-rose-50 text-rose-800 border-rose-200/80', dot: 'bg-rose-600' },
   };
   const cfg = styles[status] || {
     badge: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -605,16 +605,16 @@ function StatusBadge({ status }: { status: string }) {
 
 function EmptyState({ title = 'هیچ تۆمارێک نەدۆزرایەوە', subtitle, actionLabel, onAction }: any) {
   return (
-    <div className="bg-white rounded-3xl border border-[#E2EAE5] p-12 text-center flex flex-col items-center justify-center shadow-[0_2px_12px_-4px_rgba(15,50,38,0.05)]">
-      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#EDF5F1] to-[#F7FAF8] ring-1 ring-[#D7E6DF] flex items-center justify-center mb-4 text-[#0F513E]">
+    <div className="bg-white rounded-3xl border border-[#EAEBF4] p-12 text-center flex flex-col items-center justify-center shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
+      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F3E8FF] to-[#FAF5FF] ring-1 ring-purple-200/70 flex items-center justify-center mb-4 text-[#7C3AED]">
         <Info className="w-7 h-7" />
       </div>
-      <h3 className="text-base font-extrabold text-[#1A2E28]">{title}</h3>
+      <h3 className="text-base font-extrabold text-[#1E1B3A]">{title}</h3>
       {subtitle && <p className="text-sm text-slate-500 mt-1.5 max-w-md leading-relaxed">{subtitle}</p>}
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+          className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] text-white text-sm font-bold shadow-md shadow-purple-500/20 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           {actionLabel}
@@ -627,18 +627,18 @@ function EmptyState({ title = 'هیچ تۆمارێک نەدۆزرایەوە', su
 function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl' }: any) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto no-print animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#120E24]/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto no-print animate-fade-in">
       <div
-        className={`bg-white rounded-3xl border border-[#DCE6E0] shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden animate-modal-pop`}
+        className={`bg-white rounded-3xl border border-[#E5E6F2] shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden animate-modal-pop`}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7EFEA] bg-gradient-to-l from-[#F4F8F6] to-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EEEFF6] bg-gradient-to-l from-[#F6F4FE] to-white">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-6 rounded-full bg-gradient-to-b from-[#0F513E] to-[#C7A45B]" />
-            <h3 className="text-base sm:text-lg font-extrabold text-[#16362C]">{title}</h3>
+            <span className="w-2 h-6 rounded-full bg-gradient-to-b from-[#7C3AED] to-[#C026D3]" />
+            <h3 className="text-base sm:text-lg font-extrabold text-[#1E1B3A]">{title}</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl hover:bg-purple-100/70 text-slate-500 hover:text-[#1E1B3A] transition-colors cursor-pointer"
             aria-label="داخستن"
           >
             <X className="w-5 h-5" />
@@ -653,19 +653,19 @@ function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-2xl' }: any
 function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel }: any) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 no-print animate-fade-in">
-      <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-2xl max-w-md w-full p-6 animate-modal-pop">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#120E24]/55 backdrop-blur-sm p-4 no-print animate-fade-in">
+      <div className="bg-white rounded-3xl border border-[#E5E6F2] shadow-2xl max-w-md w-full p-6 animate-modal-pop">
         <div className="flex items-center gap-3.5 mb-3">
           <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-200/80 flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
-          <h3 className="text-lg font-extrabold text-[#1A2E28]">{title}</h3>
+          <h3 className="text-lg font-extrabold text-[#1E1B3A]">{title}</h3>
         </div>
         <p className="text-sm text-slate-600 leading-relaxed mb-6">{message}</p>
         <div className="flex items-center justify-end gap-2.5">
           <button
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl border border-[#DCE6E0] text-slate-700 hover:bg-slate-50 text-sm font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#E5E6F2] text-slate-700 hover:bg-slate-50 text-sm font-semibold transition-colors cursor-pointer"
           >
             پاشگەزبوونەوە
           </button>
@@ -681,37 +681,84 @@ function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel }: any) {
   );
 }
 
-function StatCard({ title, value, icon: Icon, accent = 'green', subtitle }: any) {
-  const accentStyles =
-    accent === 'gold'
-      ? {
-          icon: 'bg-gradient-to-br from-[#C7A45B]/20 to-[#C7A45B]/10 text-[#98762E] ring-1 ring-[#C7A45B]/30',
-          bar: 'from-[#C7A45B] to-[#E2C686]',
-        }
-      : accent === 'teal'
-      ? {
-          icon: 'bg-gradient-to-br from-[#1E8266]/18 to-[#1E8266]/8 text-[#176E56] ring-1 ring-[#1E8266]/25',
-          bar: 'from-[#1E8266] to-[#34A887]',
-        }
-      : {
-          icon: 'bg-gradient-to-br from-[#0F513E]/15 to-[#0F513E]/5 text-[#0F513E] ring-1 ring-[#0F513E]/20',
-          bar: 'from-[#0F513E] to-[#1E7A5F]',
-        };
+function StatCard({ title, value, icon: Icon, accent = 'purple', badgeText, subtitle }: any) {
+  const accentMap: Record<string, { iconBg: string; pill: string; barSoft: string; barActive: string }> = {
+    purple: {
+      iconBg: 'bg-[#F3E8FF] text-[#7C3AED]',
+      pill: 'bg-emerald-50 text-emerald-600',
+      barSoft: 'bg-[#EDE9FE]',
+      barActive: 'bg-[#7C3AED]',
+    },
+    emerald: {
+      iconBg: 'bg-[#DCFCE7] text-[#10B981]',
+      pill: 'bg-emerald-50 text-emerald-600',
+      barSoft: 'bg-[#D1FAE5]',
+      barActive: 'bg-[#10B981]',
+    },
+    teal: {
+      iconBg: 'bg-[#DCFCE7] text-[#10B981]',
+      pill: 'bg-emerald-50 text-emerald-600',
+      barSoft: 'bg-[#D1FAE5]',
+      barActive: 'bg-[#10B981]',
+    },
+    amber: {
+      iconBg: 'bg-[#FEF3C7] text-[#F59E0B]',
+      pill: 'bg-amber-50 text-amber-700',
+      barSoft: 'bg-[#FEF3C7]',
+      barActive: 'bg-[#F59E0B]',
+    },
+    gold: {
+      iconBg: 'bg-[#FEF3C7] text-[#F59E0B]',
+      pill: 'bg-amber-50 text-amber-700',
+      barSoft: 'bg-[#FEF3C7]',
+      barActive: 'bg-[#F59E0B]',
+    },
+    cyan: {
+      iconBg: 'bg-[#E0F2FE] text-[#0EA5E9]',
+      pill: 'bg-sky-50 text-sky-600',
+      barSoft: 'bg-[#E0F2FE]',
+      barActive: 'bg-[#0EA5E9]',
+    },
+    green: {
+      iconBg: 'bg-[#F3E8FF] text-[#7C3AED]',
+      pill: 'bg-purple-50 text-[#7C3AED]',
+      barSoft: 'bg-[#EDE9FE]',
+      barActive: 'bg-[#7C3AED]',
+    },
+  };
+  const cfg = accentMap[accent] || accentMap.purple;
+  const sparkHeights = [10, 14, 11, 16, 13, 18, 22];
 
   return (
-    <div className="group relative bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-[0_1px_3px_rgba(15,45,35,0.03),0_6px_20px_-10px_rgba(15,45,35,0.07)] hover:shadow-[0_12px_28px_-12px_rgba(15,55,42,0.14)] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden">
-      <div className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-l ${accentStyles.bar} opacity-0 group-hover:opacity-100 transition-opacity`} />
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold text-slate-500">{title}</p>
-          <p className="text-3xl font-extrabold text-[#162C25] mt-2 tracking-tight tabular-nums">
-            {value}
-          </p>
-          {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
-        </div>
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${accentStyles.icon}`}>
+    <div className="group bg-white rounded-3xl border border-[#EAEBF4] p-5 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] hover:shadow-[0_14px_30px_-14px_rgba(124,58,237,0.18)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+      <div className="flex items-center justify-between gap-2">
+        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${cfg.iconBg}`}>
           <Icon className="w-5 h-5" />
         </div>
+        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${cfg.pill}`}>
+          {badgeText || 'زیندوو'}
+        </span>
+      </div>
+
+      <div className="mt-4">
+        <p className="text-3xl font-extrabold text-[#1E1B3A] tracking-tight tabular-nums">
+          {value}
+        </p>
+        <p className="text-xs font-semibold text-slate-500 mt-1">{title}</p>
+        {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
+      </div>
+
+      {/* Signature TrendyAdmin Mini Pill Sparkline Row */}
+      <div className="mt-4 flex items-end gap-1.5 h-6">
+        {sparkHeights.map((h: number, idx: number) => (
+          <span
+            key={idx}
+            className={`flex-1 rounded-full transition-all ${
+              idx === sparkHeights.length - 1 ? cfg.barActive : cfg.barSoft
+            }`}
+            style={{ height: `${h}px` }}
+          />
+        ))}
       </div>
     </div>
   );
@@ -802,21 +849,21 @@ function LoginScreen({
       lang="ckb"
       className="min-h-screen w-full bg-white grid grid-cols-1 lg:grid-cols-12"
     >
-      {/* Right Full-Height Brand Panel (50% Desktop Viewport) */}
-      <div className="lg:col-span-6 bg-gradient-to-br from-[#082E24] via-[#0F4D3C] to-[#1A7359] text-white p-8 sm:p-12 xl:p-16 flex flex-col justify-between relative overflow-hidden">
+      {/* Right Full-Height Brand Panel (TrendyAdmin Indigo-Purple-Magenta) */}
+      <div className="lg:col-span-6 bg-gradient-to-br from-[#16122E] via-[#5B21B6] to-[#C026D3] text-white p-8 sm:p-12 xl:p-16 flex flex-col justify-between relative overflow-hidden">
         <div
-          className="pointer-events-none absolute inset-0 opacity-10"
+          className="pointer-events-none absolute inset-0 opacity-12"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.8) 1px, transparent 0)',
+              'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.85) 1px, transparent 0)',
             backgroundSize: '28px 28px',
           }}
         />
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#C7A45B]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 -right-24 w-96 h-96 rounded-full bg-emerald-300/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#E879F9]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-24 w-96 h-96 rounded-full bg-[#7C3AED]/30 blur-3xl" />
 
         <div className="relative z-10 flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-semibold text-[#EAD39C]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 backdrop-blur-sm text-xs font-semibold text-purple-100">
             <Sparkles className="w-3.5 h-3.5" />
             سیستەمی کارگێڕی دیجیتاڵی • لقی ڕاپەڕین
           </div>
@@ -824,7 +871,7 @@ function LoginScreen({
             <button
               type="button"
               onClick={onOpenInstall}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#D8B970] hover:bg-[#E5C983] text-[#112A22] text-xs font-extrabold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-purple-50 text-[#6D28D9] text-xs font-extrabold transition-colors shadow-sm cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5" />
               دابەزاندنی ئەپ
@@ -834,36 +881,36 @@ function LoginScreen({
 
         <div className="relative z-10 my-10 lg:my-0 max-w-xl">
           <div className="flex items-center gap-5 mb-7">
-            <div className="p-2 rounded-3xl bg-white/10 backdrop-blur-md ring-1 ring-white/20 shadow-lg">
+            <div className="p-2 rounded-3xl bg-white/15 backdrop-blur-md ring-1 ring-white/25 shadow-lg">
               <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
             </div>
             <div>
               <h1 className="text-3xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight">
                 {orgSettings.orgName || 'ڕێکخراوی ژیار'}
               </h1>
-              <p className="text-base sm:text-lg text-[#EBD49B] font-semibold mt-1.5">
+              <p className="text-base sm:text-lg text-purple-100 font-semibold mt-1.5">
                 {orgSettings.branchName || 'لقی ڕاپەڕین'}
               </p>
             </div>
           </div>
 
-          <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-purple-50/90 leading-relaxed">
             پلاتفۆرمێکی سەردەمیانە و یەکگرتوو بۆ ئەندامان و کارگێڕی ڕێکخراو؛ تۆمارکردنی هەژمار بە ئیمەیڵ، هەڵبژاردنی بەش، ڕاپۆرتی چالاکییەکان، گفتوگۆی ڕاستەوخۆ و فیدباک لە یەک شوێندا.
           </p>
         </div>
 
-        <div className="relative z-10 grid grid-cols-3 gap-3.5 pt-6 border-t border-white/15">
-          <div className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-xs">
-            <p className="text-base sm:text-lg font-extrabold text-[#EAD39C]">بەش و ئەندام</p>
-            <p className="text-xs text-emerald-100/85 mt-0.5">بەڕێوەبردنی تەواو</p>
+        <div className="relative z-10 grid grid-cols-3 gap-3.5 pt-6 border-t border-white/18">
+          <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs">
+            <p className="text-base sm:text-lg font-extrabold text-white">بەش و ئەندام</p>
+            <p className="text-xs text-purple-100/85 mt-0.5">بەڕێوەبردنی تەواو</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-xs">
-            <p className="text-base sm:text-lg font-extrabold text-[#EAD39C]">گفتوگۆ</p>
-            <p className="text-xs text-emerald-100/85 mt-0.5">گشتی و گرووپ</p>
+          <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs">
+            <p className="text-base sm:text-lg font-extrabold text-white">گفتوگۆ</p>
+            <p className="text-xs text-purple-100/85 mt-0.5">گشتی و گرووپ</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-xs">
-            <p className="text-base sm:text-lg font-extrabold text-[#EAD39C]">PWA ئەپ</p>
-            <p className="text-xs text-emerald-100/85 mt-0.5">مۆبایل و کۆمپیوتەر</p>
+          <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs">
+            <p className="text-base sm:text-lg font-extrabold text-white">PWA ئەپ</p>
+            <p className="text-xs text-purple-100/85 mt-0.5">مۆبایل و کۆمپیوتەر</p>
           </div>
         </div>
       </div>
@@ -872,7 +919,7 @@ function LoginScreen({
       <div className="lg:col-span-6 bg-[#F8FBF9] p-6 sm:p-12 xl:p-16 flex items-center justify-center overflow-y-auto">
         <div className="w-full max-w-lg">
           <div className="mb-7">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#162C25]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1E1B3A]">
               {mode === 'register' ? 'خۆتۆمارکردنی ئەندام بە ئیمەیڵ' : 'چوونەژوورەوە بۆ سیستەم'}
             </h2>
             <p className="text-sm text-slate-500 mt-1.5">
@@ -882,7 +929,7 @@ function LoginScreen({
             </p>
           </div>
 
-          <div className="flex rounded-2xl bg-[#EBF1EE] p-1.5 border border-[#DCE6E0] mb-6">
+          <div className="flex rounded-2xl bg-[#EFEFF7] p-1.5 border border-[#E5E6F2] mb-6">
             <button
               type="button"
               onClick={() => {
@@ -891,8 +938,8 @@ function LoginScreen({
               }}
               className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-white text-[#0F513E] shadow-sm ring-1 ring-black/5'
-                  : 'text-slate-500 hover:text-[#162C25]'
+                  ? 'bg-white text-[#7C3AED] shadow-sm ring-1 ring-black/5'
+                  : 'text-slate-500 hover:text-[#1E1B3A]'
               }`}
             >
               چوونەژوورەوە
@@ -905,8 +952,8 @@ function LoginScreen({
               }}
               className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-white text-[#0F513E] shadow-sm ring-1 ring-black/5'
-                  : 'text-slate-500 hover:text-[#162C25]'
+                  ? 'bg-white text-[#7C3AED] shadow-sm ring-1 ring-black/5'
+                  : 'text-slate-500 hover:text-[#1E1B3A]'
               }`}
             >
               خۆتۆمارکردن (هەژماری نوێ)
@@ -925,7 +972,7 @@ function LoginScreen({
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                  <label className="block text-xs font-bold text-[#2D2852] mb-1.5">
                     ناوی سیانی *
                   </label>
                   <input
@@ -933,13 +980,13 @@ function LoginScreen({
                     value={fullName}
                     onChange={(e: any) => setFullName(e.target.value)}
                     placeholder="بۆ نموونە: ئارام محەمەد عەلی"
-                    className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm"
+                    className="w-full px-4 py-3 rounded-2xl border border-[#E5E6F2] bg-white text-sm"
                     required
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                    <label className="block text-xs font-bold text-[#2D2852] mb-1.5">
                       ژ.مۆبایل
                     </label>
                     <input
@@ -947,18 +994,18 @@ function LoginScreen({
                       value={phone}
                       onChange={(e: any) => setPhone(e.target.value)}
                       placeholder="0750xxxxxxx"
-                      className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
+                      className="w-full px-4 py-3 rounded-2xl border border-[#E5E6F2] bg-white text-sm text-left"
                       dir="ltr"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                    <label className="block text-xs font-bold text-[#2D2852] mb-1.5">
                       ئەندامی بەش
                     </label>
                     <select
                       value={departmentId}
                       onChange={(e: any) => setDepartmentId(e.target.value)}
-                      className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm"
+                      className="w-full px-4 py-3 rounded-2xl border border-[#E5E6F2] bg-white text-sm"
                     >
                       <option value="">هەڵبژاردنی بەش...</option>
                       {departments.map((d: any) => (
@@ -973,7 +1020,7 @@ function LoginScreen({
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+              <label className="block text-xs font-bold text-[#2D2852] mb-1.5">
                 ئیمەیڵ *
               </label>
               <input
@@ -981,7 +1028,7 @@ function LoginScreen({
                 value={email}
                 onChange={(e: any) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
+                className="w-full px-4 py-3 rounded-2xl border border-[#E5E6F2] bg-white text-sm text-left"
                 dir="ltr"
                 required
               />
@@ -989,7 +1036,7 @@ function LoginScreen({
 
             <div className={mode === 'register' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' : ''}>
               <div>
-                <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                <label className="block text-xs font-bold text-[#2D2852] mb-1.5">
                   وشەی نهێنی *
                 </label>
                 <input
@@ -997,7 +1044,7 @@ function LoginScreen({
                   value={password}
                   onChange={(e: any) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
+                  className="w-full px-4 py-3 rounded-2xl border border-[#E5E6F2] bg-white text-sm text-left"
                   dir="ltr"
                   required
                 />
@@ -1005,7 +1052,7 @@ function LoginScreen({
 
               {mode === 'register' && (
                 <div>
-                  <label className="block text-xs font-bold text-[#1E352D] mb-1.5">
+                  <label className="block text-xs font-bold text-[#2D2852] mb-1.5">
                     دووبارەکردنەوەی وشەی نهێنی *
                   </label>
                   <input
@@ -1013,7 +1060,7 @@ function LoginScreen({
                     value={confirmPassword}
                     onChange={(e: any) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-4 py-3 rounded-2xl border border-[#DCE6E0] bg-white text-sm text-left"
+                    className="w-full px-4 py-3 rounded-2xl border border-[#E5E6F2] bg-white text-sm text-left"
                     dir="ltr"
                     required
                   />
@@ -1024,7 +1071,7 @@ function LoginScreen({
             <button
               type="submit"
               disabled={submitting || loadingAuth}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] disabled:opacity-60 text-white font-bold text-sm transition-all shadow-md hover:shadow-lg cursor-pointer mt-2"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 disabled:opacity-60 text-white font-bold text-sm transition-all shadow-md hover:shadow-lg cursor-pointer mt-2"
             >
               {submitting
                 ? 'تکایە چاوەڕوان بە...'
@@ -1058,6 +1105,7 @@ function DashboardModule({
   const activeMembers = members.filter((m: any) => m.status === 'چالاک').length;
   const openTasksCount = tasks.filter((t: any) => t.status !== 'تەواوبوو').length;
   const newFeedbackCount = feedbacks.filter((f: any) => f.status === 'نوێ' || !f.status).length;
+  const activeRate = members.length > 0 ? Math.round((activeMembers / members.length) * 100) : 100;
 
   const deptMembersChartData = useMemo(() => {
     const rows = departments.map((d: any) => ({
@@ -1073,15 +1121,20 @@ function DashboardModule({
 
   const monthlyActivitiesData = useMemo(() => {
     const counts = Array(12).fill(0);
+    const participants = Array(12).fill(0);
     activities.forEach((a: any) => {
       if (a.date) {
         const m = new Date(a.date).getMonth();
-        if (!isNaN(m) && m >= 0 && m < 12) counts[m] += 1;
+        if (!isNaN(m) && m >= 0 && m < 12) {
+          counts[m] += 1;
+          participants[m] += Number(a.actualParticipants || 0);
+        }
       }
     });
     return KURDISH_MONTHS.map((month: string, idx: number) => ({
       مانگ: month,
       چالاکییەکان: counts[idx],
+      ئامادەبووان: participants[idx],
     }));
   }, [activities]);
 
@@ -1118,151 +1171,221 @@ function DashboardModule({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="relative rounded-3xl bg-gradient-to-l from-[#0B3B2E] via-[#12513F] to-[#1D735A] text-white p-6 sm:p-7 shadow-[0_14px_34px_-16px_rgba(11,59,46,0.45)] overflow-hidden">
-        <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#C7A45B]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 right-1/3 w-72 h-72 rounded-full bg-white/8 blur-3xl" />
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-[#EAD39C] mb-2.5">
+      {/* TrendyAdmin Signature Vibrant Purple-to-Magenta Hero Banner with Glass Metric Tiles */}
+      <div className="relative rounded-3xl bg-gradient-to-l from-[#6D28D9] via-[#9333EA] to-[#C026D3] text-white p-6 sm:p-7 shadow-[0_18px_40px_-18px_rgba(124,58,237,0.52)] overflow-hidden">
+        <div className="pointer-events-none absolute -top-20 -left-12 w-64 h-64 rounded-full bg-white/14 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-[#F0ABFC]/20 blur-3xl" />
+        <div className="pointer-events-none absolute top-6 right-1/3 w-32 h-32 rounded-full bg-white/8 blur-xl" />
+
+        <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
+          <div className="xl:col-span-6 space-y-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/16 border border-white/20 text-[11px] font-bold text-white/95">
               <Sparkles className="w-3.5 h-3.5" />
-              {orgSettings?.orgName || 'ڕێکخراوی ژیار'} • {orgSettings?.branchName || 'لقی ڕاپەڕین'}
+              داشبۆرد • {orgSettings?.branchName || 'لقی ڕاپەڕین'}
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              بەخێربێیتەوە، {currentUser?.fullName || 'بەڕێوەبەر'}
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+              بەخێربێیتەوە، {currentUser?.fullName || 'بەڕێوەبەر'} 👋
             </h2>
-            <p className="text-xs sm:text-sm text-emerald-100/85 mt-1">
-              پوختەی زیندووی ئەندامان، بەشەکان، چالاکی، گفتوگۆ و فیدباک ({today})
+            <p className="text-xs sm:text-sm text-purple-100/90 max-w-lg leading-relaxed">
+              پوختەی زیندووی ئەندامان، بەشەکان، چالاکییەکان، گفتوگۆ و فیدباک بۆ ئەمڕۆ ({today})
             </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                onClick={() => onNavigate('reports')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-purple-50 text-[#6D28D9] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
+              >
+                <BarChart3 className="w-4 h-4" />
+                بینینی شیکاری و ڕاپۆرتەکان
+              </button>
+              <button
+                onClick={() => onNavigate('chat')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/16 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                گفتوگۆ {unreadChatCount > 0 ? `(${unreadChatCount})` : ''}
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+
+          {/* Translucent Glass Metric Cards inside Banner (matching TrendyAdmin screenshot) */}
+          <div className="xl:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
             <button
               onClick={() => onNavigate('members')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
+              className="text-right p-4 rounded-2xl bg-white/14 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all cursor-pointer"
             >
-              <Users className="w-4 h-4" />
-              ئەندامان
+              <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{members.length}</p>
+              <p className="text-xs text-purple-100/90 mt-0.5 font-medium">کۆی ئەندامان</p>
+              <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                {activeRate}% چالاک
+              </span>
             </button>
+
             <button
-              onClick={() => onNavigate('chat')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition-all cursor-pointer"
+              onClick={() => onNavigate('departments')}
+              className="text-right p-4 rounded-2xl bg-white/14 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
-              گفتوگۆ {unreadChatCount > 0 ? `(${unreadChatCount})` : ''}
+              <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{departments.length}</p>
+              <p className="text-xs text-purple-100/90 mt-0.5 font-medium">بەشەکانی لق</p>
+              <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                ڕێکخراو
+              </span>
             </button>
+
             <button
               onClick={() => onNavigate('feedback_admin')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D2B065] hover:bg-[#DFBE76] text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
+              className="col-span-2 sm:col-span-1 text-right p-4 rounded-2xl bg-white/14 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all cursor-pointer"
             >
-              <MessageSquare className="w-4 h-4" />
-              فیدباک ({newFeedbackCount})
+              <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{newFeedbackCount}</p>
+              <p className="text-xs text-purple-100/90 mt-0.5 font-medium">فیدباکی نوێ</p>
+              <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                کۆی {feedbacks.length}
+              </span>
             </button>
           </div>
         </div>
       </div>
 
+      {/* Signature 4-Color KPI Stat Cards with Mini Sparkline Bars */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="کۆی ئەندامان" value={members.length} icon={Users} />
-        <StatCard title="ئەندامانی چالاک" value={activeMembers} icon={UserCheck} accent="teal" />
-        <StatCard title="بەشەکانی لق" value={departments.length} icon={Building2} accent="gold" />
-        <StatCard title="کۆی چالاکییەکان" value={activities.length} icon={CalendarDays} />
-        <StatCard title="ئەرکە تەواونەکراوەکان" value={openTasksCount} icon={Clock} accent="gold" />
-        <StatCard title="بەڵگەنامە ئەرشیفکراوەکان" value={documents.length} icon={Archive} accent="teal" />
-        <StatCard title="فیدباکە نوێیەکان" value={newFeedbackCount} icon={MessageSquare} />
-        <StatCard title="نامە نەخوێنراوەکانی گفتوگۆ" value={unreadChatCount} icon={MessageCircle} accent="teal" />
+        <StatCard
+          title="ئەندامانی چالاک"
+          value={activeMembers}
+          icon={UserCheck}
+          accent="purple"
+          badgeText={`${activeRate}%`}
+        />
+        <StatCard
+          title="کۆی چالاکییەکان"
+          value={activities.length}
+          icon={CalendarDays}
+          accent="emerald"
+          badgeText="چالاکی"
+        />
+        <StatCard
+          title="ئەرکە تەواونەکراوەکان"
+          value={openTasksCount}
+          icon={Clock}
+          accent="amber"
+          badgeText="چاوەڕوان"
+        />
+        <StatCard
+          title="بەڵگەنامە ئەرشیفکراوەکان"
+          value={documents.length}
+          icon={Archive}
+          accent="cyan"
+          badgeText="ئەرشیف"
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
-          <div className="flex items-center justify-between mb-5">
+      {/* Modern Overview Charts (matching TrendyAdmin smooth dual-line & purple bar aesthetics) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
-              <h3 className="text-base font-extrabold text-[#162C25]">
-                دابەشبوونی ئەندامان بەپێی بەشەکان
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">
+                پوختەی چالاکی و ئامادەبووان بەپێی مانگ
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">ژمارەی ئەندامان لە هەر بەشێکدا</p>
+              <p className="text-xs text-slate-400 mt-0.5">بەراوردی چالاکییەکان و ژمارەی ئامادەبووان لە ساڵدا</p>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-[#F2F7F4] text-[#0F513E] text-xs font-bold">
-              {departments.length} بەش
-            </span>
-          </div>
-          <div className="h-64 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={deptMembersChartData} barSize={34}>
-                <defs>
-                  <linearGradient id="zhyarBarGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1B7A5E" />
-                    <stop offset="100%" stopColor="#0E4A39" />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EBF1EE" />
-                <XAxis dataKey="بەش" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#52665F' }} />
-                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip
-                  cursor={{ fill: '#F4F8F6' }}
-                  contentStyle={{
-                    borderRadius: '14px',
-                    border: '1px solid #E2EAE5',
-                    boxShadow: '0 10px 25px -10px rgba(15,45,35,0.18)',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="ئەندامان" fill="url(#zhyarBarGrad)" radius={[10, 10, 4, 4]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <h3 className="text-base font-extrabold text-[#162C25]">
-                چالاکییەکان بەپێی مانگەکان
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">دابەشبوونی ساڵانەی بۆنە و چالاکییەکان</p>
+            <div className="flex items-center gap-3 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 text-[#7C3AED]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#7C3AED]" />
+                چالاکییەکان
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[#E11D48]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E11D48]" />
+                ئامادەبووان
+              </span>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-[#98762E] text-xs font-bold">
-              {activities.length} چالاکی
-            </span>
           </div>
           <div className="h-64 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={monthlyActivitiesData}>
-                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EBF1EE" />
-                <XAxis dataKey="مانگ" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#52665F' }} />
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EFF0F7" />
+                <XAxis dataKey="مانگ" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748B' }} />
                 <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '14px',
-                    border: '1px solid #E2EAE5',
-                    boxShadow: '0 10px 25px -10px rgba(15,45,35,0.18)',
+                    borderRadius: '16px',
+                    border: '1px solid #EAEBF4',
+                    boxShadow: '0 12px 28px -10px rgba(30,20,80,0.16)',
                     fontSize: '12px',
                   }}
                 />
                 <Line
                   type="monotone"
                   dataKey="چالاکییەکان"
-                  stroke="#1B7A5E"
+                  stroke="#7C3AED"
                   strokeWidth={3}
-                  dot={{ r: 4.5, fill: '#C7A45B', stroke: '#FFFFFF', strokeWidth: 2 }}
-                  activeDot={{ r: 6.5, fill: '#0F513E' }}
+                  dot={{ r: 4, fill: '#7C3AED', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  activeDot={{ r: 6.5, fill: '#6D28D9' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="ئامادەبووان"
+                  stroke="#E11D48"
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, fill: '#E11D48', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: '#BE123C' }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
+
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">
+                ئەندامان بەپێی بەشەکان
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">دابەشبوونی ئەندامان لە هەر بەشێکدا</p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-[#F3E8FF] text-[#7C3AED] text-xs font-bold">
+              {departments.length} بەش
+            </span>
+          </div>
+          <div className="h-64 w-full" dir="ltr">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={deptMembersChartData} barSize={28}>
+                <defs>
+                  <linearGradient id="trendyBarGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#A855F7" />
+                    <stop offset="100%" stopColor="#6D28D9" />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#EFF0F7" />
+                <XAxis dataKey="بەش" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                <Tooltip
+                  cursor={{ fill: '#F6F4FE' }}
+                  contentStyle={{
+                    borderRadius: '16px',
+                    border: '1px solid #EAEBF4',
+                    boxShadow: '0 12px 28px -10px rgba(30,20,80,0.16)',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="ئەندامان" fill="url(#trendyBarGrad)" radius={[10, 10, 4, 4]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </div>
 
+      {/* Bottom Widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#0F513E] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#F3E8FF] text-[#7C3AED] flex items-center justify-center">
                 <CalendarDays className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-extrabold text-[#162C25]">چالاکی و بۆنە داهاتووەکان</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">چالاکی و بۆنە داهاتووەکان</h3>
             </div>
             <button
               onClick={() => onNavigate('activities')}
-              className="text-xs font-bold text-[#0F513E] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:bg-purple-50 px-3 py-1 rounded-full cursor-pointer"
             >
               بینینی هەمووان
             </button>
@@ -1274,15 +1397,15 @@ function DashboardModule({
               {upcomingEvents.map((ev: any) => (
                 <div
                   key={ev.id}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]"
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F8FC] hover:bg-[#F4F3FB] border border-[#EEEFF6] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-bold text-[#162C25]">{ev.title}</p>
+                    <p className="text-sm font-bold text-[#1E1B3A]">{ev.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
                       {ev.location || 'شوێن دیارینەکراوە'} • {formatDate(ev.date)}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-[#0F513E] bg-white px-3 py-1.5 rounded-xl border border-[#DCE6E0] tabular-nums">
+                  <span className="text-xs font-bold text-[#7C3AED] bg-white px-3 py-1.5 rounded-xl border border-[#E5E6F2] tabular-nums">
                     {ev.time || '—'}
                   </span>
                 </div>
@@ -1291,17 +1414,17 @@ function DashboardModule({
           )}
         </div>
 
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#98762E] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#FEF3C7] text-[#F59E0B] flex items-center justify-center">
                 <MessageSquare className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-extrabold text-[#162C25]">دوایین فیدباک و پێشنیاری ئەندامان</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">دوایین فیدباک و پێشنیاری ئەندامان</h3>
             </div>
             <button
               onClick={() => onNavigate('feedback_admin')}
-              className="text-xs font-bold text-[#0F513E] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:bg-purple-50 px-3 py-1 rounded-full cursor-pointer"
             >
               بەشی فیدباک
             </button>
@@ -1313,10 +1436,10 @@ function DashboardModule({
               {recentFeedbacks.map((fb: any) => (
                 <div
                   key={fb.id}
-                  className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA] flex items-center justify-between gap-2"
+                  className="p-3.5 rounded-2xl bg-[#F8F8FC] hover:bg-[#F4F3FB] border border-[#EEEFF6] flex items-center justify-between gap-2 transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#162C25] truncate">{fb.title}</p>
+                    <p className="text-sm font-bold text-[#1E1B3A] truncate">{fb.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5 truncate">
                       {fb.senderName || 'ئەندام'} • {fb.category}
                     </p>
@@ -1328,17 +1451,17 @@ function DashboardModule({
           )}
         </div>
 
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0EA5E9] flex items-center justify-center">
                 <CheckSquare className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-extrabold text-[#162C25]">ئەرکە هەڵپەسێردراوەکان</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">ئەرکە هەڵپەسێردراوەکان</h3>
             </div>
             <button
               onClick={() => onNavigate('tasks_meetings')}
-              className="text-xs font-bold text-[#0F513E] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:bg-purple-50 px-3 py-1 rounded-full cursor-pointer"
             >
               بینینی هەمووان
             </button>
@@ -1350,10 +1473,10 @@ function DashboardModule({
               {pendingTasks.map((t: any) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]"
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F8FC] hover:bg-[#F4F3FB] border border-[#EEEFF6] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-bold text-[#162C25]">{t.title}</p>
+                    <p className="text-sm font-bold text-[#1E1B3A]">{t.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
                       بەرپرس: {t.assignee || 'دیارینەکراو'} • دوا مۆڵەت: {formatDate(t.deadline)}
                     </p>
@@ -1368,17 +1491,17 @@ function DashboardModule({
           )}
         </div>
 
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <Bell className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-extrabold text-[#162C25]">ئاگادارکردنەوە گرنگەکان</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">ئاگادارکردنەوە گرنگەکان</h3>
             </div>
             <button
               onClick={() => onNavigate('notifications')}
-              className="text-xs font-bold text-[#0F513E] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:bg-purple-50 px-3 py-1 rounded-full cursor-pointer"
             >
               هەموو ئاگادارکردنەوەکان
             </button>
@@ -1392,11 +1515,11 @@ function DashboardModule({
                   key={n.id}
                   className={`p-3.5 rounded-2xl border ${
                     n.read
-                      ? 'bg-[#F7FAF8] border-[#E6EFEA]'
-                      : 'bg-emerald-50/70 border-emerald-200/80'
+                      ? 'bg-[#F8F8FC] border-[#EEEFF6]'
+                      : 'bg-purple-50/75 border-purple-200/80'
                   }`}
                 >
-                  <p className="text-sm font-bold text-[#162C25]">{n.title}</p>
+                  <p className="text-sm font-bold text-[#1E1B3A]">{n.title}</p>
                   <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{n.message}</p>
                 </div>
               ))}
@@ -1595,7 +1718,7 @@ function MembersModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             بەڕێوەبردنی ئەندامان
           </h2>
           <p className="text-sm text-slate-500">
@@ -1607,16 +1730,16 @@ function MembersModule({
             <>
               <button
                 onClick={handleExport}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-slate-50 text-sm font-medium text-[#162C25] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E6F2] bg-white hover:bg-slate-50 text-sm font-medium text-[#1E1B3A] cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[#0F513E]" />
+                <Download className="w-4 h-4 text-[#7C3AED]" />
                 ئێکسڵ
               </button>
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-slate-50 text-sm font-medium text-[#162C25] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E6F2] bg-white hover:bg-slate-50 text-sm font-medium text-[#1E1B3A] cursor-pointer"
               >
-                <Printer className="w-4 h-4 text-[#0F513E]" />
+                <Printer className="w-4 h-4 text-[#7C3AED]" />
                 چاپکردن
               </button>
             </>
@@ -1638,7 +1761,7 @@ function MembersModule({
               </button>
               <button
                 onClick={openAdd}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
               >
                 <Plus className="w-4 h-4" />
                 زیادکردنی ئەندامی نوێ
@@ -1649,7 +1772,7 @@ function MembersModule({
       </div>
 
       {/* Filters */}
-      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
+      <div className="bg-white/95 rounded-2xl border border-[#EAEBF4] shadow-[0_1px_8px_-4px_rgba(30,20,80,0.05)] p-4 grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -1657,13 +1780,13 @@ function MembersModule({
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناوی سیانی، مۆبایل، پسپۆڕی یان ئەرک..."
-            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
           />
         </div>
         <select
           value={deptFilter}
           onChange={(e: any) => setDeptFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+          className="px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
         >
           <option value="هەمووان">هەموو بەشەکان (ئەندامی بەش)</option>
           <option value="__unassigned__">بەشیان دیارینەکراوە</option>
@@ -1676,7 +1799,7 @@ function MembersModule({
         <select
           value={statusFilter}
           onChange={(e: any) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+          className="px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
         >
           <option value="هەمووان">هەموو دۆخەکان</option>
           {MEMBER_STATUSES.map((s: string) => (
@@ -1696,9 +1819,9 @@ function MembersModule({
           onAction={openAdd}
         />
       ) : (
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] overflow-x-auto">
           <table className="w-full text-right text-sm">
-            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
+            <thead className="bg-[#F4F3FB] border-b border-[#EAEBF4] text-slate-600 text-xs">
               <tr>
                 <th className="py-3.5 px-4 font-bold">ناوی سیانی</th>
                 <th className="py-3.5 px-4 font-bold">ئەندامی بەش</th>
@@ -1712,28 +1835,28 @@ function MembersModule({
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
               {filtered.map((m: any) => (
-                <tr key={m.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
+                <tr key={m.id} className="hover:bg-[#F4F3FB]/70 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       {m.photoUrl ? (
                         <img
                           src={m.photoUrl}
                           alt={m.fullName}
-                          className="w-9 h-9 rounded-full object-cover border border-[#DCE6E0]"
+                          className="w-9 h-9 rounded-full object-cover border border-[#E5E6F2]"
                         />
                       ) : (
-                        <div className="w-9 h-9 rounded-full bg-[#0F513E]/10 text-[#0F513E] font-bold flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#7C3AED]/10 text-[#7C3AED] font-bold flex items-center justify-center shrink-0">
                           {(m.fullName || 'ئ')[0]}
                         </div>
                       )}
                       <div>
-                        <p className="font-bold text-[#162C25]">{m.fullName}</p>
+                        <p className="font-bold text-[#1E1B3A]">{m.fullName}</p>
                         <p className="text-xs text-slate-500">{m.address || '—'}</p>
                       </div>
                     </div>
                   </td>
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-[#EDF5F1] text-[#0F513E]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-[#F3E8FF] text-[#7C3AED]">
                       {getDeptName(m.departmentId)}
                     </span>
                   </td>
@@ -1745,7 +1868,7 @@ function MembersModule({
                     <div>{m.certificate || '—'}</div>
                     {m.specialty && <div className="text-[11px] text-slate-400">{m.specialty}</div>}
                   </td>
-                  <td className="py-3 px-4 text-xs font-bold text-[#162C25] tabular-nums">
+                  <td className="py-3 px-4 text-xs font-bold text-[#1E1B3A] tabular-nums">
                     {m.joiningYear || (m.joiningDate ? String(m.joiningDate).slice(0, 4) : '—')}
                   </td>
                   <td className="py-3 px-4">
@@ -1755,7 +1878,7 @@ function MembersModule({
                     <div className="flex items-center justify-center gap-1">
                       <button
                         onClick={() => setViewingProfile(m)}
-                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#0F513E] cursor-pointer"
+                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#7C3AED] cursor-pointer"
                         title="پرۆفایل"
                       >
                         <Eye className="w-4 h-4" />
@@ -1818,7 +1941,7 @@ function MembersModule({
               value={form.fullName}
               onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
               placeholder="بۆ نموونە: ئارام محەمەد عەلی"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
               required
             />
           </div>
@@ -1829,7 +1952,7 @@ function MembersModule({
               value={form.phone}
               onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
               placeholder="0750xxxxxxx"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm text-left"
               dir="ltr"
             />
           </div>
@@ -1838,7 +1961,7 @@ function MembersModule({
             <select
               value={form.departmentId}
               onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             >
               <option value="">هەڵبژاردنی بەش...</option>
               {departments.map((d: any) => (
@@ -1855,7 +1978,7 @@ function MembersModule({
               value={form.zhyarRole}
               onChange={(e: any) => setForm({ ...form, zhyarRole: e.target.value })}
               placeholder="بۆ نموونە: بەرپرسی بەش، ئەندام..."
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -1865,7 +1988,7 @@ function MembersModule({
               value={form.address}
               onChange={(e: any) => setForm({ ...form, address: e.target.value })}
               placeholder="شار / گەڕەک"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -1874,7 +1997,7 @@ function MembersModule({
               type="date"
               value={form.birthDate}
               onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -1884,7 +2007,7 @@ function MembersModule({
               value={form.certificate}
               onChange={(e: any) => setForm({ ...form, certificate: e.target.value })}
               placeholder="بەکالۆریۆس، دبلۆم، ماستەر..."
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -1894,7 +2017,7 @@ function MembersModule({
               value={form.specialty}
               onChange={(e: any) => setForm({ ...form, specialty: e.target.value })}
               placeholder="پسپۆڕی زانستی یان پیشەیی"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -1904,7 +2027,7 @@ function MembersModule({
               value={form.occupationWorkplace}
               onChange={(e: any) => setForm({ ...form, occupationWorkplace: e.target.value })}
               placeholder="بۆ نموونە: مامۆستا - قوتابخانەی فام"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -1914,7 +2037,7 @@ function MembersModule({
               value={form.joiningYear}
               onChange={(e: any) => setForm({ ...form, joiningYear: e.target.value })}
               placeholder="بۆ نموونە: 2024"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm text-left"
               dir="ltr"
             />
           </div>
@@ -1925,7 +2048,7 @@ function MembersModule({
               value={form.email}
               onChange={(e: any) => setForm({ ...form, email: e.target.value })}
               placeholder="name@example.com"
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm text-left"
               dir="ltr"
             />
           </div>
@@ -1935,7 +2058,7 @@ function MembersModule({
               type="text"
               value={form.membershipNumber}
               onChange={(e: any) => setForm({ ...form, membershipNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm bg-[#F7F9F7] font-mono"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm bg-[#F8F8FC] font-mono"
             />
           </div>
           <div>
@@ -1943,7 +2066,7 @@ function MembersModule({
             <select
               value={form.status}
               onChange={(e: any) => setForm({ ...form, status: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             >
               {MEMBER_STATUSES.map((s: string) => (
                 <option key={s} value={s}>
@@ -1965,13 +2088,13 @@ function MembersModule({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -1988,63 +2111,63 @@ function MembersModule({
       >
         {viewingProfile && (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-[#E3EAE6]">
+            <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-[#EAEBF4]">
               {viewingProfile.photoUrl ? (
                 <img
                   src={viewingProfile.photoUrl}
                   alt={viewingProfile.fullName}
-                  className="w-16 h-16 rounded-2xl object-cover border border-[#DCE6E0]"
+                  className="w-16 h-16 rounded-2xl object-cover border border-[#E5E6F2]"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#0F513E] text-white text-2xl font-bold flex items-center justify-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#7C3AED] text-white text-2xl font-bold flex items-center justify-center">
                   {(viewingProfile.fullName || 'ئ')[0]}
                 </div>
               )}
               <div>
-                <h4 className="text-lg font-extrabold text-[#162C25]">
+                <h4 className="text-lg font-extrabold text-[#1E1B3A]">
                   {viewingProfile.fullName}
                 </h4>
-                <p className="text-xs font-mono text-[#0F513E] font-bold">
+                <p className="text-xs font-mono text-[#7C3AED] font-bold">
                   {viewingProfile.membershipNumber || '—'}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <StatusBadge status={viewingProfile.status || 'چالاک'} />
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EDF5F1] text-[#0F513E]">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F3E8FF] text-[#7C3AED]">
                     ئەندامی بەش: {getDeptName(viewingProfile.departmentId)}
                   </span>
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">ژ.مۆبایل</span>
                 <span className="font-bold" dir="ltr">{viewingProfile.phone || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">ئەرک لە ژیار</span>
                 <span className="font-bold">{viewingProfile.zhyarRole || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">ناونیشان</span>
                 <span className="font-bold">{viewingProfile.address || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">ڕێکەوتی لەدایکبوون</span>
                 <span className="font-bold">{formatDate(viewingProfile.birthDate)}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">بڕوانامە</span>
                 <span className="font-bold">{viewingProfile.certificate || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">پسپۆڕی</span>
                 <span className="font-bold">{viewingProfile.specialty || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">پیشە و شوێنی کارکردن</span>
                 <span className="font-bold">{viewingProfile.occupationWorkplace || '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-xl bg-[#F8F8FC]">
                 <span className="text-xs text-slate-500 block">ساڵی پەیوەندی بە ڕێکخراو</span>
                 <span className="font-bold">
                   {viewingProfile.joiningYear || (viewingProfile.joiningDate ? String(viewingProfile.joiningDate).slice(0, 4) : '—')}
@@ -2052,7 +2175,7 @@ function MembersModule({
               </div>
             </div>
             <div>
-              <h5 className="text-sm font-bold text-[#0F513E] mb-2">
+              <h5 className="text-sm font-bold text-[#7C3AED] mb-2">
                 مێژووی بەشداریکردن لە چالاکییەکان ({getMemberHistory(viewingProfile.id).length})
               </h5>
               {getMemberHistory(viewingProfile.id).length === 0 ? (
@@ -2064,7 +2187,7 @@ function MembersModule({
                   {getMemberHistory(viewingProfile.id).map((act: any) => (
                     <div
                       key={act.id}
-                      className="p-2.5 rounded-xl border border-[#E3EAE6] flex justify-between text-xs"
+                      className="p-2.5 rounded-xl border border-[#EAEBF4] flex justify-between text-xs"
                     >
                       <span className="font-bold">{act.title}</span>
                       <span className="text-slate-500">{formatDate(act.date)}</span>
@@ -2086,8 +2209,8 @@ function MembersModule({
       >
         {printingCard && (
           <div className="space-y-4">
-            <div className="rounded-2xl border-2 border-[#0F513E] overflow-hidden bg-white shadow-md">
-              <div className="bg-[#0F513E] text-white p-4 flex items-center justify-between">
+            <div className="rounded-2xl border-2 border-[#7C3AED] overflow-hidden bg-white shadow-md">
+              <div className="bg-[#7C3AED] text-white p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <OrgLogo logoUrl={orgSettings.logoUrl} size="sm" showLabel={false} />
                   <div>
@@ -2099,18 +2222,18 @@ function MembersModule({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#D8B970] text-[#112A22]">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#A855F7] text-white text-[#112A22]">
                   کارتی ئەندامێتی
                 </span>
               </div>
               <div className="p-5 flex items-center justify-between gap-4">
                 <div className="space-y-1.5 text-sm">
-                  <p className="text-lg font-extrabold text-[#162C25]">
+                  <p className="text-lg font-extrabold text-[#1E1B3A]">
                     {printingCard.fullName}
                   </p>
                   <p className="text-xs text-slate-600">
                     ژمارەی ئەندامێتی:{' '}
-                    <strong className="font-mono text-[#0F513E]">
+                    <strong className="font-mono text-[#7C3AED]">
                       {printingCard.membershipNumber || '—'}
                     </strong>
                   </p>
@@ -2133,7 +2256,7 @@ function MembersModule({
             <div className="flex justify-end gap-2 no-print">
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 چاپکردنی کارت
@@ -2151,9 +2274,9 @@ function MembersModule({
         maxWidth="max-w-4xl"
       >
         <div className="space-y-5">
-          <div className="p-4 rounded-2xl bg-[#F4F8F6] border border-[#DCE6E0] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2] flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-slate-700 leading-relaxed max-w-xl">
-              <p className="font-extrabold text-[#0F513E] text-sm mb-1">
+              <p className="font-extrabold text-[#7C3AED] text-sm mb-1">
                 پشتگیری فایلی Excel (.xlsx, .xls, .csv) و Word (.docx) دەکات
               </p>
               <p>
@@ -2163,16 +2286,16 @@ function MembersModule({
             <button
               type="button"
               onClick={downloadMembersExcelTemplate}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCE6E0] hover:bg-emerald-50 text-[#0F513E] text-xs font-bold cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E5E6F2] hover:bg-emerald-50 text-[#7C3AED] text-xs font-bold cursor-pointer shrink-0"
             >
               <Download className="w-4 h-4" />
               داگرتنی نموونەی Excel
             </button>
           </div>
 
-          <label className="flex flex-col items-center justify-center p-7 rounded-2xl border-2 border-dashed border-[#0F513E]/35 bg-[#FAFCFB] hover:bg-[#F2F7F4] transition-colors cursor-pointer text-center">
-            <Upload className="w-8 h-8 text-[#0F513E] mb-2" />
-            <span className="text-sm font-extrabold text-[#162C25]">
+          <label className="flex flex-col items-center justify-center p-7 rounded-2xl border-2 border-dashed border-[#7C3AED]/35 bg-[#FAF9FE] hover:bg-[#F3E8FF] transition-colors cursor-pointer text-center">
+            <Upload className="w-8 h-8 text-[#7C3AED] mb-2" />
+            <span className="text-sm font-extrabold text-[#1E1B3A]">
               {importFileName ? `فایلی هەڵبژێردراو: ${importFileName}` : 'کرتە بکە بۆ هەڵبژاردنی فایلی Excel یان Word'}
             </span>
             <span className="text-xs text-slate-500 mt-1">.xlsx • .xls • .csv • .docx</span>
@@ -2194,15 +2317,15 @@ function MembersModule({
           {importRows.length > 0 && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#162C25]">
-                  تۆمارە دۆزراوەکان: <strong className="text-[#0F513E]">{importRows.length}</strong> • هەڵبژێردراو:{' '}
-                  <strong className="text-[#0F513E]">{selectedImportIdx.length}</strong>
+                <p className="text-xs font-bold text-[#1E1B3A]">
+                  تۆمارە دۆزراوەکان: <strong className="text-[#7C3AED]">{importRows.length}</strong> • هەڵبژێردراو:{' '}
+                  <strong className="text-[#7C3AED]">{selectedImportIdx.length}</strong>
                 </p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedImportIdx(importRows.map((_: ImportedMemberRow, i: number) => i))}
-                    className="text-xs font-bold text-[#0F513E] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
                   >
                     هەڵبژاردنی هەمووان
                   </button>
@@ -2216,9 +2339,9 @@ function MembersModule({
                 </div>
               </div>
 
-              <div className="max-h-72 overflow-auto rounded-2xl border border-[#E2EAE5]">
+              <div className="max-h-72 overflow-auto rounded-2xl border border-[#EAEBF4]">
                 <table className="w-full text-right text-xs">
-                  <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] sticky top-0">
+                  <thead className="bg-[#F4F3FB] border-b border-[#EAEBF4] sticky top-0">
                     <tr>
                       <th className="py-2.5 px-3 w-10 text-center">✓</th>
                       <th className="py-2.5 px-3 font-bold">ناوی سیانی</th>
@@ -2239,10 +2362,10 @@ function MembersModule({
                               type="checkbox"
                               checked={checked}
                               onChange={() => toggleImportRow(idx)}
-                              className="w-4 h-4 accent-[#0F513E]"
+                              className="w-4 h-4 accent-[#7C3AED]"
                             />
                           </td>
-                          <td className="py-2 px-3 font-bold text-[#162C25]">{row.fullName}</td>
+                          <td className="py-2 px-3 font-bold text-[#1E1B3A]">{row.fullName}</td>
                           <td className="py-2 px-3" dir="ltr">{row.phone || '—'}</td>
                           <td className="py-2 px-3">{row.departmentName || '—'}</td>
                           <td className="py-2 px-3">{row.zhyarRole || '—'}</td>
@@ -2261,7 +2384,7 @@ function MembersModule({
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm cursor-pointer"
                 >
                   پاشگەزبوونەوە
                 </button>
@@ -2269,7 +2392,7 @@ function MembersModule({
                   type="button"
                   disabled={importLoading || selectedImportIdx.length === 0}
                   onClick={handleConfirmImport}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] disabled:opacity-60 text-white text-sm font-bold shadow-sm cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] disabled:opacity-60 text-white text-sm font-bold shadow-sm cursor-pointer"
                 >
                   {importLoading
                     ? 'خەریکی هاوردەکردنە...'
@@ -2366,7 +2489,7 @@ function DepartmentsModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             بەڕێوەبردنی بەشەکان و ئەندامانی بەش
           </h2>
           <p className="text-sm text-slate-500">
@@ -2380,7 +2503,7 @@ function DepartmentsModule({
               setForm({ name: '', manager: '', description: '' });
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
           >
             <Plus className="w-4 h-4" />
             دروستکردنی بەشی نوێ
@@ -2406,16 +2529,16 @@ function DepartmentsModule({
             return (
               <div
                 key={dept.id}
-                className="bg-white rounded-3xl border border-[#E2EAE5] p-5 flex flex-col justify-between shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] hover:shadow-md transition-all"
+                className="bg-white rounded-3xl border border-[#EAEBF4] p-5 flex flex-col justify-between shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] hover:shadow-md transition-all"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0F513E]/15 to-[#1D785E]/10 text-[#0F513E] flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0F513E]/15 to-[#1D785E]/10 text-[#7C3AED] flex items-center justify-center shrink-0">
                         <Building2 className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="font-extrabold text-base text-[#162C25]">{dept.name}</h3>
+                        <h3 className="font-extrabold text-base text-[#1E1B3A]">{dept.name}</h3>
                         <p className="text-xs text-slate-500">
                           بەرپرسی بەش: {dept.manager || 'دیارینەکراو'}
                         </p>
@@ -2458,13 +2581,13 @@ function DepartmentsModule({
                   )}
 
                   {/* Members preview inside the department card */}
-                  <div className="mt-4 p-3 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                  <div className="mt-4 p-3 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                     <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="font-bold text-[#0F513E] flex items-center gap-1.5">
+                      <span className="font-bold text-[#7C3AED] flex items-center gap-1.5">
                         <Users className="w-3.5 h-3.5" />
                         ئەندامانی بەش
                       </span>
-                      <span className="font-extrabold text-[#0F513E] bg-emerald-100/80 px-2.5 py-0.5 rounded-full tabular-nums">
+                      <span className="font-extrabold text-[#7C3AED] bg-emerald-100/80 px-2.5 py-0.5 rounded-full tabular-nums">
                         {deptMembers.length} ئەندام
                       </span>
                     </div>
@@ -2477,16 +2600,16 @@ function DepartmentsModule({
                         {deptMembers.slice(0, 4).map((m: any) => (
                           <div
                             key={m.id}
-                            className="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-xl border border-[#E6EFEA]"
+                            className="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-xl border border-[#EEEFF6]"
                           >
-                            <span className="font-bold text-[#162C25] truncate">{m.fullName}</span>
+                            <span className="font-bold text-[#1E1B3A] truncate">{m.fullName}</span>
                             <span className="text-[11px] text-slate-500 shrink-0">
                               {m.zhyarRole || 'ئەندام'}
                             </span>
                           </div>
                         ))}
                         {deptMembers.length > 4 && (
-                          <p className="text-[11px] text-[#0F513E] font-bold text-center pt-1">
+                          <p className="text-[11px] text-[#7C3AED] font-bold text-center pt-1">
                             + {deptMembers.length - 4} ئەندامی تر...
                           </p>
                         )}
@@ -2496,13 +2619,13 @@ function DepartmentsModule({
                 </div>
 
                 {/* One-Click Actions: View All, Excel, PDF */}
-                <div className="mt-4 pt-3.5 border-t border-[#E6EFEA] space-y-2">
+                <div className="mt-4 pt-3.5 border-t border-[#EEEFF6] space-y-2">
                   <button
                     onClick={() => {
                       setViewingDeptId(dept.id);
                       setAssignMemberId('');
                     }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EDF5F1] hover:bg-[#0F513E] text-[#0F513E] hover:text-white text-xs font-extrabold transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#F3E8FF] hover:bg-[#7C3AED] text-[#7C3AED] hover:text-white text-xs font-extrabold transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     کردنەوەی لیستی تەواوی ئەندامان ({deptMembers.length})
@@ -2542,9 +2665,9 @@ function DepartmentsModule({
           const otherMembers = members.filter((m: any) => m.departmentId !== viewingDept.id);
           return (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#F4F8F6] border border-[#DCE6E0]">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2]">
                 <div className="text-xs space-y-1">
-                  <p className="text-sm font-extrabold text-[#0F513E]">{viewingDept.name}</p>
+                  <p className="text-sm font-extrabold text-[#7C3AED]">{viewingDept.name}</p>
                   <p className="text-slate-600">
                     بەرپرسی بەش: <strong>{viewingDept.manager || 'دیارینەکراو'}</strong> • ژمارەی ئەندامان:{' '}
                     <strong>{deptMembers.length}</strong>
@@ -2553,7 +2676,7 @@ function DepartmentsModule({
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleExportDeptExcel(viewingDept)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F513E] hover:bg-[#1A7359] text-white text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold cursor-pointer"
                   >
                     <FileSpreadsheet className="w-4 h-4" />
                     دابەزاندنی هەمووان بە Excel
@@ -2573,7 +2696,7 @@ function DepartmentsModule({
                   <select
                     value={assignMemberId}
                     onChange={(e: any) => setAssignMemberId(e.target.value)}
-                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-[#DCE6E0] bg-white text-xs"
+                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-[#E5E6F2] bg-white text-xs"
                   >
                     <option value="">هەڵبژاردنی ئەندام بۆ زیادکردن بۆ ئەم بەشە...</option>
                     {otherMembers.map((m: any) => (
@@ -2586,7 +2709,7 @@ function DepartmentsModule({
                     type="button"
                     disabled={!assignMemberId}
                     onClick={handleQuickAssign}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F513E] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7C3AED] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
                   >
                     <UserPlus className="w-3.5 h-3.5" />
                     زیادکردن بۆ بەش
@@ -2599,9 +2722,9 @@ function DepartmentsModule({
                   هیچ ئەندامێک لەم بەشەدا تۆمار نەکراوە.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-[#E2EAE5]">
+                <div className="overflow-x-auto rounded-2xl border border-[#EAEBF4]">
                   <table className="w-full text-right text-xs">
-                    <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600">
+                    <thead className="bg-[#F4F3FB] border-b border-[#EAEBF4] text-slate-600">
                       <tr>
                         <th className="py-3 px-3 font-bold">#</th>
                         <th className="py-3 px-3 font-bold">ناوی سیانی</th>
@@ -2617,9 +2740,9 @@ function DepartmentsModule({
                     </thead>
                     <tbody className="divide-y divide-[#E6EFEA]">
                       {deptMembers.map((m: any, idx: number) => (
-                        <tr key={m.id} className="hover:bg-[#F7FAF8]">
+                        <tr key={m.id} className="hover:bg-[#F8F8FC]">
                           <td className="py-2.5 px-3 text-slate-500">{idx + 1}</td>
-                          <td className="py-2.5 px-3 font-bold text-[#162C25]">{m.fullName}</td>
+                          <td className="py-2.5 px-3 font-bold text-[#1E1B3A]">{m.fullName}</td>
                           <td className="py-2.5 px-3" dir="ltr">{m.phone || '—'}</td>
                           <td className="py-2.5 px-3">{m.zhyarRole || '—'}</td>
                           <td className="py-2.5 px-3">{m.address || '—'}</td>
@@ -2654,7 +2777,7 @@ function DepartmentsModule({
               type="text"
               value={form.name}
               onChange={(e: any) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
               required
             />
           </div>
@@ -2664,7 +2787,7 @@ function DepartmentsModule({
               type="text"
               value={form.manager}
               onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div>
@@ -2673,20 +2796,20 @@ function DepartmentsModule({
               rows={3}
               value={form.description}
               onChange={(e: any) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -2775,7 +2898,7 @@ function ActivitiesModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             چالاکی و بۆنەکان
           </h2>
           <p className="text-sm text-slate-500">
@@ -2783,11 +2906,11 @@ function ActivitiesModule({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-xl bg-white border border-[#E3EAE6] p-1">
+          <div className="flex rounded-xl bg-white border border-[#EAEBF4] p-1">
             <button
               onClick={() => setViewMode('list')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-                viewMode === 'list' ? 'bg-[#155B49] text-white' : 'text-slate-600'
+                viewMode === 'list' ? 'bg-[#7C3AED] text-white' : 'text-slate-600'
               }`}
             >
               <List className="w-3.5 h-3.5" />
@@ -2796,7 +2919,7 @@ function ActivitiesModule({
             <button
               onClick={() => setViewMode('calendar')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-                viewMode === 'calendar' ? 'bg-[#155B49] text-white' : 'text-slate-600'
+                viewMode === 'calendar' ? 'bg-[#7C3AED] text-white' : 'text-slate-600'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -2810,7 +2933,7 @@ function ActivitiesModule({
                 setForm(emptyForm);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
             >
               <Plus className="w-4 h-4" />
               چالاکی نوێ
@@ -2820,7 +2943,7 @@ function ActivitiesModule({
       </div>
 
       {viewMode === 'calendar' ? (
-        <div className="bg-white rounded-2xl border border-[#E3EAE6] p-5">
+        <div className="bg-white rounded-2xl border border-[#EAEBF4] p-5">
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => {
@@ -2829,11 +2952,11 @@ function ActivitiesModule({
                   setCalYear(calYear - 1);
                 } else setCalMonth(calMonth - 1);
               }}
-              className="p-2 rounded-xl border border-[#E3EAE6] hover:bg-slate-50"
+              className="p-2 rounded-xl border border-[#EAEBF4] hover:bg-slate-50"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-            <h3 className="font-extrabold text-[#155B49]">
+            <h3 className="font-extrabold text-[#7C3AED]">
               {KURDISH_MONTHS[calMonth]} {calYear}
             </h3>
             <button
@@ -2843,7 +2966,7 @@ function ActivitiesModule({
                   setCalYear(calYear + 1);
                 } else setCalMonth(calMonth + 1);
               }}
-              className="p-2 rounded-xl border border-[#E3EAE6] hover:bg-slate-50"
+              className="p-2 rounded-xl border border-[#EAEBF4] hover:bg-slate-50"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -2865,14 +2988,14 @@ function ActivitiesModule({
               return (
                 <div
                   key={day}
-                  className="min-h-[76px] p-2 rounded-xl border border-[#E3EAE6] bg-[#F7F9F7]/50 flex flex-col"
+                  className="min-h-[76px] p-2 rounded-xl border border-[#EAEBF4] bg-[#F8F8FC]/50 flex flex-col"
                 >
                   <span className="text-xs font-bold text-slate-600">{day}</span>
                   <div className="mt-1 space-y-1">
                     {dayActs.map((a: any) => (
                       <div
                         key={a.id}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-[#155B49] text-white truncate"
+                        className="text-[10px] px-1.5 py-0.5 rounded bg-[#7C3AED] text-white truncate"
                         title={a.title}
                       >
                         {a.title}
@@ -2900,12 +3023,12 @@ function ActivitiesModule({
             return (
               <div
                 key={a.id}
-                className="bg-white rounded-2xl border border-[#E3EAE6] p-5 flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-[#EAEBF4] p-5 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex justify-between items-start gap-2">
-                    <h3 className="font-extrabold text-[#26342F]">{a.title}</h3>
-                    <span className="text-xs font-bold text-[#155B49] bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                    <h3 className="font-extrabold text-[#1E1B3A]">{a.title}</h3>
+                    <span className="text-xs font-bold text-[#7C3AED] bg-emerald-50 px-2.5 py-0.5 rounded-full">
                       {formatDate(a.date)}
                     </span>
                   </div>
@@ -2913,18 +3036,18 @@ function ActivitiesModule({
                     شوێن: {a.location || '—'} • کاتژمێر: {a.time || '—'}
                   </p>
                   <div className="mt-3 flex gap-3 text-xs">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F7F9F7]">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#F8F8FC]">
                       پێشبینیکراو: <strong>{a.expectedParticipants || 0}</strong>
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F7F9F7]">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#F8F8FC]">
                       ئامادەبوو: <strong>{a.actualParticipants || 0}</strong>
                     </span>
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#E3EAE6] flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-[#EAEBF4] flex items-center justify-between">
                   <button
                     onClick={() => setAttendanceTarget(a)}
-                    className="text-xs font-bold text-[#155B49] hover:underline"
+                    className="text-xs font-bold text-[#7C3AED] hover:underline"
                   >
                     بەڕێوەبردنی ئامادەبوون ({(a.attendees || []).length})
                   </button>
@@ -2969,7 +3092,7 @@ function ActivitiesModule({
               type="text"
               value={form.title}
               onChange={(e: any) => setForm({ ...form, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
               required
             />
           </div>
@@ -2979,7 +3102,7 @@ function ActivitiesModule({
               type="text"
               value={form.manager}
               onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -2988,7 +3111,7 @@ function ActivitiesModule({
               type="date"
               value={form.date}
               onChange={(e: any) => setForm({ ...form, date: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -2997,7 +3120,7 @@ function ActivitiesModule({
               type="time"
               value={form.time}
               onChange={(e: any) => setForm({ ...form, time: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3006,7 +3129,7 @@ function ActivitiesModule({
               type="text"
               value={form.location}
               onChange={(e: any) => setForm({ ...form, location: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3015,7 +3138,7 @@ function ActivitiesModule({
               type="number"
               value={form.expectedParticipants}
               onChange={(e: any) => setForm({ ...form, expectedParticipants: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3024,7 +3147,7 @@ function ActivitiesModule({
               type="number"
               value={form.actualParticipants}
               onChange={(e: any) => setForm({ ...form, actualParticipants: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3033,20 +3156,20 @@ function ActivitiesModule({
               rows={2}
               value={form.outcomes}
               onChange={(e: any) => setForm({ ...form, outcomes: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3072,14 +3195,14 @@ function ActivitiesModule({
                 return (
                   <label
                     key={m.id}
-                    className="flex items-center justify-between p-3 rounded-xl border border-[#E3EAE6] hover:bg-[#F7F9F7] cursor-pointer"
+                    className="flex items-center justify-between p-3 rounded-xl border border-[#EAEBF4] hover:bg-[#F8F8FC] cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleAttendee(attendanceTarget, m.id)}
-                        className="w-4 h-4 accent-[#155B49]"
+                        className="w-4 h-4 accent-[#7C3AED]"
                       />
                       <span className="text-sm font-bold">{m.fullName}</span>
                     </div>
@@ -3168,7 +3291,7 @@ function TasksMeetingsModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             ئەرک و کۆبوونەوەکان
           </h2>
           <p className="text-sm text-slate-500">
@@ -3180,8 +3303,8 @@ function TasksMeetingsModule({
             onClick={() => setSubTab('tasks')}
             className={`px-4 py-2 rounded-xl text-sm font-bold ${
               subTab === 'tasks'
-                ? 'bg-[#155B49] text-white'
-                : 'bg-white border border-[#E3EAE6] text-slate-600'
+                ? 'bg-[#7C3AED] text-white'
+                : 'bg-white border border-[#EAEBF4] text-slate-600'
             }`}
           >
             ئەرکەکان ({tasks.length})
@@ -3190,8 +3313,8 @@ function TasksMeetingsModule({
             onClick={() => setSubTab('meetings')}
             className={`px-4 py-2 rounded-xl text-sm font-bold ${
               subTab === 'meetings'
-                ? 'bg-[#155B49] text-white'
-                : 'bg-white border border-[#E3EAE6] text-slate-600'
+                ? 'bg-[#7C3AED] text-white'
+                : 'bg-white border border-[#EAEBF4] text-slate-600'
             }`}
           >
             کۆبوونەوەکان ({meetings.length})
@@ -3209,7 +3332,7 @@ function TasksMeetingsModule({
                   setTaskForm(emptyTask);
                   setTaskModal(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 ئەرکی نوێ
@@ -3223,11 +3346,11 @@ function TasksMeetingsModule({
               {tasks.map((t: any) => (
                 <div
                   key={t.id}
-                  className="bg-white rounded-2xl border border-[#E3EAE6] p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="bg-white rounded-2xl border border-[#EAEBF4] p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-bold text-[#26342F]">{t.title}</h4>
+                      <h4 className="font-bold text-[#1E1B3A]">{t.title}</h4>
                       {isOverdue(t.deadline, t.status) && <StatusBadge status="دواکەوتوو" />}
                       <StatusBadge status={t.priority} />
                       <StatusBadge status={t.status} />
@@ -3273,7 +3396,7 @@ function TasksMeetingsModule({
                   setMeetingForm(emptyMeeting);
                   setMeetingModal(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 کۆبوونەوەی نوێ
@@ -3287,25 +3410,25 @@ function TasksMeetingsModule({
               {meetings.map((m: any) => (
                 <div
                   key={m.id}
-                  className="bg-white rounded-2xl border border-[#E3EAE6] p-5 space-y-2.5"
+                  className="bg-white rounded-2xl border border-[#EAEBF4] p-5 space-y-2.5"
                 >
                   <div className="flex justify-between items-start">
-                    <h4 className="font-extrabold text-[#26342F]">{m.title}</h4>
-                    <span className="text-xs font-bold text-[#155B49]">{formatDate(m.date)}</span>
+                    <h4 className="font-extrabold text-[#1E1B3A]">{m.title}</h4>
+                    <span className="text-xs font-bold text-[#7C3AED]">{formatDate(m.date)}</span>
                   </div>
                   <p className="text-xs text-slate-500">
                     شوێن: {m.location || '—'} • بەشداربووان: {m.participants || '—'}
                   </p>
                   {m.decisions && (
-                    <div className="p-2.5 rounded-xl bg-[#F7F9F7] text-xs text-slate-700">
+                    <div className="p-2.5 rounded-xl bg-[#F8F8FC] text-xs text-slate-700">
                       <strong>بڕیارەکان:</strong> {m.decisions}
                     </div>
                   )}
-                  <div className="pt-2 border-t border-[#E3EAE6] flex items-center justify-between">
+                  <div className="pt-2 border-t border-[#EAEBF4] flex items-center justify-between">
                     {perms.canCreate && (
                       <button
                         onClick={() => createFollowUpTask(m)}
-                        className="text-xs font-bold text-[#155B49] hover:underline"
+                        className="text-xs font-bold text-[#7C3AED] hover:underline"
                       >
                         + دروستکردنی ئەرکی بەدواداچوون
                       </button>
@@ -3360,7 +3483,7 @@ function TasksMeetingsModule({
               type="text"
               value={taskForm.title}
               onChange={(e: any) => setTaskForm({ ...taskForm, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
               required
             />
           </div>
@@ -3370,7 +3493,7 @@ function TasksMeetingsModule({
               type="text"
               value={taskForm.assignee}
               onChange={(e: any) => setTaskForm({ ...taskForm, assignee: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3379,7 +3502,7 @@ function TasksMeetingsModule({
               type="date"
               value={taskForm.deadline}
               onChange={(e: any) => setTaskForm({ ...taskForm, deadline: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3387,7 +3510,7 @@ function TasksMeetingsModule({
             <select
               value={taskForm.priority}
               onChange={(e: any) => setTaskForm({ ...taskForm, priority: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               {TASK_PRIORITIES.map((p: any) => (
                 <option key={p} value={p}>
@@ -3401,7 +3524,7 @@ function TasksMeetingsModule({
             <select
               value={taskForm.status}
               onChange={(e: any) => setTaskForm({ ...taskForm, status: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               {TASK_STATUSES.map((s: string) => (
                 <option key={s} value={s}>
@@ -3414,13 +3537,13 @@ function TasksMeetingsModule({
             <button
               type="button"
               onClick={() => setTaskModal(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3448,7 +3571,7 @@ function TasksMeetingsModule({
               type="text"
               value={meetingForm.title}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
               required
             />
           </div>
@@ -3458,7 +3581,7 @@ function TasksMeetingsModule({
               type="date"
               value={meetingForm.date}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, date: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3467,7 +3590,7 @@ function TasksMeetingsModule({
               type="text"
               value={meetingForm.location}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, location: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3476,7 +3599,7 @@ function TasksMeetingsModule({
               type="text"
               value={meetingForm.participants}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, participants: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3485,7 +3608,7 @@ function TasksMeetingsModule({
               rows={2}
               value={meetingForm.agenda}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, agenda: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3494,7 +3617,7 @@ function TasksMeetingsModule({
               rows={2}
               value={meetingForm.minutes}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, minutes: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3503,20 +3626,20 @@ function TasksMeetingsModule({
               rows={2}
               value={meetingForm.decisions}
               onChange={(e: any) => setMeetingForm({ ...meetingForm, decisions: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setMeetingModal(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3615,7 +3738,7 @@ function ArchiveModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             ئەرشیفی دیجیتاڵی
           </h2>
           <p className="text-sm text-slate-500">
@@ -3629,7 +3752,7 @@ function ArchiveModule({
               setForm({ ...emptyForm, uploadedBy: currentUser?.fullName || '' });
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
           >
             <Upload className="w-4 h-4" />
             بارکردنی بەڵگەنامە
@@ -3637,7 +3760,7 @@ function ArchiveModule({
         )}
       </div>
 
-      <div className="bg-white/95 rounded-2xl border border-[#E2EAE5] shadow-[0_1px_8px_-4px_rgba(15,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="bg-white/95 rounded-2xl border border-[#EAEBF4] shadow-[0_1px_8px_-4px_rgba(30,20,80,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -3645,13 +3768,13 @@ function ArchiveModule({
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناونیشان یان ژمارەی نووسراو..."
-            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
           />
         </div>
         <select
           value={catFilter}
           onChange={(e: any) => setCatFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+          className="px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
         >
           <option value="هەمووان">هەموو پۆلێنەکان</option>
           {DOCUMENT_CATEGORIES.map((c: string) => (
@@ -3665,9 +3788,9 @@ function ArchiveModule({
       {filtered.length === 0 ? (
         <EmptyState title="هیچ بەڵگەنامەیەک نەدۆزرایەوە" />
       ) : (
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] overflow-x-auto">
           <table className="w-full text-right text-sm">
-            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
+            <thead className="bg-[#F4F3FB] border-b border-[#EAEBF4] text-slate-600 text-xs">
               <tr>
                 <th className="py-3.5 px-4 font-bold">ناونیشان</th>
                 <th className="py-3.5 px-4 font-bold">ژمارە</th>
@@ -3680,8 +3803,8 @@ function ArchiveModule({
             </thead>
             <tbody className="divide-y divide-[#E3EAE6]">
               {filtered.map((d: any) => (
-                <tr key={d.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
-                  <td className="py-3 px-4 font-bold text-[#26342F]">{d.title}</td>
+                <tr key={d.id} className="hover:bg-[#F4F3FB]/70 transition-colors">
+                  <td className="py-3 px-4 font-bold text-[#1E1B3A]">{d.title}</td>
                   <td className="py-3 px-4 font-mono text-xs">{d.docNumber || '—'}</td>
                   <td className="py-3 px-4 text-xs">{d.category}</td>
                   <td className="py-3 px-4 text-xs">{formatDate(d.docDate)}</td>
@@ -3693,7 +3816,7 @@ function ArchiveModule({
                     <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => setPreviewDoc(d)}
-                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#155B49]"
+                        className="p-1.5 rounded-lg hover:bg-emerald-50 text-[#7C3AED]"
                         title="بینین"
                       >
                         <Eye className="w-4 h-4" />
@@ -3756,7 +3879,7 @@ function ArchiveModule({
               type="text"
               value={form.title}
               onChange={(e: any) => setForm({ ...form, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
               required
             />
           </div>
@@ -3766,7 +3889,7 @@ function ArchiveModule({
               type="text"
               value={form.docNumber}
               onChange={(e: any) => setForm({ ...form, docNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3774,7 +3897,7 @@ function ArchiveModule({
             <select
               value={form.category}
               onChange={(e: any) => setForm({ ...form, category: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               {DOCUMENT_CATEGORIES.map((c: string) => (
                 <option key={c} value={c}>
@@ -3789,7 +3912,7 @@ function ArchiveModule({
               type="date"
               value={form.docDate}
               onChange={(e: any) => setForm({ ...form, docDate: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3797,7 +3920,7 @@ function ArchiveModule({
             <select
               value={form.confidentiality}
               onChange={(e: any) => setForm({ ...form, confidentiality: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               {CONFIDENTIALITY_LEVELS.map((l: string) => (
                 <option key={l} value={l}>
@@ -3812,7 +3935,7 @@ function ArchiveModule({
               type="text"
               value={form.sender}
               onChange={(e: any) => setForm({ ...form, sender: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -3821,7 +3944,7 @@ function ArchiveModule({
               type="text"
               value={form.recipient}
               onChange={(e: any) => setForm({ ...form, recipient: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3833,20 +3956,20 @@ function ArchiveModule({
               className="w-full text-xs"
             />
             {form.fileName && (
-              <p className="text-xs text-[#155B49] mt-1">فایلی هەڵبژێردراو: {form.fileName}</p>
+              <p className="text-xs text-[#7C3AED] mt-1">فایلی هەڵبژێردراو: {form.fileName}</p>
             )}
           </div>
           <div className="sm:col-span-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3861,7 +3984,7 @@ function ArchiveModule({
       >
         {previewDoc && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 text-xs bg-[#F7F9F7] p-3 rounded-xl">
+            <div className="grid grid-cols-2 gap-2 text-xs bg-[#F8F8FC] p-3 rounded-xl">
               <div>ژمارە: <strong>{previewDoc.docNumber || '—'}</strong></div>
               <div>پۆلێن: <strong>{previewDoc.category}</strong></div>
               <div>نێردەر: <strong>{previewDoc.sender || '—'}</strong></div>
@@ -3872,13 +3995,13 @@ function ArchiveModule({
                 <img
                   src={previewDoc.fileData}
                   alt={previewDoc.title}
-                  className="max-h-96 mx-auto rounded-xl border border-[#E3EAE6]"
+                  className="max-h-96 mx-auto rounded-xl border border-[#EAEBF4]"
                 />
               ) : previewDoc.fileType === 'application/pdf' ? (
                 <iframe
                   src={previewDoc.fileData}
                   title={previewDoc.title}
-                  className="w-full h-96 rounded-xl border border-[#E3EAE6]"
+                  className="w-full h-96 rounded-xl border border-[#EAEBF4]"
                 />
               ) : (
                 <p className="text-sm text-center py-6 text-slate-500">
@@ -3997,7 +4120,7 @@ function ReportsModule({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             ڕاپۆرت و شیکارییەکان
           </h2>
           <p className="text-sm text-slate-500">
@@ -4007,14 +4130,14 @@ function ReportsModule({
         <div className="flex gap-2">
           <button
             onClick={handleExportCurrent}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCE6E0] bg-white text-sm font-bold text-[#162C25] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E6F2] bg-white text-sm font-bold text-[#1E1B3A] cursor-pointer"
           >
-            <Download className="w-4 h-4 text-[#0F513E]" />
+            <Download className="w-4 h-4 text-[#7C3AED]" />
             هەناردەکردن بۆ ئێکسڵ
           </button>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             چاپکردن / PDF
@@ -4029,8 +4152,8 @@ function ReportsModule({
             onClick={() => setReportType(opt.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
               reportType === opt.id
-                ? 'bg-[#0F513E] text-white'
-                : 'bg-white border border-[#DCE6E0] text-slate-600'
+                ? 'bg-[#7C3AED] text-white'
+                : 'bg-white border border-[#E5E6F2] text-slate-600'
             }`}
           >
             {opt.label}
@@ -4038,12 +4161,12 @@ function ReportsModule({
         ))}
       </div>
 
-      <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 space-y-6 shadow-xs">
-        <div className="flex items-center justify-between pb-4 border-b border-[#E3EAE6]">
+      <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 space-y-6 shadow-xs">
+        <div className="flex items-center justify-between pb-4 border-b border-[#EAEBF4]">
           <div className="flex items-center gap-3">
             <OrgLogo logoUrl={orgSettings.logoUrl} size="md" showLabel={false} />
             <div>
-              <h3 className="text-lg font-extrabold text-[#0F513E]">
+              <h3 className="text-lg font-extrabold text-[#7C3AED]">
                 {orgSettings.orgName || 'ڕێکخراوی ژیار'} — {orgSettings.branchName || 'لقی ڕاپەڕین'}
               </h3>
               <p className="text-xs text-slate-500">
@@ -4057,31 +4180,31 @@ function ReportsModule({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-          <div className="p-3 rounded-2xl bg-[#F7F9F7]">
+          <div className="p-3 rounded-2xl bg-[#F8F8FC]">
             <span className="text-xs text-slate-500 block">ئەندامان</span>
-            <strong className="text-xl text-[#0F513E]">{members.length}</strong>
+            <strong className="text-xl text-[#7C3AED]">{members.length}</strong>
           </div>
-          <div className="p-3 rounded-2xl bg-[#F7F9F7]">
+          <div className="p-3 rounded-2xl bg-[#F8F8FC]">
             <span className="text-xs text-slate-500 block">بەشەکان</span>
-            <strong className="text-xl text-[#0F513E]">{departments.length}</strong>
+            <strong className="text-xl text-[#7C3AED]">{departments.length}</strong>
           </div>
-          <div className="p-3 rounded-2xl bg-[#F7F9F7]">
+          <div className="p-3 rounded-2xl bg-[#F8F8FC]">
             <span className="text-xs text-slate-500 block">چالاکییەکان</span>
-            <strong className="text-xl text-[#0F513E]">{activities.length}</strong>
+            <strong className="text-xl text-[#7C3AED]">{activities.length}</strong>
           </div>
-          <div className="p-3 rounded-2xl bg-[#F7F9F7]">
+          <div className="p-3 rounded-2xl bg-[#F8F8FC]">
             <span className="text-xs text-slate-500 block">بەڵگەنامەکان</span>
-            <strong className="text-xl text-[#0F513E]">{documents.length}</strong>
+            <strong className="text-xl text-[#7C3AED]">{documents.length}</strong>
           </div>
-          <div className="p-3 rounded-2xl bg-[#F7F9F7]">
+          <div className="p-3 rounded-2xl bg-[#F8F8FC]">
             <span className="text-xs text-slate-500 block">فیدباکەکان</span>
-            <strong className="text-xl text-[#0F513E]">{feedbacks.length}</strong>
+            <strong className="text-xl text-[#7C3AED]">{feedbacks.length}</strong>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <h4 className="text-sm font-bold text-[#162C25] mb-3">دابەشبوونی دۆخی ئەندامان</h4>
+            <h4 className="text-sm font-bold text-[#1E1B3A] mb-3">دابەشبوونی دۆخی ئەندامان</h4>
             <div className="h-60" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -4106,7 +4229,7 @@ function ReportsModule({
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-[#162C25] mb-3">ژمارەی ئامادەبووان لە چالاکییەکان</h4>
+            <h4 className="text-sm font-bold text-[#1E1B3A] mb-3">ژمارەی ئامادەبووان لە چالاکییەکان</h4>
             {activityParticipantsBar.length === 0 ? (
               <p className="text-sm text-slate-400 text-center py-12">هیچ چالاکییەک تۆمار نەکراوە.</p>
             ) : (
@@ -4117,7 +4240,7 @@ function ReportsModule({
                     <XAxis dataKey="چالاکی" tick={{ fontSize: 10 }} />
                     <YAxis allowDecimals={false} />
                     <Tooltip />
-                    <Bar dataKey="ئامادەبوو" fill="#218568" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="ئامادەبوو" fill="#7C3AED" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -4146,7 +4269,7 @@ function NotificationsModule({ notifications, onMarkRead, onMarkAllRead }: any) 
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             ناوەندی ئاگادارکردنەوەکان
           </h2>
           <p className="text-sm text-slate-500">ئاگاداربوون لە نوێکاری و چالاکییەکانی سیستەم</p>
@@ -4154,13 +4277,13 @@ function NotificationsModule({ notifications, onMarkRead, onMarkAllRead }: any) 
         <div className="flex gap-2">
           <button
             onClick={() => setFilter(filter === 'all' ? 'unread' : 'all')}
-            className="px-3.5 py-2 rounded-xl bg-white border border-[#E3EAE6] text-xs font-bold"
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#EAEBF4] text-xs font-bold"
           >
             {filter === 'all' ? 'تەنها نەخوێنراوەکان' : 'پیشاندانی هەمووان'}
           </button>
           <button
             onClick={onMarkAllRead}
-            className="px-4 py-2 rounded-xl bg-[#155B49] text-white text-xs font-bold"
+            className="px-4 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold"
           >
             نیشانەکردنی هەمووان وەک خوێنراو
           </button>
@@ -4176,12 +4299,12 @@ function NotificationsModule({ notifications, onMarkRead, onMarkAllRead }: any) 
               key={n.id}
               className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
                 n.read
-                  ? 'bg-white border-[#E3EAE6]'
+                  ? 'bg-white border-[#EAEBF4]'
                   : 'bg-emerald-50/70 border-emerald-200'
               }`}
             >
               <div>
-                <h4 className="text-sm font-bold text-[#26342F]">{n.title}</h4>
+                <h4 className="text-sm font-bold text-[#1E1B3A]">{n.title}</h4>
                 <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
                 <span className="text-[11px] text-slate-400 mt-1 block">
                   {n.createdAt ? new Date(n.createdAt).toLocaleString('ku') : ''}
@@ -4190,7 +4313,7 @@ function NotificationsModule({ notifications, onMarkRead, onMarkAllRead }: any) 
               {!n.read && (
                 <button
                   onClick={() => onMarkRead(n.id)}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-[#E3EAE6] text-xs font-bold text-[#155B49]"
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#EAEBF4] text-xs font-bold text-[#7C3AED]"
                 >
                   خوێندرایەوە
                 </button>
@@ -4323,7 +4446,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
             بەکارهێنەران و پێدانی دەسەڵات بە ئەندامان
           </h2>
           <p className="text-sm text-slate-500">
@@ -4335,8 +4458,8 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             onClick={() => setTab('users')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
               tab === 'users'
-                ? 'bg-[#0F513E] text-white'
-                : 'bg-white border border-[#DCE6E0]'
+                ? 'bg-[#7C3AED] text-white'
+                : 'bg-white border border-[#E5E6F2]'
             }`}
           >
             بەکارهێنەران و دەسەڵات ({users.length})
@@ -4345,8 +4468,8 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             onClick={() => setTab('roles')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
               tab === 'roles'
-                ? 'bg-[#0F513E] text-white'
-                : 'bg-white border border-[#DCE6E0]'
+                ? 'bg-[#7C3AED] text-white'
+                : 'bg-white border border-[#E5E6F2]'
             }`}
           >
             دەسەڵاتە بنەڕەتییەکان
@@ -4355,8 +4478,8 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             onClick={() => setTab('audit')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
               tab === 'audit'
-                ? 'bg-[#0F513E] text-white'
-                : 'bg-white border border-[#DCE6E0]'
+                ? 'bg-[#7C3AED] text-white'
+                : 'bg-white border border-[#E5E6F2]'
             }`}
           >
             تۆماری چالاکی
@@ -4369,15 +4492,15 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
           <div className="flex justify-end">
             <button
               onClick={openNewUser}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               دروستکردنی هەژماری نوێ
             </button>
           </div>
-          <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
+          <div className="bg-white rounded-3xl border border-[#EAEBF4] shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5] text-slate-600 text-xs">
+              <thead className="bg-[#F4F3FB] border-b border-[#EAEBF4] text-slate-600 text-xs">
                 <tr>
                   <th className="py-3.5 px-4 font-bold">ناوی تەواو</th>
                   <th className="py-3.5 px-4 font-bold">ئیمەیڵ</th>
@@ -4391,10 +4514,10 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                 {users.map((u: any) => {
                   const mods = getUserAllowedModules(u);
                   return (
-                    <tr key={u.id} className="hover:bg-[#F4F8F6]/70 transition-colors">
-                      <td className="py-3 px-4 font-bold text-[#162C25]">{u.fullName}</td>
+                    <tr key={u.id} className="hover:bg-[#F4F3FB]/70 transition-colors">
+                      <td className="py-3 px-4 font-bold text-[#1E1B3A]">{u.fullName}</td>
                       <td className="py-3 px-4 text-xs" dir="ltr">{u.email}</td>
-                      <td className="py-3 px-4 text-xs font-bold text-[#0F513E]">{u.role}</td>
+                      <td className="py-3 px-4 text-xs font-bold text-[#7C3AED]">{u.role}</td>
                       <td className="py-3 px-4">
                         {u.role === 'بەڕێوەبەری سیستەم' ? (
                           <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
@@ -4416,7 +4539,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                       <td className="py-3 px-4 text-center">
                         <button
                           onClick={() => openEditUser(u)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EDF5F1] hover:bg-[#0F513E] text-[#0F513E] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3E8FF] hover:bg-[#7C3AED] text-[#7C3AED] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           پێدانی دەسەڵات
@@ -4432,9 +4555,9 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
       )}
 
       {tab === 'roles' && (
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] overflow-x-auto">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] overflow-x-auto">
           <table className="w-full text-right text-xs">
-            <thead className="bg-[#F4F8F6] border-b border-[#E2EAE5]">
+            <thead className="bg-[#F4F3FB] border-b border-[#EAEBF4]">
               <tr>
                 <th className="py-3 px-4 font-bold">ڕۆڵ</th>
                 <th className="py-3 px-3 text-center">زیادکردن</th>
@@ -4476,7 +4599,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
       )}
 
       {tab === 'audit' && (
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-5 space-y-2">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-5 space-y-2">
           {auditLogs.length === 0 ? (
             <p className="text-sm text-slate-400 text-center py-6">
               هیچ تۆمارێکی چالاکی نییە.
@@ -4488,10 +4611,10 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
               .map((log: any) => (
                 <div
                   key={log.id}
-                  className="p-3 rounded-xl bg-[#F7F9F7] border border-[#E3EAE6] flex flex-wrap justify-between text-xs gap-2"
+                  className="p-3 rounded-xl bg-[#F8F8FC] border border-[#EAEBF4] flex flex-wrap justify-between text-xs gap-2"
                 >
                   <div>
-                    <strong className="text-[#155B49]">{log.actor}</strong>: {log.action}
+                    <strong className="text-[#7C3AED]">{log.actor}</strong>: {log.action}
                   </div>
                   <span className="text-slate-400">
                     {log.createdAt ? new Date(log.createdAt).toLocaleString('ku') : ''}
@@ -4516,7 +4639,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                 type="text"
                 value={form.fullName}
                 onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
                 required
               />
             </div>
@@ -4526,7 +4649,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                 type="email"
                 value={form.email}
                 onChange={(e: any) => setForm({ ...form, email: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+                className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm text-left"
                 dir="ltr"
                 required
               />
@@ -4540,7 +4663,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                 value={form.password}
                 onChange={(e: any) => setForm({ ...form, password: e.target.value })}
                 placeholder="••••••••"
-                className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm text-left"
+                className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm text-left"
                 dir="ltr"
                 required={!editing}
               />
@@ -4550,7 +4673,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
               <select
                 value={form.role}
                 onChange={(e: any) => handleRolePresetChange(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
               >
                 {ROLES.map((r: string) => (
                   <option key={r} value={r}>
@@ -4561,10 +4684,10 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F4F8F6] border border-[#DCE6E0] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="text-sm font-extrabold text-[#0F513E]">
+                <h4 className="text-sm font-extrabold text-[#7C3AED]">
                   بەشە ڕێگەپێدراوەکانی سیستەم بۆ ئەم ئەندامە
                 </h4>
                 <p className="text-[11px] text-slate-500">
@@ -4576,7 +4699,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                   <button
                     type="button"
                     onClick={() => setForm((p: any) => ({ ...p, allowedModules: [...ALL_ADMIN_MODULE_IDS] }))}
-                    className="text-xs font-bold text-[#0F513E] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
                   >
                     کردنەوەی هەمووان
                   </button>
@@ -4600,8 +4723,8 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                     key={item.id}
                     className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                       checked
-                        ? 'bg-white border-[#0F513E]/40 text-[#0F513E] shadow-2xs'
-                        : 'bg-white/60 border-[#DCE6E0] text-slate-500'
+                        ? 'bg-white border-[#7C3AED]/40 text-[#7C3AED] shadow-2xs'
+                        : 'bg-white/60 border-[#E5E6F2] text-slate-500'
                     }`}
                   >
                     <input
@@ -4609,7 +4732,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                       checked={checked}
                       disabled={isSysAdmin}
                       onChange={() => toggleModule(item.id)}
-                      className="w-4 h-4 accent-[#0F513E]"
+                      className="w-4 h-4 accent-[#7C3AED]"
                     />
                     {item.label}
                   </label>
@@ -4629,14 +4752,14 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                 return (
                   <label
                     key={permItem.key}
-                    className="flex items-center gap-2 p-2 rounded-xl bg-white/80 border border-[#E9DFC5] text-xs font-semibold text-[#26342F] cursor-pointer"
+                    className="flex items-center gap-2 p-2 rounded-xl bg-white/80 border border-[#E9DFC5] text-xs font-semibold text-[#1E1B3A] cursor-pointer"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       disabled={isSysAdmin}
                       onChange={() => togglePerm(permItem.key)}
-                      className="w-4 h-4 accent-[#0F513E]"
+                      className="w-4 h-4 accent-[#7C3AED]"
                     />
                     {permItem.label}
                   </label>
@@ -4650,7 +4773,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
               type="checkbox"
               checked={form.active !== false}
               onChange={(e: any) => setForm({ ...form, active: e.target.checked })}
-              className="w-4 h-4 accent-[#0F513E]"
+              className="w-4 h-4 accent-[#7C3AED]"
             />
             هەژمار چالاکە (دەتوانێت بچێتە ناو سیستەم)
           </label>
@@ -4659,13 +4782,13 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               پاشەکەوتکردنی دەسەڵاتەکان
             </button>
@@ -4701,7 +4824,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
   return (
     <div className="space-y-5 max-w-3xl">
       <div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#26342F]">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">
           ڕێکخستنەکانی سیستەم
         </h2>
         <p className="text-sm text-slate-500">
@@ -4714,18 +4837,18 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
           e.preventDefault();
           await onSaveSettings(form);
         }}
-        className="bg-white rounded-2xl border border-[#E3EAE6] p-6 space-y-5"
+        className="bg-white rounded-2xl border border-[#EAEBF4] p-6 space-y-5"
       >
-        <div className="flex flex-wrap items-center gap-5 pb-5 border-b border-[#E3EAE6]">
+        <div className="flex flex-wrap items-center gap-5 pb-5 border-b border-[#EAEBF4]">
           <OrgLogo logoUrl={form.logoUrl} size="lg" />
           <div className="space-y-2">
-            <h4 className="font-bold text-sm text-[#26342F]">لۆگۆی فەرمی ڕێکخراو</h4>
+            <h4 className="font-bold text-sm text-[#1E1B3A]">لۆگۆی فەرمی ڕێکخراو</h4>
             <p className="text-xs text-slate-500">
               لۆگۆی فەرمی بە فۆرماتی PNG یان SVG باربکە بۆ پیشاندانی لە هەموو بەشەکان و کارتەکاندا.
             </p>
             {perms.canManageSettings && (
               <div className="flex items-center gap-2">
-                <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#155B49] text-white text-xs font-bold">
+                <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold">
                   <Upload className="w-3.5 h-3.5" />
                   هەڵبژاردنی لۆگۆ
                   <input
@@ -4757,7 +4880,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
               value={form.orgName || ''}
               onChange={(e: any) => setForm({ ...form, orgName: e.target.value })}
               disabled={!perms.canManageSettings}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -4767,7 +4890,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
               value={form.branchName || ''}
               onChange={(e: any) => setForm({ ...form, branchName: e.target.value })}
               disabled={!perms.canManageSettings}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -4777,7 +4900,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
               value={form.phone || ''}
               onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
               disabled={!perms.canManageSettings}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div>
@@ -4787,7 +4910,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
               value={form.email || ''}
               onChange={(e: any) => setForm({ ...form, email: e.target.value })}
               disabled={!perms.canManageSettings}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -4797,7 +4920,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
               value={form.address || ''}
               onChange={(e: any) => setForm({ ...form, address: e.target.value })}
               disabled={!perms.canManageSettings}
-              className="w-full px-3 py-2 rounded-xl border border-[#E3EAE6] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#EAEBF4] text-sm"
             />
           </div>
         </div>
@@ -4806,7 +4929,7 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white shadow-sm hover:shadow-md transition-all cursor-pointer text-sm font-bold"
             >
               پاشەکەوتکردنی ڕێکخستنەکان
             </button>
@@ -4837,6 +4960,7 @@ export default function App() {
     return cached?.role === 'بەڕێوەبەری سیستەم' ? 'dashboard' : 'member_home';
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [quickSearch, setQuickSearch] = useState('');
   const [toasts, setToasts] = useState<any[]>([]);
 
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -5594,11 +5718,11 @@ export default function App() {
         <div
           dir="rtl"
           lang="ckb"
-          className="min-h-screen bg-gradient-to-br from-[#082E24] via-[#0F4D3C] to-[#1A7359] text-white flex flex-col items-center justify-center p-6 gap-4"
+          className="min-h-screen bg-gradient-to-br from-[#16122E] via-[#5B21B6] to-[#C026D3] text-white flex flex-col items-center justify-center p-6 gap-4"
         >
           <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
           <h2 className="text-lg font-extrabold">{orgSettings.branchName || 'لقی ڕاپەڕین'}</h2>
-          <p className="text-xs text-emerald-100/85 animate-pulse">
+          <p className="text-xs text-purple-100/90 animate-pulse">
             تکایە چاوەڕوان بە، هەژمارەکەت دەگەڕێندرێتەوە...
           </p>
         </div>
@@ -5614,27 +5738,28 @@ export default function App() {
           onOpenInstall={handleInstallAppClick}
         />
       ) : (
-        <div dir="rtl" lang="ckb" className="min-h-screen flex bg-[#F3F6F4] text-[#1A2E28]">
+        <div dir="rtl" lang="ckb" className="min-h-screen flex bg-[#F6F7FB] text-[#1E1B3A]">
           {sidebarOpen && (
             <div
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-30 lg:hidden no-print animate-fade-in"
+              className="fixed inset-0 bg-[#120E24]/55 backdrop-blur-xs z-30 lg:hidden no-print animate-fade-in"
             />
           )}
 
+          {/* TrendyAdmin Dark Midnight-Indigo Sidebar */}
           <aside
-            className={`fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-gradient-to-b from-[#0B3A2D] via-[#0F4939] to-[#082A20] text-white flex flex-col border-l border-white/10 shadow-xl transition-transform duration-300 ease-out no-print ${
+            className={`fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-gradient-to-b from-[#16122E] via-[#1B1638] to-[#110E24] text-white flex flex-col border-l border-white/8 shadow-2xl transition-transform duration-300 ease-out no-print ${
               sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
             }`}
           >
-            <div className="p-5 border-b border-white/10 flex items-center justify-between">
+            <div className="p-5 border-b border-white/8 flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
                 <OrgLogo logoUrl={orgSettings.logoUrl} size="sm" showLabel={false} />
                 <div className="min-w-0">
-                  <h1 className="font-extrabold text-sm leading-tight truncate">
+                  <h1 className="font-extrabold text-sm leading-tight truncate text-white">
                     {orgSettings.orgName || 'ڕێکخراوی ژیار'}
                   </h1>
-                  <p className="text-[11px] text-[#E6CE95] font-medium truncate mt-0.5">
+                  <p className="text-[11px] text-[#C4B5FD] font-medium truncate mt-0.5">
                     {orgSettings.branchName || 'لقی ڕاپەڕین'}
                   </p>
                 </div>
@@ -5647,10 +5772,10 @@ export default function App() {
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4 sidebar-scroll">
+            <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-5 sidebar-scroll">
               {!isSystemAdmin && (
                 <div>
-                  <p className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-[#E6CE95]/85">
+                  <p className="px-3 mb-2 text-[10px] font-bold tracking-wider text-[#8C86B3]">
                     پۆرتاڵی ئەندام
                   </p>
                   <div className="space-y-1">
@@ -5666,16 +5791,16 @@ export default function App() {
                           }}
                           className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
                             active
-                              ? 'bg-white/14 text-white font-bold ring-1 ring-white/15 shadow-sm border-r-3 border-[#D8B970]'
-                              : 'text-emerald-50/80 hover:text-white hover:bg-white/8 font-medium'
+                              ? 'bg-gradient-to-l from-[#7C3AED] via-[#9333EA] to-[#C026D3] text-white font-bold shadow-lg shadow-purple-600/30'
+                              : 'text-[#B8B3D6] hover:text-white hover:bg-white/7 font-medium'
                           }`}
                         >
                           <span className="flex items-center gap-3">
-                            <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E8CE8E]' : 'text-emerald-200/75'}`} />
+                            <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#9A94BC]'}`} />
                             {item.label}
                           </span>
                           {item.id === 'chat' && unreadChatCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-[#0B2D22] tabular-nums">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-[#6D28D9] tabular-nums">
                               {unreadChatCount}
                             </span>
                           )}
@@ -5691,7 +5816,7 @@ export default function App() {
                   const groupItems = ADMIN_NAV_ITEMS.filter((i: any) => i.group === group);
                   return (
                     <div key={group}>
-                      <p className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-emerald-200/60">
+                      <p className="px-3 mb-2 text-[10px] font-bold tracking-wider text-[#8C86B3]">
                         {group}
                       </p>
                       <div className="space-y-1">
@@ -5707,26 +5832,26 @@ export default function App() {
                               }}
                               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
                                 active
-                                  ? 'bg-white/14 text-white font-bold ring-1 ring-white/15 shadow-sm border-r-3 border-[#D8B970]'
-                                  : 'text-emerald-50/80 hover:text-white hover:bg-white/8 font-medium'
+                                  ? 'bg-gradient-to-l from-[#7C3AED] via-[#9333EA] to-[#C026D3] text-white font-bold shadow-lg shadow-purple-600/30'
+                                  : 'text-[#B8B3D6] hover:text-white hover:bg-white/7 font-medium'
                               }`}
                             >
                               <span className="flex items-center gap-3">
-                                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E8CE8E]' : 'text-emerald-200/75'}`} />
+                                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#9A94BC]'}`} />
                                 {item.label}
                               </span>
                               {item.id === 'chat' && unreadChatCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-[#0B2D22] tabular-nums">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${active ? 'bg-white text-[#6D28D9]' : 'bg-[#7C3AED] text-white'}`}>
                                   {unreadChatCount}
                                 </span>
                               )}
                               {item.id === 'notifications' && unreadCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#D8B970] text-[#112A22] tabular-nums">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${active ? 'bg-white text-[#6D28D9]' : 'bg-rose-500 text-white'}`}>
                                   {unreadCount}
                                 </span>
                               )}
                               {item.id === 'feedback_admin' && newFeedbackCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-[#112A22] tabular-nums">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${active ? 'bg-white text-[#6D28D9]' : 'bg-amber-400 text-[#1E1B3A]'}`}>
                                   {newFeedbackCount}
                                 </span>
                               )}
@@ -5740,7 +5865,7 @@ export default function App() {
               ) : (
                 unlockedAdminItems.length > 0 && (
                   <div className="pt-2 border-t border-white/10">
-                    <p className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-emerald-200/70">
+                    <p className="px-3 mb-2 text-[10px] font-bold tracking-wider text-[#8C86B3]">
                       بەشە کارگێڕییە ڕێگەپێدراوەکان
                     </p>
                     <div className="space-y-1">
@@ -5756,16 +5881,16 @@ export default function App() {
                             }}
                             className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
                               active
-                                ? 'bg-white/14 text-white font-bold ring-1 ring-white/15 shadow-sm border-r-3 border-[#D8B970]'
-                                : 'text-emerald-50/80 hover:text-white hover:bg-white/8 font-medium'
+                                ? 'bg-gradient-to-l from-[#7C3AED] via-[#9333EA] to-[#C026D3] text-white font-bold shadow-lg shadow-purple-600/30'
+                                : 'text-[#B8B3D6] hover:text-white hover:bg-white/7 font-medium'
                             }`}
                           >
                             <span className="flex items-center gap-3">
-                              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E8CE8E]' : 'text-emerald-200/75'}`} />
+                              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#9A94BC]'}`} />
                               {item.label}
                             </span>
                             {item.id === 'feedback_admin' && newFeedbackCount > 0 && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-[#112A22] tabular-nums">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-[#1E1B3A] tabular-nums">
                                 {newFeedbackCount}
                               </span>
                             )}
@@ -5782,7 +5907,7 @@ export default function App() {
               <div className="px-3.5 pb-2">
                 <button
                   onClick={handleInstallAppClick}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#D8B970]/18 hover:bg-[#D8B970]/28 border border-[#D8B970]/35 text-[#F4DDA5] text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-100 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <Smartphone className="w-4 h-4" />
                   دابەزاندن وەک بەرنامە / ئەپ
@@ -5790,21 +5915,21 @@ export default function App() {
               </div>
             )}
 
-            <div className="p-3.5 border-t border-white/10">
-              <div className="p-3 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-between gap-2.5">
+            <div className="p-3.5 border-t border-white/8">
+              <div className="p-3 rounded-2xl bg-white/6 border border-white/10 flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#D8B970] to-[#B59044] text-[#0E2C23] font-extrabold text-sm flex items-center justify-center shrink-0">
+                  <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
                     {(currentUser.fullName || 'ب')[0]}
-                    <span className="absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0D3C2F]" />
+                    <span className="absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#16122E]" />
                   </div>
                   <div className="truncate">
                     <p className="text-xs font-bold truncate text-white">{currentUser.fullName}</p>
-                    <p className="text-[10px] text-emerald-200/80 truncate">{currentUser.role}</p>
+                    <p className="text-[10px] text-[#B8B3D6] truncate">{currentUser.role}</p>
                   </div>
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-rose-500/90 text-white transition-colors cursor-pointer shrink-0"
+                  className="p-2 rounded-xl bg-white/8 hover:bg-rose-500/90 text-white transition-colors cursor-pointer shrink-0"
                   title="چوونەدەرەوە"
                 >
                   <LogOut className="w-4 h-4" />
@@ -5814,74 +5939,123 @@ export default function App() {
           </aside>
 
           <div className="flex-1 flex flex-col min-w-0">
-            <header className="sticky top-0 z-20 bg-white/85 backdrop-blur-xl border-b border-[#E2EAE5]/80 px-4 sm:px-7 py-3.5 flex items-center justify-between no-print">
-              <div className="flex items-center gap-3">
+            {/* TrendyAdmin Clean White Top Header with Pill Search & Purple Pill CTA */}
+            <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-xl border-b border-[#EAEBF4] px-4 sm:px-7 py-3 flex items-center justify-between gap-3 no-print">
+              <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() => setSidebarOpen(true)}
-                  className="lg:hidden p-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F6F4] text-[#1A2E28] cursor-pointer"
+                  className="lg:hidden p-2 rounded-xl border border-[#E5E6F2] bg-white hover:bg-[#F6F7FB] text-[#1E1B3A] cursor-pointer"
                 >
                   <Menu className="w-5 h-5" />
                 </button>
-                <div className="w-9 h-9 rounded-xl bg-[#EDF5F1] text-[#0F513E] hidden sm:flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#F3E8FF] text-[#7C3AED] hidden sm:flex items-center justify-center shrink-0">
                   <ActiveNavIcon className="w-4 h-4" />
                 </div>
-                <div>
-                  <span className="text-sm sm:text-base font-extrabold text-[#162C25] block leading-tight">
+                <div className="min-w-0">
+                  <span className="text-sm sm:text-base font-extrabold text-[#1E1B3A] block leading-tight truncate">
                     {activeNavItem?.label}
                   </span>
-                  <span className="text-[11px] text-slate-400 hidden sm:block">
+                  <span className="text-[11px] text-slate-400 hidden sm:block truncate">
                     {orgSettings.orgName || 'ڕێکخراوی ژیار'} — {orgSettings.branchName || 'لقی ڕاپەڕین'}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3">
-                <button
-                  onClick={() => setActiveModule('chat')}
-                  className="relative p-2.5 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F7F5] text-[#1A2E28] transition-colors cursor-pointer"
-                  aria-label="گفتوگۆ"
-                  title="گفتوگۆ"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#0F513E]" />
-                  {unreadChatCount > 0 && (
-                    <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1C8568] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
-                      {unreadChatCount}
-                    </span>
-                  )}
-                </button>
+              {/* Pill Quick Navigation Search (TrendyAdmin signature center search) */}
+              <div className="hidden md:block relative flex-1 max-w-sm">
+                <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-2.5" />
+                <input
+                  type="text"
+                  value={quickSearch}
+                  onChange={(e: any) => setQuickSearch(e.target.value)}
+                  placeholder="گەڕان لە بەشەکانی سیستەم..."
+                  className="w-full pr-10 pl-4 py-2 rounded-full bg-[#F4F5FA] border border-[#E6E7F2] focus:bg-white text-xs"
+                />
+                {quickSearch.trim().length > 0 && (
+                  <div className="absolute top-11 right-0 left-0 bg-white rounded-2xl border border-[#E5E6F2] shadow-xl p-1.5 z-40">
+                    {(isSystemAdmin
+                      ? ADMIN_NAV_ITEMS
+                      : [...MEMBER_NAV_ITEMS, ...unlockedAdminItems]
+                    )
+                      .filter((i: any) =>
+                        (i.label || '').toLowerCase().includes(quickSearch.trim().toLowerCase())
+                      )
+                      .slice(0, 6)
+                      .map((item: any) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => {
+                              setActiveModule(item.id);
+                              setQuickSearch('');
+                            }}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F5F3FF] text-xs font-bold text-[#1E1B3A] hover:text-[#7C3AED] transition-colors cursor-pointer"
+                          >
+                            <Icon className="w-4 h-4 text-[#7C3AED]" />
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
 
-                {!isInstalled && (
+              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                {!isInstalled ? (
                   <button
                     onClick={handleInstallAppClick}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EDF5F1] hover:bg-[#0F513E] text-[#0F513E] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] text-white text-xs font-bold shadow-md shadow-purple-500/25 transition-all cursor-pointer"
                     title="دابەزاندن وەک بەرنامە لەسەر کۆمپیوتەر و ئەپ لەسەر مۆبایل"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">دابەزاندنی ئەپ</span>
                   </button>
+                ) : (
+                  <button
+                    onClick={() => setActiveModule(isSystemAdmin ? 'members' : 'member_feedback')}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] text-white text-xs font-bold shadow-md shadow-purple-500/25 transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {isSystemAdmin ? 'ئەندامان' : 'پێشنیاری نوێ'}
+                  </button>
                 )}
+
+                <button
+                  onClick={() => setActiveModule('chat')}
+                  className="relative p-2.5 rounded-full border border-[#E6E7F2] bg-[#F8F8FC] hover:bg-[#F3E8FF] text-[#1E1B3A] transition-colors cursor-pointer"
+                  aria-label="گفتوگۆ"
+                  title="گفتوگۆ"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#7C3AED]" />
+                  {unreadChatCount > 0 && (
+                    <span className="absolute -top-0.5 -left-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
+                      {unreadChatCount}
+                    </span>
+                  )}
+                </button>
 
                 {allowedAdminModules.includes('notifications') && (
                   <button
                     onClick={() => setActiveModule('notifications')}
-                    className="relative p-2.5 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F7F5] text-[#1A2E28] transition-colors cursor-pointer"
+                    className="relative p-2.5 rounded-full border border-[#E6E7F2] bg-[#F8F8FC] hover:bg-[#F3E8FF] text-[#1E1B3A] transition-colors cursor-pointer"
                     aria-label="ئاگادارکردنەوەکان"
                   >
-                    <Bell className="w-4 h-4" />
+                    <Bell className="w-4 h-4 text-slate-600" />
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
+                      <span className="absolute -top-0.5 -left-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
                         {unreadCount}
                       </span>
                     )}
                   </button>
                 )}
 
-                <div className="hidden sm:flex items-center gap-2.5 pr-2.5 border-r border-[#E2EAE5]">
+                <div className="hidden sm:flex items-center gap-2.5 pr-2.5 border-r border-[#EAEBF4]">
                   <div className="text-left">
-                    <p className="text-xs font-bold text-[#162C25]">{currentUser.fullName}</p>
+                    <p className="text-xs font-bold text-[#1E1B3A]">{currentUser.fullName}</p>
                     <p className="text-[11px] text-slate-500">{currentUser.role}</p>
                   </div>
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F513E] to-[#1D785E] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#EC4899] text-white font-bold text-xs flex items-center justify-center shadow-sm">
                     {(currentUser.fullName || 'ب')[0]}
                   </div>
                 </div>
@@ -6166,7 +6340,7 @@ export default function App() {
             </main>
 
             <nav
-              className="lg:hidden fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-xl border-t border-[#DCE6E0] px-2 pt-2 pb-safe flex items-center justify-around shadow-[0_-6px_24px_-12px_rgba(15,45,35,0.16)] no-print"
+              className="lg:hidden fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-xl border-t border-[#E5E6F2] px-2 pt-2 pb-safe flex items-center justify-around shadow-[0_-6px_24px_-12px_rgba(30,20,80,0.12)] no-print"
               aria-label="مێنووی خوارەوەی مۆبایل"
             >
               {mobileBottomItems.map((item: any) => {
@@ -6177,13 +6351,13 @@ export default function App() {
                     key={item.id}
                     onClick={() => setActiveModule(item.id)}
                     className={`relative flex flex-col items-center justify-center gap-1 px-3 py-1 rounded-xl transition-colors cursor-pointer ${
-                      active ? 'text-[#0F513E] font-extrabold' : 'text-slate-400 font-medium'
+                      active ? 'text-[#7C3AED] font-extrabold' : 'text-slate-400 font-medium'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                     <span className="text-[10px] leading-none">{item.label}</span>
                     {item.badge > 0 && (
-                      <span className="absolute -top-0.5 left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1C8568] text-white text-[9px] font-bold flex items-center justify-center">
+                      <span className="absolute -top-0.5 left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#7C3AED] text-white text-[9px] font-bold flex items-center justify-center">
                         {item.badge}
                       </span>
                     )}
@@ -6216,13 +6390,13 @@ export default function App() {
             className={`px-4 py-3 rounded-2xl shadow-xl backdrop-blur-md border text-sm font-bold text-white flex items-center gap-2.5 animate-modal-pop ${
               t.type === 'error'
                 ? 'bg-rose-600/95 border-rose-400/40'
-                : 'bg-[#0F4C3A]/95 border-emerald-400/30'
+                : 'bg-[#1A1536]/95 border-purple-400/35'
             }`}
           >
             {t.type === 'error' ? (
               <AlertTriangle className="w-4 h-4 shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#E8CE8E]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#E9D5FF]" />
             )}
             {t.message}
           </div>

@@ -397,7 +397,7 @@ export function exportDepartmentMembersToPdf(
     .join('');
 
   const resolvedLogo = orgSettings?.logoUrl || `${window.location.origin}/zhyar-logo.png`;
-  const logoHtml = `<img src="${resolvedLogo}" alt="logo" style="width:58px;height:58px;object-fit:contain;border-radius:14px;border:1.5px solid #D8B970;padding:4px;background:#F8FBF9;" />`;
+  const logoHtml = `<img src="${resolvedLogo}" alt="logo" style="width:58px;height:58px;object-fit:contain;border-radius:14px;border:1.5px solid #A855F7;padding:4px;background:#F8FBF9;" />`;
 
   const html = `<!doctype html>
 <html lang="ckb" dir="rtl">
@@ -421,17 +421,17 @@ export function exportDepartmentMembersToPdf(
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 3px solid #0F513E;
+        border-bottom: 3px solid #6D28D9;
         padding-bottom: 12px;
         margin-bottom: 16px;
       }
       .brand { display: flex; align-items: center; gap: 12px; }
-      .brand h1 { margin: 0; font-size: 18px; color: #0F513E; }
+      .brand h1 { margin: 0; font-size: 18px; color: #6D28D9; }
       .brand p { margin: 2px 0 0; font-size: 12px; color: #475569; }
       .meta { text-align: left; font-size: 11px; color: #475569; line-height: 1.7; }
       .dept-bar {
-        background: #F3F8F5;
-        border: 1px solid #D5E3DC;
+        background: #F6F4FE;
+        border: 1px solid #E5E1F8;
         border-radius: 12px;
         padding: 10px 14px;
         margin-bottom: 14px;
@@ -445,11 +445,11 @@ export function exportDepartmentMembersToPdf(
         font-size: 11px;
       }
       th {
-        background: #0F513E;
+        background: #6D28D9;
         color: #ffffff;
         padding: 8px 6px;
         text-align: right;
-        border: 1px solid #0C4232;
+        border: 1px solid #5B21B6;
         font-weight: 700;
       }
       td {
@@ -464,7 +464,7 @@ export function exportDepartmentMembersToPdf(
         gap: 8px;
       }
       .btn {
-        background: #0F513E;
+        background: #6D28D9;
         color: #fff;
         border: none;
         padding: 8px 16px;

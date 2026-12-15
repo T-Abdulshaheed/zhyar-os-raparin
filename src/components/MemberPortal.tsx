@@ -102,20 +102,20 @@ export function MemberHomeModule({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="relative rounded-3xl bg-gradient-to-l from-[#0B3B2E] via-[#12513F] to-[#1D735A] text-white p-6 sm:p-8 shadow-[0_14px_34px_-16px_rgba(11,59,46,0.45)] overflow-hidden">
-        <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#C7A45B]/20 blur-3xl" />
+      <div className="relative rounded-3xl bg-gradient-to-l from-[#6D28D9] via-[#9333EA] to-[#C026D3] text-white p-6 sm:p-8 shadow-[0_14px_34px_-16px_rgba(124,58,237,0.34)] overflow-hidden">
+        <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#F0ABFC]/25 blur-3xl" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-[#EAD39C] mb-2.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-[#F3E8FF] mb-2.5">
               <Sparkles className="w-3.5 h-3.5" />
               پۆرتاڵی ئەندامان • {orgSettings?.orgName || 'ڕێکخراوی ژیار'}
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
               بەخێربێیت، {currentUser?.fullName}
             </h2>
-            <p className="text-xs sm:text-sm text-emerald-100/90 mt-1.5 flex flex-wrap items-center gap-2">
+            <p className="text-xs sm:text-sm text-purple-100/90 mt-1.5 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 bg-white/12 px-2.5 py-0.5 rounded-lg border border-white/15">
-                <Building2 className="w-3.5 h-3.5 text-[#EAD39C]" />
+                <Building2 className="w-3.5 h-3.5 text-[#F3E8FF]" />
                 ئەندامی بەش: {myDepartmentName}
               </span>
               {myMemberRecord?.zhyarRole && (
@@ -124,7 +124,7 @@ export function MemberHomeModule({
                 </span>
               )}
               {unlockedAdminCount > 0 && (
-                <span className="bg-[#D2B065]/25 text-[#F6E3B4] px-2.5 py-0.5 rounded-lg text-xs font-bold">
+                <span className="bg-white text-[#6D28D9]/25 text-[#F6E3B4] px-2.5 py-0.5 rounded-lg text-xs font-bold">
                   {unlockedAdminCount} بەشی کارگێڕیت بۆ کراوەتەوە
                 </span>
               )}
@@ -152,7 +152,7 @@ export function MemberHomeModule({
             </button>
             <button
               onClick={() => onNavigate('member_feedback')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D2B065] hover:bg-[#DFBE76] text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#6D28D9] hover:bg-purple-50 text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
             >
               <MessageSquarePlus className="w-4 h-4" />
               ناردنی پێشنیار
@@ -162,27 +162,27 @@ export function MemberHomeModule({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#EAEBF4] p-5 shadow-xs">
           <p className="text-xs font-semibold text-slate-500">ئەندامی بەش</p>
-          <p className="text-base font-extrabold text-[#0F513E] mt-2 truncate">{myDepartmentName}</p>
+          <p className="text-base font-extrabold text-[#7C3AED] mt-2 truncate">{myDepartmentName}</p>
           <div className="mt-2">
             <StatusBadge status={myMemberRecord?.status || 'چالاک'} />
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#EAEBF4] p-5 shadow-xs">
           <p className="text-xs font-semibold text-slate-500">بەشداربوونەکانم</p>
-          <p className="text-3xl font-extrabold text-[#0F513E] mt-2 tabular-nums">{myAttendedCount}</p>
+          <p className="text-3xl font-extrabold text-[#7C3AED] mt-2 tabular-nums">{myAttendedCount}</p>
           <p className="text-xs text-slate-400 mt-1">چالاکی بەشداربوو</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#EAEBF4] p-5 shadow-xs">
           <p className="text-xs font-semibold text-slate-500">چالاکییە ئەنجامدراوەکان</p>
-          <p className="text-3xl font-extrabold text-[#162C25] mt-2 tabular-nums">{conductedActivities.length}</p>
+          <p className="text-3xl font-extrabold text-[#1E1B3A] mt-2 tabular-nums">{conductedActivities.length}</p>
           <p className="text-xs text-slate-400 mt-1">کۆی ڕاپۆرتی چالاکییەکان</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E2EAE5] p-5 shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#EAEBF4] p-5 shadow-xs">
           <p className="text-xs font-semibold text-slate-500">فیدباک و پێشنیارەکانم</p>
           <p className="text-3xl font-extrabold text-[#98762E] mt-2 tabular-nums">{myFeedbacks.length}</p>
           <p className="text-xs text-slate-400 mt-1">{repliedFeedbacks.length} وەڵامدراوەتەوە</p>
@@ -190,17 +190,17 @@ export function MemberHomeModule({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#0F513E] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#7C3AED] flex items-center justify-center">
                 <CalendarCheck className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-extrabold text-[#162C25]">دوایین چالاکییە ئەنجامدراوەکان</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">دوایین چالاکییە ئەنجامدراوەکان</h3>
             </div>
             <button
               onClick={() => onNavigate('member_activities')}
-              className="text-xs font-bold text-[#0F513E] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
             >
               بینینی هەمووان
             </button>
@@ -214,10 +214,10 @@ export function MemberHomeModule({
                 return (
                   <div
                     key={act.id}
-                    className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA] flex items-center justify-between gap-3"
+                    className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6] flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#162C25] truncate">{act.title}</p>
+                      <p className="text-sm font-bold text-[#1E1B3A] truncate">{act.title}</p>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {act.location || 'شوێن دیارینەکراوە'} • {formatDate(act.date)}
                       </p>
@@ -227,7 +227,7 @@ export function MemberHomeModule({
                         بەشداربوویت
                       </span>
                     ) : (
-                      <span className="shrink-0 text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-xl border border-[#DCE6E0]">
+                      <span className="shrink-0 text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-xl border border-[#E5E6F2]">
                         {act.actualParticipants || 0} ئامادەبوو
                       </span>
                     )}
@@ -238,17 +238,17 @@ export function MemberHomeModule({
           )}
         </div>
 
-        <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)]">
+        <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#98762E] flex items-center justify-center">
                 <MessageSquare className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-extrabold text-[#162C25]">دوایین فیدباک و پێشنیارەکانم</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">دوایین فیدباک و پێشنیارەکانم</h3>
             </div>
             <button
               onClick={() => onNavigate('member_feedback')}
-              className="text-xs font-bold text-[#0F513E] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer"
             >
               ناردنی نوێ
             </button>
@@ -258,7 +258,7 @@ export function MemberHomeModule({
               <p className="text-sm text-slate-400">هێشتا هیچ فیدباک یان پێشنیارێکت نەناردووە.</p>
               <button
                 onClick={() => onNavigate('member_feedback')}
-                className="mt-3 px-4 py-2 rounded-xl bg-[#0F513E] text-white text-xs font-bold cursor-pointer"
+                className="mt-3 px-4 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold cursor-pointer"
               >
                 ناردنی یەکەمین پێشنیار
               </button>
@@ -266,9 +266,9 @@ export function MemberHomeModule({
           ) : (
             <div className="space-y-3">
               {myFeedbacks.slice(0, 4).map((fb: any) => (
-                <div key={fb.id} className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div key={fb.id} className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-[#162C25] truncate">{fb.title}</p>
+                    <p className="text-sm font-bold text-[#1E1B3A] truncate">{fb.title}</p>
                     <FeedbackStatusBadge status={fb.status} />
                   </div>
                   {fb.adminReply && (
@@ -368,7 +368,7 @@ export function MemberProfileModule({
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">پڕۆفایلی من</h2>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">پڕۆفایلی من</h2>
           <p className="text-sm text-slate-500">
             زانیارییە کەسییەکان، هەڵبژاردنی بەش و کارتی فەرمی ئەندامێتیت
           </p>
@@ -376,9 +376,9 @@ export function MemberProfileModule({
         <div className="flex gap-2">
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#DCE6E0] bg-white hover:bg-[#F3F7F5] text-sm font-bold text-[#162C25] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#E5E6F2] bg-white hover:bg-[#F5F3FF] text-sm font-bold text-[#1E1B3A] cursor-pointer"
           >
-            <Printer className="w-4 h-4 text-[#0F513E]" />
+            <Printer className="w-4 h-4 text-[#7C3AED]" />
             چاپکردنی کارت
           </button>
           <button
@@ -386,7 +386,7 @@ export function MemberProfileModule({
               setForm(buildForm());
               setEditing(!editing);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
           >
             <Edit3 className="w-4 h-4" />
             {editing ? 'پاشگەزبوونەوە' : 'نوێکردنەوەی زانیارییەکانم'}
@@ -397,16 +397,16 @@ export function MemberProfileModule({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Official Printable Membership Card */}
         <div className="lg:col-span-5">
-          <div className="rounded-3xl border-2 border-[#0F513E] overflow-hidden bg-white shadow-lg">
-            <div className="bg-gradient-to-l from-[#0B3B2E] to-[#1A6B54] text-white p-5 flex items-center justify-between">
+          <div className="rounded-3xl border-2 border-[#7C3AED] overflow-hidden bg-white shadow-lg">
+            <div className="bg-gradient-to-l from-[#181236] via-[#6D28D9] to-[#A855F7] text-white p-5 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <OrgLogo logoUrl={orgSettings?.logoUrl} size="sm" showLabel={false} />
                 <div>
                   <h4 className="font-extrabold text-sm">{orgSettings?.orgName || 'ڕێکخراوی ژیار'}</h4>
-                  <p className="text-xs text-emerald-100">{orgSettings?.branchName || 'لقی ڕاپەڕین'}</p>
+                  <p className="text-xs text-purple-100">{orgSettings?.branchName || 'لقی ڕاپەڕین'}</p>
                 </div>
               </div>
-              <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#D8B970] text-[#112A22]">
+              <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#A855F7] text-white text-[#112A22]">
                 کارتی ئەندامێتی
               </span>
             </div>
@@ -417,15 +417,15 @@ export function MemberProfileModule({
                     <img
                       src={myMemberRecord.photoUrl}
                       alt={myMemberRecord.fullName}
-                      className="w-14 h-14 rounded-2xl object-cover border border-[#DCE6E0]"
+                      className="w-14 h-14 rounded-2xl object-cover border border-[#E5E6F2]"
                     />
                   ) : (
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0F513E] to-[#1D785E] text-white text-xl font-extrabold flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#A855F7] text-white text-xl font-extrabold flex items-center justify-center">
                       {(myMemberRecord?.fullName || currentUser?.fullName || 'ئ')[0]}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-base font-extrabold text-[#162C25] truncate">
+                    <p className="text-base font-extrabold text-[#1E1B3A] truncate">
                       {myMemberRecord?.fullName || currentUser?.fullName}
                     </p>
                     <div className="mt-1">
@@ -435,7 +435,7 @@ export function MemberProfileModule({
                 </div>
                 <p className="text-xs text-slate-600">
                   ژمارەی ئەندامێتی:{' '}
-                  <strong className="font-mono text-[#0F513E]">
+                  <strong className="font-mono text-[#7C3AED]">
                     {myMemberRecord?.membershipNumber || '—'}
                   </strong>
                 </p>
@@ -458,7 +458,7 @@ export function MemberProfileModule({
         </div>
 
         {/* Personal Details or Edit Form */}
-        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] no-print">
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] no-print">
           {editing ? (
             <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -467,7 +467,7 @@ export function MemberProfileModule({
                   type="text"
                   value={form.fullName}
                   onChange={(e: any) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                   required
                 />
               </div>
@@ -477,7 +477,7 @@ export function MemberProfileModule({
                   type="text"
                   value={form.phone}
                   onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm text-left"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm text-left"
                   dir="ltr"
                 />
               </div>
@@ -486,7 +486,7 @@ export function MemberProfileModule({
                 <select
                   value={form.departmentId}
                   onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 >
                   <option value="">هەڵبژاردنی بەش...</option>
                   {departments.map((d: any) => (
@@ -503,7 +503,7 @@ export function MemberProfileModule({
                   value={form.zhyarRole}
                   onChange={(e: any) => setForm({ ...form, zhyarRole: e.target.value })}
                   placeholder="بۆ نموونە: ئەندامی بەش، سەرپەرشتیار..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 />
               </div>
               <div>
@@ -512,7 +512,7 @@ export function MemberProfileModule({
                   type="text"
                   value={form.address}
                   onChange={(e: any) => setForm({ ...form, address: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 />
               </div>
               <div>
@@ -521,7 +521,7 @@ export function MemberProfileModule({
                   type="date"
                   value={form.birthDate}
                   onChange={(e: any) => setForm({ ...form, birthDate: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 />
               </div>
               <div>
@@ -531,7 +531,7 @@ export function MemberProfileModule({
                   value={form.certificate}
                   onChange={(e: any) => setForm({ ...form, certificate: e.target.value })}
                   placeholder="بەکالۆریۆس، دبلۆم، ماستەر..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 />
               </div>
               <div>
@@ -540,7 +540,7 @@ export function MemberProfileModule({
                   type="text"
                   value={form.specialty}
                   onChange={(e: any) => setForm({ ...form, specialty: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 />
               </div>
               <div>
@@ -549,7 +549,7 @@ export function MemberProfileModule({
                   type="text"
                   value={form.occupationWorkplace}
                   onChange={(e: any) => setForm({ ...form, occupationWorkplace: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
                 />
               </div>
               <div>
@@ -559,13 +559,13 @@ export function MemberProfileModule({
                   value={form.joiningYear}
                   onChange={(e: any) => setForm({ ...form, joiningYear: e.target.value })}
                   placeholder="بۆ نموونە: 2024"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm text-left"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm text-left"
                   dir="ltr"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold mb-1.5">وێنەی کەسی</label>
-                <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F8F6] border border-[#DCE6E0] text-xs font-bold text-[#0F513E]">
+                <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F3FB] border border-[#E5E6F2] text-xs font-bold text-[#7C3AED]">
                   <Upload className="w-3.5 h-3.5" />
                   هەڵبژاردنی وێنە (تا ٤٠٠ کیلۆبایت)
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
@@ -575,14 +575,14 @@ export function MemberProfileModule({
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
-                  className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm font-semibold cursor-pointer"
                 >
                   پاشگەزبوونەوە
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold cursor-pointer"
                 >
                   {saving ? 'پاشەکەوت دەکرێت...' : 'پاشەکەوتکردن'}
                 </button>
@@ -590,47 +590,47 @@ export function MemberProfileModule({
             </form>
           ) : (
             <div className="space-y-4">
-              <h3 className="text-base font-extrabold text-[#162C25]">زانیارییە کەسییەکانم</h3>
+              <h3 className="text-base font-extrabold text-[#1E1B3A]">زانیارییە کەسییەکانم</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ناوی سیانی</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.fullName || currentUser?.fullName}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.fullName || currentUser?.fullName}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ژ.مۆبایل</span>
-                  <strong className="text-[#162C25]" dir="ltr">{myMemberRecord?.phone || '—'}</strong>
+                  <strong className="text-[#1E1B3A]" dir="ltr">{myMemberRecord?.phone || '—'}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ئەندامی بەش</span>
-                  <strong className="text-[#0F513E]">{myDepartmentName}</strong>
+                  <strong className="text-[#7C3AED]">{myDepartmentName}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ئەرک لە ژیار</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.zhyarRole || '—'}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.zhyarRole || '—'}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ناونیشان</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.address || '—'}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.address || '—'}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ڕێکەوتی لەدایکبوون</span>
-                  <strong className="text-[#162C25]">{formatDate(myMemberRecord?.birthDate)}</strong>
+                  <strong className="text-[#1E1B3A]">{formatDate(myMemberRecord?.birthDate)}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">بڕوانامە</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.certificate || '—'}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.certificate || '—'}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">پسپۆڕی</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.specialty || '—'}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.specialty || '—'}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">پیشە و شوێنی کارکردن</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.occupationWorkplace || '—'}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.occupationWorkplace || '—'}</strong>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
+                <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
                   <span className="text-xs text-slate-500 block">ساڵی پەیوەندی بە ڕێکخراو</span>
-                  <strong className="text-[#162C25]">{myMemberRecord?.joiningYear || '—'}</strong>
+                  <strong className="text-[#1E1B3A]">{myMemberRecord?.joiningYear || '—'}</strong>
                 </div>
               </div>
             </div>
@@ -638,8 +638,8 @@ export function MemberProfileModule({
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] no-print">
-        <h3 className="text-base font-extrabold text-[#162C25] mb-4">
+      <div className="bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] no-print">
+        <h3 className="text-base font-extrabold text-[#1E1B3A] mb-4">
           تۆماری بەشداربوونم لە چالاکییەکان ({myHistory.length})
         </h3>
         {myHistory.length === 0 ? (
@@ -651,10 +651,10 @@ export function MemberProfileModule({
             {myHistory.map((act: any) => (
               <div
                 key={act.id}
-                className="p-4 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA] flex items-center justify-between gap-3"
+                className="p-4 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6] flex items-center justify-between gap-3"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#162C25]">{act.title}</p>
+                  <p className="text-sm font-bold text-[#1E1B3A]">{act.title}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {act.location || '—'} • {formatDate(act.date)}
                   </p>
@@ -713,16 +713,16 @@ export function MemberActivitiesModule({
     <div className="space-y-5 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">ڕاپۆرتی چالاکییەکان</h2>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">ڕاپۆرتی چالاکییەکان</h2>
           <p className="text-sm text-slate-500">
             بینینی چالاکییە ئەنجامدراوەکان، دەرەنجامەکان و ئامارەکانی ئامادەبوون
           </p>
         </div>
-        <div className="flex rounded-2xl bg-white border border-[#DCE6E0] p-1">
+        <div className="flex rounded-2xl bg-white border border-[#E5E6F2] p-1">
           <button
             onClick={() => setFilterMode('conducted')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              filterMode === 'conducted' ? 'bg-[#0F513E] text-white' : 'text-slate-600'
+              filterMode === 'conducted' ? 'bg-[#7C3AED] text-white' : 'text-slate-600'
             }`}
           >
             ئەنجامدراوەکان
@@ -730,7 +730,7 @@ export function MemberActivitiesModule({
           <button
             onClick={() => setFilterMode('mine')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              filterMode === 'mine' ? 'bg-[#0F513E] text-white' : 'text-slate-600'
+              filterMode === 'mine' ? 'bg-[#7C3AED] text-white' : 'text-slate-600'
             }`}
           >
             بەشداربوونەکانم
@@ -738,7 +738,7 @@ export function MemberActivitiesModule({
           <button
             onClick={() => setFilterMode('all')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              filterMode === 'all' ? 'bg-[#0F513E] text-white' : 'text-slate-600'
+              filterMode === 'all' ? 'bg-[#7C3AED] text-white' : 'text-slate-600'
             }`}
           >
             هەمووان
@@ -746,7 +746,7 @@ export function MemberActivitiesModule({
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E2EAE5] p-4 shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#EAEBF4] p-4 shadow-xs">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -754,7 +754,7 @@ export function MemberActivitiesModule({
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان لە ناونیشان، شوێن یان دەرەنجامی چالاکییەکان..."
-            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
           />
         </div>
       </div>
@@ -772,37 +772,37 @@ export function MemberActivitiesModule({
             return (
               <div
                 key={act.id}
-                className="bg-white rounded-3xl border border-[#E2EAE5] p-5 shadow-[0_2px_12px_-6px_rgba(15,45,35,0.06)] hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-white rounded-3xl border border-[#EAEBF4] p-5 shadow-[0_2px_12px_-6px_rgba(30,20,80,0.06)] hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-extrabold text-base text-[#162C25]">{act.title}</h3>
-                    <span className="shrink-0 text-xs font-bold text-[#0F513E] bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/70">
+                    <h3 className="font-extrabold text-base text-[#1E1B3A]">{act.title}</h3>
+                    <span className="shrink-0 text-xs font-bold text-[#7C3AED] bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/70">
                       {formatDate(act.date)}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#0F513E]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#7C3AED]" />
                       {act.location || 'دیارینەکراوە'}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#0F513E]" />
+                      <Clock className="w-3.5 h-3.5 text-[#7C3AED]" />
                       {act.time || '—'}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-[#0F513E]" />
+                      <Users className="w-3.5 h-3.5 text-[#7C3AED]" />
                       {act.actualParticipants || 0} ئامادەبوو
                     </span>
                   </div>
                   {act.outcomes && (
-                    <p className="text-xs text-slate-600 mt-3 p-3 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA] line-clamp-3 leading-relaxed">
+                    <p className="text-xs text-slate-600 mt-3 p-3 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6] line-clamp-3 leading-relaxed">
                       {act.outcomes}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#E6EFEA] flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-[#EEEFF6] flex items-center justify-between">
                   {attended ? (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
                       <CheckCircle2 className="w-4 h-4" />
@@ -815,7 +815,7 @@ export function MemberActivitiesModule({
                   )}
                   <button
                     onClick={() => setSelectedActivity(act)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0F513E] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     خوێندنەوەی ڕاپۆرت
@@ -835,26 +835,26 @@ export function MemberActivitiesModule({
         {selectedActivity && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 rounded-2xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-2xl bg-[#F8F8FC]">
                 <span className="text-slate-500 block">بەروار</span>
                 <strong>{formatDate(selectedActivity.date)}</strong>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-2xl bg-[#F8F8FC]">
                 <span className="text-slate-500 block">کاتژمێر</span>
                 <strong>{selectedActivity.time || '—'}</strong>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-2xl bg-[#F8F8FC]">
                 <span className="text-slate-500 block">شوێن</span>
                 <strong>{selectedActivity.location || '—'}</strong>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F7FAF8]">
+              <div className="p-3 rounded-2xl bg-[#F8F8FC]">
                 <span className="text-slate-500 block">ئامادەبووان</span>
                 <strong>{selectedActivity.actualParticipants || 0} کەس</strong>
               </div>
             </div>
             <div>
-              <h4 className="text-sm font-extrabold text-[#0F513E] mb-2">پوختە و دەرەنجامەکان</h4>
-              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F7FAF8] p-4 rounded-2xl border border-[#E6EFEA]">
+              <h4 className="text-sm font-extrabold text-[#7C3AED] mb-2">پوختە و دەرەنجامەکان</h4>
+              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F8F8FC] p-4 rounded-2xl border border-[#EEEFF6]">
                 {selectedActivity.outcomes || 'هیچ ڕاپۆرتێکی نووسراو بۆ ئەم چالاکییە تۆمار نەکراوە.'}
               </p>
             </div>
@@ -913,7 +913,7 @@ export function MemberFeedbackModule({
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">فیدباک و پێشنیار</h2>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">فیدباک و پێشنیار</h2>
         <p className="text-sm text-slate-500">
           بۆچوون، پێشنیار و ڕەخنە بنیاتنەرەکانت ڕاستەوخۆ بۆ بەڕێوەبەری سیستەم بنێرە
         </p>
@@ -922,9 +922,9 @@ export function MemberFeedbackModule({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white rounded-3xl border border-[#E2EAE5] p-6 shadow-[0_2px_14px_-6px_rgba(15,45,35,0.06)] space-y-4 h-fit"
+          className="lg:col-span-5 bg-white rounded-3xl border border-[#EAEBF4] p-6 shadow-[0_2px_14px_-6px_rgba(30,20,80,0.06)] space-y-4 h-fit"
         >
-          <h3 className="text-base font-extrabold text-[#0F513E]">ناردنی فیدباک یان پێشنیاری نوێ</h3>
+          <h3 className="text-base font-extrabold text-[#7C3AED]">ناردنی فیدباک یان پێشنیاری نوێ</h3>
 
           <div>
             <label className="block text-xs font-bold mb-1.5">ناونیشان *</label>
@@ -933,7 +933,7 @@ export function MemberFeedbackModule({
               value={title}
               onChange={(e: any) => setTitle(e.target.value)}
               placeholder="بۆ نموونە: پێشنیار بۆ خولی هاوینە..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
               required
             />
           </div>
@@ -943,7 +943,7 @@ export function MemberFeedbackModule({
             <select
               value={category}
               onChange={(e: any) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
             >
               {FEEDBACK_CATEGORIES.map((c: string) => (
                 <option key={c} value={c}>
@@ -960,7 +960,7 @@ export function MemberFeedbackModule({
               value={message}
               onChange={(e: any) => setMessage(e.target.value)}
               placeholder="پێشنیار یان فیدباکەکەت بە ڕوونی بنووسە..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
               required
             />
           </div>
@@ -970,7 +970,7 @@ export function MemberFeedbackModule({
               type="checkbox"
               checked={anonymous}
               onChange={(e: any) => setAnonymous(e.target.checked)}
-              className="w-4 h-4 accent-[#0F513E]"
+              className="w-4 h-4 accent-[#7C3AED]"
             />
             ناردن بە نهێنی (بەبێ پیشاندانی ناوەکەم)
           </label>
@@ -978,7 +978,7 @@ export function MemberFeedbackModule({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] hover:from-[#0C4232] hover:to-[#15614B] text-white text-sm font-bold shadow-sm transition-all cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-sm font-bold shadow-sm transition-all cursor-pointer"
           >
             <Send className="w-4 h-4" />
             {submitting ? 'دەنێردرێت...' : 'ناردنی فیدباک'}
@@ -986,7 +986,7 @@ export function MemberFeedbackModule({
         </form>
 
         <div className="lg:col-span-7 space-y-4">
-          <h3 className="text-base font-extrabold text-[#162C25]">
+          <h3 className="text-base font-extrabold text-[#1E1B3A]">
             فیدباک و پێشنیارە نێردراوەکانم ({myFeedbacks.length})
           </h3>
           {myFeedbacks.length === 0 ? (
@@ -999,14 +999,14 @@ export function MemberFeedbackModule({
               {myFeedbacks.map((fb: any) => (
                 <div
                   key={fb.id}
-                  className="bg-white rounded-3xl border border-[#E2EAE5] p-5 shadow-xs space-y-2.5"
+                  className="bg-white rounded-3xl border border-[#EAEBF4] p-5 shadow-xs space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-bold text-[#98762E] bg-amber-50 px-2.5 py-0.5 rounded-lg">
                         {fb.category}
                       </span>
-                      <h4 className="font-extrabold text-[#162C25] mt-1">{fb.title}</h4>
+                      <h4 className="font-extrabold text-[#1E1B3A] mt-1">{fb.title}</h4>
                     </div>
                     <FeedbackStatusBadge status={fb.status} />
                   </div>
@@ -1018,7 +1018,7 @@ export function MemberFeedbackModule({
                   </p>
                   {fb.adminReply && (
                     <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-xs text-emerald-950 space-y-1">
-                      <p className="font-extrabold text-[#0F513E]">
+                      <p className="font-extrabold text-[#7C3AED]">
                         وەڵامی کارگێڕی:
                       </p>
                       <p className="leading-relaxed whitespace-pre-line">{fb.adminReply}</p>
@@ -1104,16 +1104,16 @@ export function AdminFeedbackModule({
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#162C25]">فیدباک و پێشنیاری ئەندامان</h2>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B3A]">فیدباک و پێشنیاری ئەندامان</h2>
         <p className="text-sm text-slate-500">
           پێداچوونەوە، بەدواداچوون و وەڵامدانەوەی فیدباکی ئەندامانی ڕێکخراو (ناوی وەڵامدەرەوە لای ئەندام نیشان نادرێت)
         </p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-2xl border border-[#E2EAE5] p-4">
+        <div className="bg-white rounded-2xl border border-[#EAEBF4] p-4">
           <span className="text-xs text-slate-500 block">کۆی گشتی</span>
-          <strong className="text-2xl font-extrabold text-[#162C25]">{counts.total}</strong>
+          <strong className="text-2xl font-extrabold text-[#1E1B3A]">{counts.total}</strong>
         </div>
         <div className="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-4">
           <span className="text-xs text-amber-800 block">نوێ (نەخوێنراو)</span>
@@ -1129,7 +1129,7 @@ export function AdminFeedbackModule({
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E2EAE5] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="bg-white rounded-2xl border border-[#EAEBF4] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
@@ -1137,13 +1137,13 @@ export function AdminFeedbackModule({
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
             placeholder="گەڕان بەپێی ناونیشان، ناوەڕۆک یان ناوی ئەندام..."
-            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+            className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e: any) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-[#DCE6E0] text-sm"
+          className="px-3 py-2 rounded-xl border border-[#E5E6F2] text-sm"
         >
           <option value="هەمووان">هەموو دۆخەکان</option>
           {FEEDBACK_STATUSES.map((s: string) => (
@@ -1165,7 +1165,7 @@ export function AdminFeedbackModule({
             <div
               key={fb.id}
               className={`bg-white rounded-3xl border p-5 shadow-xs space-y-3 ${
-                fb.status === 'نوێ' ? 'border-amber-300/80' : 'border-[#E2EAE5]'
+                fb.status === 'نوێ' ? 'border-amber-300/80' : 'border-[#EAEBF4]'
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1176,7 +1176,7 @@ export function AdminFeedbackModule({
                     </span>
                     <FeedbackStatusBadge status={fb.status} />
                   </div>
-                  <h4 className="font-extrabold text-base text-[#162C25] mt-1.5">{fb.title}</h4>
+                  <h4 className="font-extrabold text-base text-[#1E1B3A] mt-1.5">{fb.title}</h4>
                   <p className="text-xs text-slate-500 mt-0.5">
                     نێردەر: <strong>{fb.senderName || 'ئەندام'}</strong>
                     {fb.senderEmail ? ` (${fb.senderEmail})` : ''} •{' '}
@@ -1187,7 +1187,7 @@ export function AdminFeedbackModule({
                   {perms.canEdit && (
                     <button
                       onClick={() => openReply(fb)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-xs font-bold cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       {fb.adminReply ? 'دەستکاری وەڵام' : 'وەڵامدانەوە'}
@@ -1205,13 +1205,13 @@ export function AdminFeedbackModule({
                 </div>
               </div>
 
-              <p className="text-sm text-slate-700 bg-[#F7FAF8] p-4 rounded-2xl border border-[#E6EFEA] leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-slate-700 bg-[#F8F8FC] p-4 rounded-2xl border border-[#EEEFF6] leading-relaxed whitespace-pre-line">
                 {fb.message}
               </p>
 
               {fb.adminReply && (
                 <div className="p-3.5 rounded-2xl bg-emerald-50/75 border border-emerald-200/80 text-xs text-emerald-950">
-                  <strong className="text-[#0F513E]">وەڵامی تۆمارکراو:</strong> {fb.adminReply}
+                  <strong className="text-[#7C3AED]">وەڵامی تۆمارکراو:</strong> {fb.adminReply}
                 </div>
               )}
             </div>
@@ -1226,7 +1226,7 @@ export function AdminFeedbackModule({
       >
         {replyTarget && (
           <form onSubmit={handleSaveReply} className="space-y-4">
-            <div className="p-3.5 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA] text-xs text-slate-700 leading-relaxed">
+            <div className="p-3.5 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6] text-xs text-slate-700 leading-relaxed">
               <strong>پەیامی ئەندام ({replyTarget.senderName}):</strong>
               <p className="mt-1 whitespace-pre-line">{replyTarget.message}</p>
             </div>
@@ -1235,7 +1235,7 @@ export function AdminFeedbackModule({
               <select
                 value={replyStatus}
                 onChange={(e: any) => setReplyStatus(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
               >
                 {FEEDBACK_STATUSES.map((s: string) => (
                   <option key={s} value={s}>
@@ -1253,20 +1253,20 @@ export function AdminFeedbackModule({
                 value={replyText}
                 onChange={(e: any) => setReplyText(e.target.value)}
                 placeholder="وەڵامی فەرمی یان ڕوونکردنەوەکەت لێرە بنووسە..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E0] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setReplyTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[#DCE6E0] text-sm cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm cursor-pointer"
               >
                 پاشگەزبوونەوە
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#0F513E] to-[#1A7359] text-white text-sm font-bold cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold cursor-pointer"
               >
                 پاشەکەوتکردن و ناردنی وەڵام
               </button>
@@ -1306,10 +1306,10 @@ export function PwaInstallModal({
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 no-print animate-fade-in">
-      <div className="bg-white rounded-3xl border border-[#DCE6E0] shadow-2xl max-w-lg w-full overflow-hidden animate-modal-pop">
-        <div className="px-6 py-4 border-b border-[#E7EFEA] bg-gradient-to-l from-[#0B3B2E] to-[#1A6B54] text-white flex items-center justify-between">
+      <div className="bg-white rounded-3xl border border-[#E5E6F2] shadow-2xl max-w-lg w-full overflow-hidden animate-modal-pop">
+        <div className="px-6 py-4 border-b border-[#EEEFF6] bg-gradient-to-l from-[#181236] via-[#6D28D9] to-[#A855F7] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Download className="w-5 h-5 text-[#E8CE8E]" />
+            <Download className="w-5 h-5 text-[#E9D5FF]" />
             <h3 className="text-base font-extrabold">دابەزاندنی سیستەم وەک ئەپ / بەرنامە</h3>
           </div>
           <button
@@ -1329,7 +1329,7 @@ export function PwaInstallModal({
               </p>
               <button
                 onClick={onDirectInstall}
-                className="shrink-0 px-4 py-2 rounded-xl bg-[#0F513E] hover:bg-[#1A7359] text-white text-xs font-bold cursor-pointer"
+                className="shrink-0 px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold cursor-pointer"
               >
                 ئێستا دایبەزێنە
               </button>
@@ -1337,8 +1337,8 @@ export function PwaInstallModal({
           )}
 
           <div className="space-y-3 text-xs text-slate-700 leading-relaxed">
-            <div className="p-4 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-              <p className="font-extrabold text-[#0F513E] flex items-center gap-2 mb-1.5">
+            <div className="p-4 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
+              <p className="font-extrabold text-[#7C3AED] flex items-center gap-2 mb-1.5">
                 <Monitor className="w-4 h-4" />
                 لەسەر کۆمپیوتەر (Windows / Mac — Chrome یان Edge)
               </p>
@@ -1347,8 +1347,8 @@ export function PwaInstallModal({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-              <p className="font-extrabold text-[#0F513E] flex items-center gap-2 mb-1.5">
+            <div className="p-4 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
+              <p className="font-extrabold text-[#7C3AED] flex items-center gap-2 mb-1.5">
                 <Smartphone className="w-4 h-4" />
                 لەسەر مۆبایلی Android (Chrome)
               </p>
@@ -1357,8 +1357,8 @@ export function PwaInstallModal({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F7FAF8] border border-[#E6EFEA]">
-              <p className="font-extrabold text-[#0F513E] flex items-center gap-2 mb-1.5">
+            <div className="p-4 rounded-2xl bg-[#F8F8FC] border border-[#EEEFF6]">
+              <p className="font-extrabold text-[#7C3AED] flex items-center gap-2 mb-1.5">
                 <Share2 className="w-4 h-4" />
                 لەسەر ئایفۆن و ئایپاد (iOS Safari)
               </p>
@@ -1371,7 +1371,7 @@ export function PwaInstallModal({
           <div className="flex justify-end">
             <button
               onClick={onClose}
-              className="px-5 py-2 rounded-xl bg-[#0F513E] text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold cursor-pointer"
             >
               تێگەیشتم
             </button>
