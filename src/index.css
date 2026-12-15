@@ -5,8 +5,8 @@
   body,
   #root {
     font-family: 'Vazirmatn', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
-    background-color: #F6F7FB;
-    color: #1E1B3A;
+    background-color: #F4F8F6;
+    color: #0F2620;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: none;
@@ -31,8 +31,8 @@
   input[type="number"]:focus,
   select:focus,
   textarea:focus {
-    border-color: #7C3AED;
-    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+    border-color: #059669;
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.14);
     outline: none;
   }
 }
@@ -75,12 +75,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(124, 58, 237, 0.22);
+  background: rgba(5, 150, 105, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 58, 237, 0.42);
+  background: rgba(5, 150, 105, 0.42);
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {

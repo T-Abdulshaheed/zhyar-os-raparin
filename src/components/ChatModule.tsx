@@ -28,7 +28,7 @@ export const GENERAL_CHAT_ID = 'general';
 export const EDIT_DELETE_WINDOW_MS = 30 * 60 * 1000; // 30 minutes
 
 const SENDER_NAME_COLORS = [
-  'text-[#7C3AED]',
+  'text-[#059669]',
   'text-[#1D6F8A]',
   'text-[#9A6324]',
   'text-[#7E3AF2]',
@@ -543,28 +543,28 @@ export function ChatModule({
 
   return (
     <div className="animate-fade-in">
-      <div className="bg-white rounded-3xl border border-[#E5E6F2] shadow-[0_8px_30px_-14px_rgba(30,20,80,0.10)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-11.5rem)] lg:h-[calc(100vh-8.2rem)] min-h-[540px]">
+      <div className="bg-white rounded-3xl border border-[#D9E7E0] shadow-[0_8px_30px_-14px_rgba(10,45,35,0.10)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-11.5rem)] lg:h-[calc(100vh-8.2rem)] min-h-[540px]">
         {/* RIGHT PANE: Telegram Chat List */}
         <div
-          className={`lg:col-span-4 border-l border-[#EAEBF4] flex flex-col bg-white min-h-0 ${
+          className={`lg:col-span-4 border-l border-[#E2ECE7] flex flex-col bg-white min-h-0 ${
             mobileShowChat ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="p-4 border-b border-[#EEEFF6] space-y-3 bg-gradient-to-l from-[#F6FAF8] to-white">
+          <div className="p-4 border-b border-[#E6F0EB] space-y-3 bg-gradient-to-l from-[#F6FAF8] to-white">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#A855F7] text-white flex items-center justify-center shadow-xs">
+                <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] text-white flex items-center justify-center shadow-xs">
                   <MessageCircle className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-[#1E1B3A] leading-tight">گفتوگۆ</h2>
+                  <h2 className="text-base font-extrabold text-[#0F2620] leading-tight">گفتوگۆ</h2>
                   <p className="text-[11px] text-slate-400">{visibleRooms.length} ژووری گفتوگۆ</p>
                 </div>
               </div>
               {(isSystemAdmin || canCreateGroup) && (
                 <button
                   onClick={openCreateGroupModal}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] hover:from-[#6D28D9] hover:to-[#9333EA] shadow-purple-500/20 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#059669] shadow-emerald-500/20 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   گرووپی نوێ
@@ -579,7 +579,7 @@ export function ChatModule({
                 value={searchChat}
                 onChange={(e: any) => setSearchChat(e.target.value)}
                 placeholder="گەڕان لە گفتوگۆ و گرووپەکان..."
-                className="w-full pr-9 pl-3 py-2 rounded-2xl bg-[#F4F5FA] border border-transparent focus:bg-white focus:border-[#7C3AED] text-xs"
+                className="w-full pr-9 pl-3 py-2 rounded-2xl bg-[#F1F6F4] border border-transparent focus:bg-white focus:border-[#059669] text-xs"
               />
             </div>
           </div>
@@ -593,15 +593,15 @@ export function ChatModule({
                   onClick={() => handleSelectRoom(room.id)}
                   className={`w-full text-right p-3 rounded-2xl flex items-center gap-3 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#F3E8FF] ring-1 ring-[#7C3AED]/20'
-                      : 'hover:bg-[#F6F5FC]'
+                      ? 'bg-[#ECFDF5] ring-1 ring-[#059669]/20'
+                      : 'hover:bg-[#F2F8F5]'
                   }`}
                 >
                   <div
                     className={`relative w-12 h-12 rounded-full flex items-center justify-center shrink-0 font-extrabold text-base shadow-xs ${
                       room.isGeneral
-                        ? 'bg-gradient-to-br from-[#7C3AED] to-[#C026D3] text-white'
-                        : 'bg-gradient-to-br from-[#EC4899] to-[#A855F7] text-white'
+                        ? 'bg-gradient-to-br from-[#059669] to-[#14B8A6] text-white'
+                        : 'bg-gradient-to-br from-[#0D9488] to-[#10B981] text-white'
                     }`}
                   >
                     {room.isGeneral ? <Globe className="w-5 h-5" /> : (room.name || 'گ')[0]}
@@ -614,7 +614,7 @@ export function ChatModule({
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-extrabold text-[#1E1B3A] truncate flex items-center gap-1">
+                      <p className="text-sm font-extrabold text-[#0F2620] truncate flex items-center gap-1">
                         {room.name}
                       </p>
                       <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">
@@ -625,7 +625,7 @@ export function ChatModule({
                       <p className="text-xs text-slate-500 truncate">
                         {room.lastMsg ? (
                           <>
-                            <span className="font-semibold text-[#7C3AED]">
+                            <span className="font-semibold text-[#059669]">
                               {room.lastMsg.senderId === currentUser?.id
                                 ? 'تۆ'
                                 : room.lastMsg.senderName}
@@ -642,7 +642,7 @@ export function ChatModule({
                         )}
                       </p>
                       {room.unread > 0 && (
-                        <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-[#7C3AED] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+                        <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-[#059669] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
                           {room.unread}
                         </span>
                       )}
@@ -663,7 +663,7 @@ export function ChatModule({
           {activeRoom && (
             <>
               {/* Conversation Top Bar */}
-              <div className="px-4 sm:px-5 py-3 bg-white border-b border-[#EAEBF4] flex items-center justify-between gap-2 z-10">
+              <div className="px-4 sm:px-5 py-3 bg-white border-b border-[#E2ECE7] flex items-center justify-between gap-2 z-10">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     onClick={() => setMobileShowChat(false)}
@@ -676,8 +676,8 @@ export function ChatModule({
                     onClick={() => setInfoModalOpen(true)}
                     className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-extrabold text-sm text-white cursor-pointer ${
                       activeRoom.isGeneral
-                        ? 'bg-gradient-to-br from-[#7C3AED] to-[#C026D3]'
-                        : 'bg-gradient-to-br from-[#EC4899] to-[#A855F7]'
+                        ? 'bg-gradient-to-br from-[#059669] to-[#14B8A6]'
+                        : 'bg-gradient-to-br from-[#0D9488] to-[#10B981]'
                     }`}
                   >
                     {activeRoom.isGeneral ? <Globe className="w-4 h-4" /> : (activeRoom.name || 'گ')[0]}
@@ -686,7 +686,7 @@ export function ChatModule({
                     onClick={() => setInfoModalOpen(true)}
                     className="min-w-0 cursor-pointer"
                   >
-                    <h3 className="text-sm sm:text-base font-extrabold text-[#1E1B3A] truncate flex items-center gap-1.5">
+                    <h3 className="text-sm sm:text-base font-extrabold text-[#0F2620] truncate flex items-center gap-1.5">
                       {activeRoom.name}
                       {activeRoom.isLocked && (
                         <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
@@ -695,7 +695,7 @@ export function ChatModule({
                         </span>
                       )}
                     </h3>
-                    <p className="text-[11px] text-[#7C3AED] font-medium truncate">
+                    <p className="text-[11px] text-[#059669] font-medium truncate">
                       {activeRoom.isGeneral
                         ? `هەموو ئەندامان (${activeRoomMembers.length} ئەندام)`
                         : `${activeRoomMembers.length} ئەندام`}
@@ -713,7 +713,7 @@ export function ChatModule({
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           activeRoom.isLocked
                             ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-                            : 'bg-[#F5F3FF] hover:bg-slate-200/70 text-[#1E1B3A] border border-[#E5E6F2]'
+                            : 'bg-[#ECFDF5] hover:bg-slate-200/70 text-[#0F2620] border border-[#D9E7E0]'
                         }`}
                         title={activeRoom.isLocked ? 'کردنەوەی گفتوگۆ لای هەمووان' : 'داخستنی گفتوگۆ لای هەمووان'}
                       >
@@ -731,7 +731,7 @@ export function ChatModule({
                         onClick={handleQuickToggleImages}
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           activeRoom.allowImages !== false
-                            ? 'bg-emerald-50 hover:bg-emerald-100 text-[#7C3AED] border border-emerald-200'
+                            ? 'bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200'
                             : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
                         }`}
                         title={
@@ -750,11 +750,11 @@ export function ChatModule({
 
                   <button
                     onClick={() => setInfoModalOpen(true)}
-                    className="p-2 rounded-xl hover:bg-[#F5F3FF] text-slate-600 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl hover:bg-[#ECFDF5] text-slate-600 transition-colors cursor-pointer"
                     title="ڕێکخستن، ئەدمینەکان و ئەندامانی گرووپ"
                   >
                     {isActiveRoomAdmin ? (
-                      <SlidersHorizontal className="w-4 h-4 text-[#7C3AED]" />
+                      <SlidersHorizontal className="w-4 h-4 text-[#059669]" />
                     ) : (
                       <Info className="w-4 h-4" />
                     )}
@@ -764,7 +764,7 @@ export function ChatModule({
                     <>
                       <button
                         onClick={() => openEditGroupModal(activeRoom)}
-                        className="p-2 rounded-xl bg-[#F3E8FF] hover:bg-[#7C3AED] text-[#7C3AED] hover:text-white transition-colors cursor-pointer"
+                        className="p-2 rounded-xl bg-[#ECFDF5] hover:bg-[#059669] text-[#059669] hover:text-white transition-colors cursor-pointer"
                         title="دەستکاری گرووپ، ئەندامان و ئەدمینەکان"
                       >
                         <UserPlus className="w-4 h-4" />
@@ -803,18 +803,18 @@ export function ChatModule({
               <div
                 className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-2.5"
                 style={{
-                  backgroundColor: '#F3F2FA',
+                  backgroundColor: '#ECF4F0',
                   backgroundImage:
-                    'radial-gradient(rgba(124, 58, 237, 0.08) 1.2px, transparent 1.2px), radial-gradient(rgba(192, 38, 211, 0.06) 1.2px, #F3F2FA 1.2px)',
+                    'radial-gradient(rgba(5, 150, 105, 0.08) 1.2px, transparent 1.2px), radial-gradient(rgba(20, 184, 166, 0.07) 1.2px, #ECF4F0 1.2px)',
                   backgroundSize: '26px 26px',
                   backgroundPosition: '0 0, 13px 13px',
                 }}
               >
                 {activeMessages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-10">
-                    <div className="px-5 py-4 rounded-3xl bg-white/85 backdrop-blur-sm border border-[#E5E6F2] shadow-xs max-w-xs">
-                      <MessageCircle className="w-8 h-8 text-[#7C3AED] mx-auto mb-2" />
-                      <p className="text-sm font-extrabold text-[#1E1B3A]">
+                    <div className="px-5 py-4 rounded-3xl bg-white/85 backdrop-blur-sm border border-[#D9E7E0] shadow-xs max-w-xs">
+                      <MessageCircle className="w-8 h-8 text-[#059669] mx-auto mb-2" />
+                      <p className="text-sm font-extrabold text-[#0F2620]">
                         گفتوگۆ لێرەوە دەست پێدەکات
                       </p>
                       <p className="text-xs text-slate-500 mt-1">
@@ -846,7 +846,7 @@ export function ChatModule({
                       <div key={msg.id}>
                         {showDateDivider && (
                           <div className="flex justify-center my-3">
-                            <span className="px-3.5 py-1 rounded-full bg-[#162C25]/15 backdrop-blur-xs text-[#1E1B3A] text-[11px] font-bold">
+                            <span className="px-3.5 py-1 rounded-full bg-[#162C25]/15 backdrop-blur-xs text-[#0F2620] text-[11px] font-bold">
                               {formatDayLabel(msg.createdAt)}
                             </span>
                           </div>
@@ -856,9 +856,9 @@ export function ChatModule({
                           <div
                             className={`max-w-[82%] sm:max-w-[68%] px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.08)] relative ${
                               isMine
-                                ? 'bg-[#EDE9FE] text-[#1E1B3A] rounded-2xl rounded-tr-sm border border-[#DDD6FE]'
-                                : 'bg-white text-[#1E1B3A] rounded-2xl rounded-tl-sm border border-[#EAEBF4]'
-                            } ${editingMessage?.id === msg.id ? 'ring-2 ring-[#7C3AED]' : ''}`}
+                                ? 'bg-[#D1FAE5] text-[#0F2620] rounded-2xl rounded-tr-sm border border-[#A7F3D0]'
+                                : 'bg-white text-[#0F2620] rounded-2xl rounded-tl-sm border border-[#E2ECE7]'
+                            } ${editingMessage?.id === msg.id ? 'ring-2 ring-[#059669]' : ''}`}
                           >
                             {showSenderName && (
                               <div className="flex items-center gap-1.5 mb-1">
@@ -866,7 +866,7 @@ export function ChatModule({
                                   {msg.senderName}
                                 </span>
                                 {senderIsGroupAdmin && (
-                                  <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#7C3AED]/10 text-[#7C3AED]">
+                                  <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#059669]/10 text-[#059669]">
                                     <Shield className="w-2.5 h-2.5" />
                                     {msg.senderRole === 'بەڕێوەبەری سیستەم' ? 'بەڕێوەبەر' : 'ئەدمین'}
                                   </span>
@@ -899,7 +899,7 @@ export function ChatModule({
                                     <button
                                       type="button"
                                       onClick={() => startEditMessage(msg)}
-                                      className="p-1 rounded-lg hover:bg-black/8 text-[#7C3AED] transition-colors cursor-pointer"
+                                      className="p-1 rounded-lg hover:bg-black/8 text-[#059669] transition-colors cursor-pointer"
                                       title={`دەستکاریکردن (${remainingMins} خولەک ماوە)`}
                                     >
                                       <Edit3 className="w-3.5 h-3.5" />
@@ -934,7 +934,7 @@ export function ChatModule({
                                   {formatChatTime(msg.createdAt)}
                                 </span>
                                 {isMine && (
-                                  <CheckCheck className="w-3.5 h-3.5 text-[#7C3AED]" />
+                                  <CheckCheck className="w-3.5 h-3.5 text-[#059669]" />
                                 )}
                               </div>
                             </div>
@@ -948,9 +948,9 @@ export function ChatModule({
               </div>
 
               {/* Telegram-style Bottom Composer (or Locked Banner for regular members) */}
-              <div className="bg-white border-t border-[#EAEBF4] px-3 sm:px-4 py-3 relative">
+              <div className="bg-white border-t border-[#E2ECE7] px-3 sm:px-4 py-3 relative">
                 {!canSendInActiveRoom && !editingMessage ? (
-                  <div className="py-2.5 px-4 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2] text-center text-xs font-bold text-slate-600 flex items-center justify-center gap-2">
+                  <div className="py-2.5 px-4 rounded-2xl bg-[#F0F7F4] border border-[#D9E7E0] text-center text-xs font-bold text-slate-600 flex items-center justify-center gap-2">
                     <Lock className="w-4 h-4 text-rose-600 shrink-0" />
                     ناردنی نامە لەم گرووپەدا لەلایەن ئەدمینەوە داخراوە
                   </div>
@@ -958,9 +958,9 @@ export function ChatModule({
                   <>
                     {/* Editing Banner (like Telegram) */}
                     {editingMessage && (
-                      <div className="mb-2.5 px-3.5 py-2 rounded-2xl bg-[#F3E8FF] border-r-4 border-[#7C3AED] flex items-center justify-between gap-2">
+                      <div className="mb-2.5 px-3.5 py-2 rounded-2xl bg-[#ECFDF5] border-r-4 border-[#059669] flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[11px] font-extrabold text-[#7C3AED] flex items-center gap-1">
+                          <p className="text-[11px] font-extrabold text-[#059669] flex items-center gap-1">
                             <Edit3 className="w-3 h-3" />
                             دەستکاریکردنی نامە ({getRemainingEditMinutes(editingMessage.createdAt)} خولەک ماوە)
                           </p>
@@ -981,15 +981,15 @@ export function ChatModule({
 
                     {/* Pending Image Preview Bar */}
                     {pendingImage && !editingMessage && (
-                      <div className="mb-2.5 p-2.5 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2] flex items-center justify-between gap-3">
+                      <div className="mb-2.5 p-2.5 rounded-2xl bg-[#F0F7F4] border border-[#D9E7E0] flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={pendingImage}
                             alt="پێشبینینی وێنە"
-                            className="w-14 h-14 rounded-xl object-cover border border-[#E5E6F2]"
+                            className="w-14 h-14 rounded-xl object-cover border border-[#D9E7E0]"
                           />
                           <div className="text-xs">
-                            <p className="font-bold text-[#7C3AED]">وێنەکە ئامادەیە بۆ ناردن</p>
+                            <p className="font-bold text-[#059669]">وێنەکە ئامادەیە بۆ ناردن</p>
                             <p className="text-slate-500">دەتوانیت نووسینێکیشی لەگەڵ بنێریت یان ڕاستەوخۆ بینێریت</p>
                           </div>
                         </div>
@@ -1005,7 +1005,7 @@ export function ChatModule({
                     )}
 
                     {showEmojis && (
-                      <div className="mb-2.5 p-2 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2] flex flex-wrap gap-1.5">
+                      <div className="mb-2.5 p-2 rounded-2xl bg-[#F0F7F4] border border-[#D9E7E0] flex flex-wrap gap-1.5">
                         {QUICK_EMOJIS.map((em: string) => (
                           <button
                             key={em}
@@ -1024,7 +1024,7 @@ export function ChatModule({
                         type="button"
                         onClick={() => setShowEmojis(!showEmojis)}
                         className={`p-2.5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                          showEmojis ? 'bg-[#F3E8FF] text-[#7C3AED]' : 'text-slate-500 hover:bg-slate-100'
+                          showEmojis ? 'bg-[#ECFDF5] text-[#059669]' : 'text-slate-500 hover:bg-slate-100'
                         }`}
                         title="ئیمۆجی"
                       >
@@ -1047,7 +1047,7 @@ export function ChatModule({
                             onClick={() => imageInputRef.current?.click()}
                             className={`p-2.5 rounded-full transition-colors shrink-0 ${
                               canSendImageInActiveRoom
-                                ? 'text-[#7C3AED] hover:bg-[#F3E8FF] cursor-pointer'
+                                ? 'text-[#059669] hover:bg-[#ECFDF5] cursor-pointer'
                                 : 'text-slate-300 cursor-not-allowed'
                             }`}
                             title={
@@ -1080,13 +1080,13 @@ export function ChatModule({
                             ? 'نووسینێک لەگەڵ وێنەکە (ئارەزوومەندانە)...'
                             : `نامەیەک بنووسە لە ${activeRoom.name}...`
                         }
-                        className="flex-1 resize-none max-h-28 px-4 py-2.5 rounded-2xl bg-[#F6F7FB] border border-[#E5E6F2] focus:bg-white text-sm leading-relaxed"
+                        className="flex-1 resize-none max-h-28 px-4 py-2.5 rounded-2xl bg-[#F4F8F6] border border-[#D9E7E0] focus:bg-white text-sm leading-relaxed"
                       />
 
                       <button
                         type="submit"
                         disabled={sending || (!draftText.trim() && !pendingImage && !editingMessage?.imageUrl)}
-                        className="w-11 h-11 rounded-full bg-gradient-to-br from-[#7C3AED] to-[#C026D3] hover:from-[#6D28D9] hover:to-[#A21CAF] disabled:opacity-45 text-white flex items-center justify-center shadow-md transition-all cursor-pointer shrink-0"
+                        className="w-11 h-11 rounded-full bg-gradient-to-br from-[#059669] to-[#14B8A6] hover:from-[#047857] hover:to-[#0D9488] disabled:opacity-45 text-white flex items-center justify-center shadow-md transition-all cursor-pointer shrink-0"
                         aria-label={editingMessage ? 'پاشەکەوتکردنی دەستکاری' : 'ناردنی نامە'}
                       >
                         {editingMessage ? (
@@ -1113,8 +1113,8 @@ export function ChatModule({
       >
         {activeRoom && (
           <div className="space-y-5">
-            <div className="p-4 rounded-2xl bg-[#F4F3FB] border border-[#E5E6F2]">
-              <p className="text-sm font-extrabold text-[#7C3AED]">{activeRoom.name}</p>
+            <div className="p-4 rounded-2xl bg-[#F0F7F4] border border-[#D9E7E0]">
+              <p className="text-sm font-extrabold text-[#059669]">{activeRoom.name}</p>
               <p className="text-xs text-slate-600 mt-1">
                 {activeRoom.description || 'بێ وەسف'}
               </p>
@@ -1130,7 +1130,7 @@ export function ChatModule({
 
                 <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[#E9DFC5]">
                   <div>
-                    <p className="text-xs font-bold text-[#1E1B3A]">داخستنی گفتوگۆی گرووپ لای هەمووان</p>
+                    <p className="text-xs font-bold text-[#0F2620]">داخستنی گفتوگۆی گرووپ لای هەمووان</p>
                     <p className="text-[11px] text-slate-500">
                       کاتێک چالاکە، تەنها ئەدمینەکانی گرووپ دەتوانن نامە بنێرن
                     </p>
@@ -1150,7 +1150,7 @@ export function ChatModule({
 
                 <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[#E9DFC5]">
                   <div>
-                    <p className="text-xs font-bold text-[#1E1B3A]">ڕێگەدان بە ناردنی وێنە</p>
+                    <p className="text-xs font-bold text-[#0F2620]">ڕێگەدان بە ناردنی وێنە</p>
                     <p className="text-[11px] text-slate-500">
                       ئەندامان بتوانن وێنە لە ناو ئەم گرووپەدا بنێرن
                     </p>
@@ -1160,7 +1160,7 @@ export function ChatModule({
                     onClick={handleQuickToggleImages}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                       activeRoom.allowImages !== false
-                        ? 'bg-[#7C3AED] text-white'
+                        ? 'bg-[#059669] text-white'
                         : 'bg-amber-100 text-amber-900'
                     }`}
                   >
@@ -1174,7 +1174,7 @@ export function ChatModule({
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <h4 className="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#7C3AED]" />
+                  <Users className="w-4 h-4 text-[#059669]" />
                   ئەندامان و ئەدمینەکانی گرووپ ({activeRoomMembers.length})
                 </h4>
                 {!activeRoom.isGeneral && canManageAdmins && (
@@ -1183,7 +1183,7 @@ export function ChatModule({
                       setInfoModalOpen(false);
                       openEditGroupModal(activeRoom);
                     }}
-                    className="text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#059669] hover:underline cursor-pointer"
                   >
                     زیادکردنی ئەندام
                   </button>
@@ -1197,14 +1197,14 @@ export function ChatModule({
                   return (
                     <div
                       key={u.id}
-                      className="p-2.5 rounded-xl bg-[#F8F8FC] border border-[#EEEFF6] flex items-center justify-between gap-2 text-xs"
+                      className="p-2.5 rounded-xl bg-[#F6FAF8] border border-[#E6F0EB] flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-[#7C3AED]/12 text-[#7C3AED] font-bold flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#059669]/12 text-[#059669] font-bold flex items-center justify-center shrink-0">
                           {(u.fullName || 'ئ')[0]}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-[#1E1B3A] truncate flex items-center gap-1.5">
+                          <p className="font-bold text-[#0F2620] truncate flex items-center gap-1.5">
                             {u.fullName}
                             {u.id === currentUser?.id && (
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
@@ -1230,7 +1230,7 @@ export function ChatModule({
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                               isGrpAdmin
                                 ? 'bg-rose-50 hover:bg-rose-100 text-rose-700'
-                                : 'bg-[#F3E8FF] hover:bg-[#7C3AED] text-[#7C3AED] hover:text-white'
+                                : 'bg-[#ECFDF5] hover:bg-[#059669] text-[#059669] hover:text-white'
                             }`}
                           >
                             {isGrpAdmin ? 'لابردنی ئەدمین' : '+ کردنی بە ئەدمین'}
@@ -1262,7 +1262,7 @@ export function ChatModule({
                 value={groupName}
                 onChange={(e: any) => setGroupName(e.target.value)}
                 placeholder="بۆ نموونە: گرووپی بەشی ڕاگەیاندن..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9E7E0] text-sm"
                 required
               />
             </div>
@@ -1273,27 +1273,27 @@ export function ChatModule({
                 value={groupDesc}
                 onChange={(e: any) => setGroupDesc(e.target.value)}
                 placeholder="ئامانجی ئەم گرووپە..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E6F2] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9E7E0] text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#FAF8F2] border border-[#E9DFC5]">
-            <label className="flex items-center gap-2 text-xs font-bold text-[#1E1B3A] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-bold text-[#0F2620] cursor-pointer">
               <input
                 type="checkbox"
                 checked={groupLocked}
                 onChange={(e: any) => setGroupLocked(e.target.checked)}
-                className="w-4 h-4 accent-[#7C3AED]"
+                className="w-4 h-4 accent-[#059669]"
               />
               داخستنی چاتی گرووپ (تەنها ئەدمین بنووسێت)
             </label>
-            <label className="flex items-center gap-2 text-xs font-bold text-[#1E1B3A] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-bold text-[#0F2620] cursor-pointer">
               <input
                 type="checkbox"
                 checked={groupAllowImages}
                 onChange={(e: any) => setGroupAllowImages(e.target.checked)}
-                className="w-4 h-4 accent-[#7C3AED]"
+                className="w-4 h-4 accent-[#059669]"
               />
               ڕێگەدان بە ناردنی وێنە لە گرووپدا
             </label>
@@ -1301,7 +1301,7 @@ export function ChatModule({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#7C3AED]">
+              <label className="text-xs font-bold text-[#059669]">
                 هەڵبژاردنی ئەندامان و ئەدمینەکانی گرووپ ({selectedMemberIds.length} ئەندام • {selectedAdminIds.length} ئەدمین)
               </label>
               <button
@@ -1311,7 +1311,7 @@ export function ChatModule({
                     users.filter((u: any) => u.active !== false).map((u: any) => u.id)
                   )
                 }
-                className="text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#059669] hover:underline cursor-pointer"
               >
                 هەڵبژاردنی هەمووان
               </button>
@@ -1324,11 +1324,11 @@ export function ChatModule({
                 value={memberSearch}
                 onChange={(e: any) => setMemberSearch(e.target.value)}
                 placeholder="گەڕان بۆ ناوی ئەندام..."
-                className="w-full pr-9 pl-3 py-2 rounded-xl border border-[#E5E6F2] text-xs"
+                className="w-full pr-9 pl-3 py-2 rounded-xl border border-[#D9E7E0] text-xs"
               />
             </div>
 
-            <div className="max-h-56 overflow-y-auto rounded-2xl border border-[#EAEBF4] divide-y divide-[#EEF3F0]">
+            <div className="max-h-56 overflow-y-auto rounded-2xl border border-[#E2ECE7] divide-y divide-[#EEF3F0]">
               {filteredUsersForPicker.map((u: any) => {
                 const isMe = u.id === currentUser?.id;
                 const checked = isMe || selectedMemberIds.includes(u.id);
@@ -1337,14 +1337,14 @@ export function ChatModule({
                   <div
                     key={u.id}
                     className={`flex items-center justify-between px-3.5 py-2.5 text-xs transition-colors ${
-                      checked ? 'bg-emerald-50/45' : 'hover:bg-[#F8F8FC]'
+                      checked ? 'bg-emerald-50/45' : 'hover:bg-[#F6FAF8]'
                     }`}
                   >
                     <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
                       <span
                         className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 ${
                           checked
-                            ? 'bg-[#7C3AED] border-[#7C3AED] text-white'
+                            ? 'bg-[#059669] border-[#059669] text-white'
                             : 'border-[#CBD8D1] bg-white'
                         }`}
                       >
@@ -1358,7 +1358,7 @@ export function ChatModule({
                         className="hidden"
                       />
                       <div className="min-w-0">
-                        <p className="font-bold text-[#1E1B3A] truncate">
+                        <p className="font-bold text-[#0F2620] truncate">
                           {u.fullName} {isMe ? '(تۆ)' : ''}
                         </p>
                         <p className="text-[10px] text-slate-400 truncate">{u.email}</p>
@@ -1372,7 +1372,7 @@ export function ChatModule({
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors shrink-0 ${
                         isAdminChecked
                           ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                          : 'bg-white text-slate-500 border border-[#E5E6F2] hover:border-[#7C3AED]'
+                          : 'bg-white text-slate-500 border border-[#D9E7E0] hover:border-[#059669]'
                       } ${isMe ? 'opacity-80 cursor-default' : 'cursor-pointer'}`}
                     >
                       {isAdminChecked ? '★ ئەدمین' : '+ ئەدمین'}
@@ -1387,13 +1387,13 @@ export function ChatModule({
             <button
               type="button"
               onClick={() => setGroupModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E5E6F2] text-sm cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#D9E7E0] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#A855F7] text-white text-sm font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               {editingGroup ? 'پاشەکەوتکردن' : 'دروستکردنی گرووپ'}
             </button>
