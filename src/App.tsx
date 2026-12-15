@@ -62,6 +62,8 @@ import {
   FileSpreadsheet,
   FileText,
   Smartphone,
+  Award,
+  KeyRound,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -73,10 +75,6 @@ import {
   Tooltip,
   LineChart,
   Line,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
 } from 'recharts';
 import { hashPassword, verifyPassword } from './utils/auth';
 import {
@@ -95,6 +93,18 @@ import {
   PwaInstallModal,
 } from './components/MemberPortal';
 import { ChatModule, GENERAL_CHAT_ID, EDIT_DELETE_WINDOW_MS } from './components/ChatModule';
+import QRCode from 'qrcode';
+import { ReportsModule } from './components/ReportsModule';
+import { AttendanceModal } from './components/AttendanceModal';
+import {
+  getActivityStatus,
+  getMemberParticipationMap,
+  getMostActiveMember,
+} from './utils/activityHelpers';
+import {
+  generateMemberPassword,
+  printMembershipCards,
+} from './utils/printCards';
 
 // ============================================================================
 // FIREBASE INITIALIZATION (OUTSIDE COMPONENT - MANDATORY PATTERN)
@@ -145,6 +155,8 @@ function sanitizeUserForCache(u: any) {
   return {
     id: u.id,
     fullName: u.fullName || '',
+    membershipNumber: u.membershipNumber || '',
+    loginPassword: u.loginPassword || '',
     email: u.email || '',
     phone: u.phone || '',
     role: u.role || 'ئەندام',
@@ -209,8 +221,6 @@ const getPublicDoc = (name: string, id: string) =>
 // ============================================================================
 // CONSTANTS & KURDISH SORANI DEFINITIONS
 // ============================================================================
-const CHART_COLORS = ['#059669', '#10B981', '#14B8A6', '#0EA5E9', '#F59E0B', '#047857'];
-
 const ROLES = [
   'بەڕێوەبەری سیستەم',
   'بەرپرسی لق',
@@ -230,6 +240,7 @@ const MEMBER_NAV_ITEMS = [
 
 const ADMIN_NAV_ITEMS = [
   { id: 'dashboard', label: 'داشبۆرد', icon: LayoutDashboard, group: 'بەڕێوەبردن' },
+  { id: 'member_profile', label: 'پڕۆفایلی من', icon: UserCircle, group: 'بەڕێوەبردن' },
   { id: 'members', label: 'ئەندامان', icon: Users, group: 'ئەندامان و بەشەکان' },
   { id: 'departments', label: 'بەشەکان', icon: Building2, group: 'ئەندامان و بەشەکان' },
   { id: 'activities', label: 'چالاکی و بۆنەکان', icon: CalendarDays, group: 'چالاکی و ئەرکەکان' },
@@ -426,27 +437,6 @@ function getUserPermissions(user: any) {
 // ============================================================================
 // UTILITY FUNCTIONS
 // ============================================================================
-function exportToExcelCSV(filename: string, headers: string[], rows: any[][]) {
-  const escapeCell = (val: any) => {
-    const str = String(val ?? '').replace(/"/g, '""');
-    return `"${str}"`;
-  };
-  const csvContent =
-    '\uFEFF' +
-    [headers.map(escapeCell).join(','), ...rows.map((r: any[]) => r.map(escapeCell).join(','))].join(
-      '\r\n'
-    );
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${filename}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
 function generateMembershipNumber(existingMembers: any[], offset = 0) {
   const nums = existingMembers
     .map((m: any) => {
@@ -470,68 +460,46 @@ function formatDate(dateStr?: string) {
 }
 
 function QRCodeSVG({ value, size = 96 }: { value: string; size?: number }) {
-  const gridSize = 21;
-  const cells = useMemo(() => {
-    const matrix = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
-    const drawFinder = (r0: number, c0: number) => {
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 7; c++) {
-          const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
-          const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          matrix[r0 + r][c0 + c] = isOuter || isInner;
+  const qrData = useMemo(() => {
+    const payload = String(value || 'ZHYAR-OS').trim() || 'ZHYAR-OS';
+    try {
+      const qr = QRCode.create(payload, { errorCorrectionLevel: 'M' });
+      const count = qr.modules.size;
+      const matrix: boolean[][] = [];
+      for (let r = 0; r < count; r++) {
+        const row: boolean[] = [];
+        for (let c = 0; c < count; c++) {
+          row.push(Boolean(qr.modules.get(r, c)));
         }
+        matrix.push(row);
       }
-    };
-    drawFinder(0, 0);
-    drawFinder(0, gridSize - 7);
-    drawFinder(gridSize - 7, 0);
-
-    // Timing patterns
-    for (let i = 8; i < gridSize - 8; i++) {
-      matrix[6][i] = i % 2 === 0;
-      matrix[i][6] = i % 2 === 0;
+      return { count, matrix };
+    } catch {
+      return { count: 21, matrix: [] as boolean[][] };
     }
-
-    // Hash string into deterministic data modules
-    let hash = 2166136261;
-    const str = String(value || 'ZHYAR-OS');
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-
-    for (let r = 0; r < gridSize; r++) {
-      for (let c = 0; c < gridSize; c++) {
-        const inTopLeft = r < 8 && c < 8;
-        const inTopRight = r < 8 && c >= gridSize - 8;
-        const inBottomLeft = r >= gridSize - 8 && c < 8;
-        if (inTopLeft || inTopRight || inBottomLeft || r === 6 || c === 6) continue;
-        hash ^= (r * 31 + c * 17) & 0xff;
-        hash = Math.imul(hash, 16777619);
-        matrix[r][c] = (hash & 1) === 1;
-      }
-    }
-    return matrix;
   }, [value]);
 
-  const cellSize = size / gridSize;
+  const quiet = 2;
+  const total = qrData.count + quiet * 2;
   return (
     <svg
       width={size}
       height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      className="bg-white p-1 rounded border border-[#E2ECE7]"
+      viewBox={`0 0 ${total} ${total}`}
+      shapeRendering="crispEdges"
+      className="bg-white rounded-lg border border-[#E2ECE7] shrink-0"
       aria-label="کۆدی کیوئاڕ"
     >
-      {cells.map((row: boolean[], r: number) =>
+      <rect width={total} height={total} fill="#FFFFFF" />
+      {qrData.matrix.map((row: boolean[], r: number) =>
         row.map((filled: boolean, c: number) =>
           filled ? (
             <rect
               key={`${r}-${c}`}
-              x={c * cellSize}
-              y={r * cellSize}
-              width={cellSize + 0.2}
-              height={cellSize + 0.2}
+              x={c + quiet}
+              y={r + quiet}
+              width={1.02}
+              height={1.02}
               fill="#064E3B"
             />
           ) : null
@@ -588,6 +556,12 @@ function StatusBadge({ status }: { status: string }) {
     ئاسایی: { badge: 'bg-slate-100 text-slate-700 border-slate-200/80', dot: 'bg-slate-400' },
     نهێنی: { badge: 'bg-amber-50 text-amber-800 border-amber-200/80', dot: 'bg-amber-500' },
     'زۆر نهێنی': { badge: 'bg-rose-50 text-rose-800 border-rose-200/80', dot: 'bg-rose-600' },
+    ئەنجامدراوە: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
+    ئەنجامنەدراوە: { badge: 'bg-rose-50 text-rose-700 border-rose-200/80', dot: 'bg-rose-500' },
+    داهاتوو: { badge: 'bg-sky-50 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
+    نوێ: { badge: 'bg-amber-50 text-amber-800 border-amber-200/80', dot: 'bg-amber-500' },
+    'لە ژێر پێداچوونەوە': { badge: 'bg-sky-50 text-sky-700 border-sky-200/80', dot: 'bg-sky-500' },
+    وەڵامدراوەتەوە: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500' },
   };
   const cfg = styles[status] || {
     badge: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -770,6 +744,7 @@ function StatCard({ title, value, icon: Icon, accent = 'purple', badgeText, subt
 function LoginScreen({
   orgSettings,
   users,
+  members,
   departments,
   onLogin,
   onRegisterMember,
@@ -777,8 +752,13 @@ function LoginScreen({
   isInstalled,
   onOpenInstall,
 }: any) {
-  const [mode, setMode] = useState(users.length === 0 ? 'register' : 'login');
-  const [email, setEmail] = useState('');
+  const isFirstSetup = users.length === 0;
+  const [mode, setMode] = useState(isFirstSetup ? 'register' : 'login');
+  const [identifier, setIdentifier] = useState('');
+  const [membershipNumber, setMembershipNumber] = useState(() =>
+    isFirstSetup ? 'ZHY-RPR-1001' : ''
+  );
+  const [adminEmail, setAdminEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -788,52 +768,82 @@ function LoginScreen({
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (users.length === 0) setMode('register');
+    if (users.length === 0) {
+      setMode('register');
+      setMembershipNumber((prev: string) => prev || 'ZHY-RPR-1001');
+    }
   }, [users.length]);
+
+  // If member enters a membershipNumber already created by admin, auto-preview their name/department!
+  const matchedPreMember = useMemo(() => {
+    const clean = membershipNumber.trim().toLowerCase();
+    if (!clean) return null;
+    return (
+      members.find((m: any) => (m.membershipNumber || '').toLowerCase() === clean) || null
+    );
+  }, [membershipNumber, members]);
+
+  useEffect(() => {
+    if (matchedPreMember && mode === 'register') {
+      if (!fullName && matchedPreMember.fullName) setFullName(matchedPreMember.fullName);
+      if (!phone && matchedPreMember.phone) setPhone(matchedPreMember.phone);
+      if (!departmentId && matchedPreMember.departmentId) setDepartmentId(matchedPreMember.departmentId);
+    }
+  }, [matchedPreMember, mode]);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     setError('');
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password.trim()) {
-      setError('تکایە ئیمەیڵ و وشەی نهێنی بە تەواوی بنووسە.');
-      return;
-    }
     setSubmitting(true);
     try {
       if (mode === 'register') {
+        const cleanMemNum = membershipNumber.trim().toUpperCase();
+        if (!cleanMemNum) {
+          setError('تکایە ژمارەی ئەندامێتی بنووسە.');
+          setSubmitting(false);
+          return;
+        }
         if (!fullName.trim()) {
           setError('تکایە ناوی سیانی بنووسە.');
           setSubmitting(false);
           return;
         }
-        if (password.trim().length < 6) {
-          setError('وشەی نهێنی دەبێت لانیکەم ٦ پیت یان ژمارە بێت.');
+        if (password.trim().length < 4) {
+          setError('پاسوۆرد دەبێت لانیکەم ٤ پیت یان ژمارە بێت.');
           setSubmitting(false);
           return;
         }
         if (password.trim() !== confirmPassword.trim()) {
-          setError('وشەی نهێنی و دووبارەکردنەوەکەی یەکسان نین.');
+          setError('پاسوۆرد و دووبارەکردنەوەکەی یەکسان نین.');
           setSubmitting(false);
           return;
         }
-        const exists = users.some((u: any) => (u.email || '').toLowerCase() === cleanEmail);
+        const exists = users.some(
+          (u: any) => (u.membershipNumber || '').toLowerCase() === cleanMemNum.toLowerCase()
+        );
         if (exists) {
-          setError('ئەم ئیمەیڵە پێشتر تۆمار کراوە، تکایە لە بەشی چوونەژوورەوە بچۆ ژوورەوە.');
+          setError('ئەم ژمارەی ئەندامێتییە پێشتر هەژماری بۆ دروستکراوە، تکایە لە بەشی چوونەژوورەوە بچۆ ژوورەوە.');
           setSubmitting(false);
           return;
         }
         await onRegisterMember({
           fullName: fullName.trim(),
-          email: cleanEmail,
+          membershipNumber: cleanMemNum,
+          email: isFirstSetup ? adminEmail.trim().toLowerCase() : '',
           phone: phone.trim(),
           departmentId,
           password: password.trim(),
         });
       } else {
-        const ok = await onLogin(cleanEmail, password.trim());
-        if (!ok) {
-          setError('ئیمەیڵ یان وشەی نهێنی هەڵەیە، یان هەژمارەکەت ناچالاک کراوە.');
+        const cleanId = identifier.trim();
+        if (!cleanId || !password.trim()) {
+          setError('تکایە ژمارەی ئەندامێتی و پاسوۆرد بە تەواوی بنووسە.');
+          setSubmitting(false);
+          return;
+        }
+        const res = await onLogin(cleanId, password.trim());
+        if (!res.ok) {
+          setError(res.error || 'ژمارەی ئەندامێتی یان پاسوۆرد هەڵەیە، یان هەژمارەکەت ناچالاک کراوە.');
         }
       }
     } catch {
@@ -849,7 +859,7 @@ function LoginScreen({
       lang="ckb"
       className="min-h-screen w-full bg-white grid grid-cols-1 lg:grid-cols-12"
     >
-      {/* Right Full-Height Brand Panel (TrendyAdmin Indigo-Purple-Magenta) */}
+      {/* Right Full-Height Brand Panel */}
       <div className="lg:col-span-6 bg-gradient-to-br from-[#06241C] via-[#065F46] to-[#10B981] text-white p-8 sm:p-12 xl:p-16 flex flex-col justify-between relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-12"
@@ -895,7 +905,7 @@ function LoginScreen({
           </div>
 
           <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
-            پلاتفۆرمێکی سەردەمیانە و یەکگرتوو بۆ ئەندامان و کارگێڕی ڕێکخراو؛ تۆمارکردنی هەژمار بە ئیمەیڵ، هەڵبژاردنی بەش، ڕاپۆرتی چالاکییەکان، گفتوگۆی ڕاستەوخۆ و فیدباک لە یەک شوێندا.
+            پلاتفۆرمێکی سەردەمیانە و یەکگرتوو بۆ ئەندامان و کارگێڕی ڕێکخراو؛ چوونەژوورەوە و خۆتۆمارکردن لە ڕێگەی ژمارەی ئەندامێتی، هەڵبژاردنی بەش، ڕاپۆرتی چالاکییەکان، گفتوگۆی ڕاستەوخۆ و فیدباک.
           </p>
         </div>
 
@@ -915,17 +925,19 @@ function LoginScreen({
         </div>
       </div>
 
-      {/* Left Full-Height Form Panel (50% Desktop Viewport) */}
+      {/* Left Full-Height Form Panel */}
       <div className="lg:col-span-6 bg-[#F8FBF9] p-6 sm:p-12 xl:p-16 flex items-center justify-center overflow-y-auto">
         <div className="w-full max-w-lg">
           <div className="mb-7">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2620]">
-              {mode === 'register' ? 'خۆتۆمارکردنی ئەندام بە ئیمەیڵ' : 'چوونەژوورەوە بۆ سیستەم'}
+              {mode === 'register'
+                ? 'خۆتۆمارکردن بە ژمارەی ئەندامێتی'
+                : 'چوونەژوورەوە بۆ سیستەم'}
             </h2>
             <p className="text-sm text-slate-500 mt-1.5">
               {mode === 'register'
-                ? 'زانیارییەکانت بنووسە و بەشەکەت هەڵبژێرە بۆ دروستکردنی هەژمار'
-                : 'ئیمەیڵ و وشەی نهێنی هەژمارەکەت بنووسە بۆ چوونەژوورەوە'}
+                ? 'ژمارەی ئەندامێتی و زانیارییەکانت بنووسە بۆ دروستکردنی هەژمار'
+                : 'ژمارەی ئەندامێتی و پاسوۆردی سەر کارتەکەت بنووسە'}
             </p>
           </div>
 
@@ -960,7 +972,6 @@ function LoginScreen({
             </button>
           </div>
 
-
           {error && (
             <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -969,8 +980,46 @@ function LoginScreen({
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'register' && (
+            {mode === 'login' ? (
+              <div>
+                <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
+                  ژمارەی ئەندامێتی *
+                </label>
+                <input
+                  type="text"
+                  value={identifier}
+                  onChange={(e: any) => setIdentifier(e.target.value)}
+                  placeholder="ZHY-RPR-1001"
+                  className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left font-mono"
+                  dir="ltr"
+                  required
+                />
+                <p className="text-[11px] text-slate-400 mt-1.5">
+                  بەڕێوەبەری سیستەم دەتوانێت بە ژمارەی ئەندامێتی یان ئیمەیڵ بچێتە ژوورەوە.
+                </p>
+              </div>
+            ) : (
               <>
+                <div>
+                  <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
+                    ژمارەی ئەندامێتی *
+                  </label>
+                  <input
+                    type="text"
+                    value={membershipNumber}
+                    onChange={(e: any) => setMembershipNumber(e.target.value)}
+                    placeholder="بۆ نموونە: ZHY-RPR-1001"
+                    className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left font-mono uppercase"
+                    dir="ltr"
+                    required
+                  />
+                  {matchedPreMember && (
+                    <p className="text-[11px] text-emerald-700 font-bold mt-1">
+                      ✓ تۆماری ئەندامێتی دۆزرایەوە: {matchedPreMember.fullName}
+                    </p>
+                  )}
+                </div>
+
                 <div>
                   <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
                     ناوی سیانی *
@@ -984,6 +1033,7 @@ function LoginScreen({
                     required
                   />
                 </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
@@ -1016,28 +1066,29 @@ function LoginScreen({
                     </select>
                   </div>
                 </div>
+
+                {isFirstSetup && (
+                  <div>
+                    <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
+                      ئیمەیڵ (ئارەزوومەندانە بۆ چوونەژوورەوەی بەڕێوەبەر)
+                    </label>
+                    <input
+                      type="email"
+                      value={adminEmail}
+                      onChange={(e: any) => setAdminEmail(e.target.value)}
+                      placeholder="admin@zhyar.org"
+                      className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
+                      dir="ltr"
+                    />
+                  </div>
+                )}
               </>
             )}
-
-            <div>
-              <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                ئیمەیڵ *
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e: any) => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full px-4 py-3 rounded-2xl border border-[#D9E7E0] bg-white text-sm text-left"
-                dir="ltr"
-                required
-              />
-            </div>
 
             <div className={mode === 'register' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' : ''}>
               <div>
                 <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                  وشەی نهێنی *
+                  پاسوۆردی داخڵبوون *
                 </label>
                 <input
                   type="password"
@@ -1053,7 +1104,7 @@ function LoginScreen({
               {mode === 'register' && (
                 <div>
                   <label className="block text-xs font-bold text-[#1D3B32] mb-1.5">
-                    دووبارەکردنەوەی وشەی نهێنی *
+                    دووبارەکردنەوەی پاسوۆرد *
                   </label>
                   <input
                     type="password"
@@ -1574,6 +1625,7 @@ function MembersModule({
     occupationWorkplace: '',
     joiningYear: String(new Date().getFullYear()),
     membershipNumber: '',
+    loginPassword: '',
     status: 'چالاک',
     notes: '',
     photoUrl: '',
@@ -1611,6 +1663,7 @@ function MembersModule({
     setForm({
       ...emptyForm,
       membershipNumber: generateMembershipNumber(members),
+      loginPassword: generateMemberPassword(6),
     });
     setModalOpen(true);
   };
@@ -1620,11 +1673,40 @@ function MembersModule({
     setForm({
       ...emptyForm,
       ...member,
+      membershipNumber: member.membershipNumber || generateMembershipNumber(members),
+      loginPassword: member.loginPassword || generateMemberPassword(6),
       joiningYear:
         member.joiningYear ||
         (member.joiningDate ? String(member.joiningDate).slice(0, 4) : String(new Date().getFullYear())),
     });
     setModalOpen(true);
+  };
+
+  const handlePrintAllCards = () => {
+    if (filtered.length === 0) {
+      onToast('هیچ ئەندامێک نییە بۆ چاپکردنی کارتی ئەندامێتی.', 'error');
+      return;
+    }
+    const title =
+      deptFilter !== 'هەمووان' && deptFilter !== '__unassigned__'
+        ? `کارتی ئەندامانی بەشی ${getDeptName(deptFilter)}`
+        : 'کارتی سەرجەم ئەندامان';
+    const ok = printMembershipCards(filtered, getDeptName, orgSettings, title);
+    if (!ok) {
+      onToast('تکایە ڕێگە بدە بە کردنەوەی پەنجەرەی چاپکردن (Pop-up).', 'error');
+    }
+  };
+
+  const handlePrintSingleCard = (member: any) => {
+    const ok = printMembershipCards(
+      [member],
+      getDeptName,
+      orgSettings,
+      `کارتی ئەندامێتی — ${member.fullName}`
+    );
+    if (!ok) {
+      onToast('تکایە ڕێگە بدە بە کردنەوەی پەنجەرەی چاپکردن (Pop-up).', 'error');
+    }
   };
 
   const handlePhotoUpload = (e: any) => {
@@ -1736,11 +1818,12 @@ function MembersModule({
                 ئێکسڵ
               </button>
               <button
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D9E7E0] bg-white hover:bg-slate-50 text-sm font-medium text-[#0F2620] cursor-pointer"
+                onClick={handlePrintAllCards}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#059669]/35 bg-[#ECFDF5] hover:bg-emerald-100 text-sm font-bold text-[#047857] cursor-pointer"
+                title="چاپکردنی کارتی هەموو ئەندامان پێکەوە بە ژمارەی ئەندامێتی و پاسوۆردەوە"
               >
                 <Printer className="w-4 h-4 text-[#059669]" />
-                چاپکردن
+                چاپکردنی هەموو کارتەکان ({filtered.length})
               </button>
             </>
           )}
@@ -1824,6 +1907,7 @@ function MembersModule({
             <thead className="bg-[#F0F7F4] border-b border-[#E2ECE7] text-slate-600 text-xs">
               <tr>
                 <th className="py-3.5 px-4 font-bold">ناوی سیانی</th>
+                <th className="py-3.5 px-4 font-bold">ژ.ئەندامێتی و پاسوۆرد</th>
                 <th className="py-3.5 px-4 font-bold">ئەندامی بەش</th>
                 <th className="py-3.5 px-4 font-bold">ئەرک لە ژیار</th>
                 <th className="py-3.5 px-4 font-bold">ژ.مۆبایل</th>
@@ -1853,6 +1937,15 @@ function MembersModule({
                         <p className="font-bold text-[#0F2620]">{m.fullName}</p>
                         <p className="text-xs text-slate-500">{m.address || '—'}</p>
                       </div>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4">
+                    <div className="font-mono text-xs font-extrabold text-[#047857]" dir="ltr">
+                      {m.membershipNumber || '—'}
+                    </div>
+                    <div className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 mt-0.5" dir="ltr">
+                      <KeyRound className="w-3 h-3 text-[#059669]" />
+                      {m.loginPassword || '—'}
                     </div>
                   </td>
                   <td className="py-3 px-4">
@@ -2053,13 +2146,37 @@ function MembersModule({
             />
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">ژمارەی ئەندامێتی</label>
+            <label className="block text-xs font-bold mb-1">ژمارەی ئەندامێتی *</label>
             <input
               type="text"
               value={form.membershipNumber}
               onChange={(e: any) => setForm({ ...form, membershipNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm bg-[#F6FAF8] font-mono"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm bg-[#F6FAF8] font-mono text-left"
+              dir="ltr"
+              required
             />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">پاسوۆردی داخڵبوون *</label>
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={form.loginPassword}
+                onChange={(e: any) => setForm({ ...form, loginPassword: e.target.value })}
+                placeholder="پاسوۆرد..."
+                className="flex-1 px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm bg-[#ECFDF5]/60 font-mono text-left font-bold text-[#047857]"
+                dir="ltr"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, loginPassword: generateMemberPassword(6) })}
+                className="px-2.5 py-2 rounded-xl border border-[#D9E7E0] bg-white hover:bg-[#ECFDF5] text-[#059669] cursor-pointer"
+                title="دروستکردنی پاسوۆردی نوێ"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <div>
             <label className="block text-xs font-bold mb-1">دۆخی ئەندامێتی</label>
@@ -2127,8 +2244,12 @@ function MembersModule({
                 <h4 className="text-lg font-extrabold text-[#0F2620]">
                   {viewingProfile.fullName}
                 </h4>
-                <p className="text-xs font-mono text-[#059669] font-bold">
-                  {viewingProfile.membershipNumber || '—'}
+                <p className="text-xs font-mono text-[#059669] font-bold flex items-center gap-2" dir="ltr">
+                  <span>{viewingProfile.membershipNumber || '—'}</span>
+                  <span className="text-slate-400">|</span>
+                  <span className="bg-[#ECFDF5] px-2 py-0.5 rounded border border-emerald-200 text-[#047857]">
+                    پاسوۆرد: {viewingProfile.loginPassword || '—'}
+                  </span>
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <StatusBadge status={viewingProfile.status || 'چالاک'} />
@@ -2231,12 +2352,20 @@ function MembersModule({
                   <p className="text-lg font-extrabold text-[#0F2620]">
                     {printingCard.fullName}
                   </p>
-                  <p className="text-xs text-slate-600">
-                    ژمارەی ئەندامێتی:{' '}
-                    <strong className="font-mono text-[#059669]">
-                      {printingCard.membershipNumber || '—'}
-                    </strong>
-                  </p>
+                  <div className="p-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-1 text-xs my-1.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-slate-600">ژمارەی ئەندامێتی:</span>
+                      <strong className="font-mono text-[#047857]" dir="ltr">
+                        {printingCard.membershipNumber || '—'}
+                      </strong>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-slate-600">پاسوۆردی داخڵبوون:</span>
+                      <strong className="font-mono text-[#047857] bg-white px-2 py-0.5 rounded border border-emerald-200" dir="ltr">
+                        {printingCard.loginPassword || 'دیارینەکراوە'}
+                      </strong>
+                    </div>
+                  </div>
                   <p className="text-xs text-slate-600">
                     ئەندامی بەش: <strong>{getDeptName(printingCard.departmentId)}</strong>
                   </p>
@@ -2248,18 +2377,18 @@ function MembersModule({
                   </p>
                 </div>
                 <QRCodeSVG
-                  value={`${printingCard.membershipNumber || printingCard.id}|${printingCard.fullName}`}
+                  value={String(printingCard.membershipNumber || printingCard.id || 'ZHYAR')}
                   size={88}
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2 no-print">
               <button
-                onClick={() => window.print()}
+                onClick={() => handlePrintSingleCard(printingCard)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
-                چاپکردنی کارت
+                چاپکردنی کارت (تاک)
               </button>
             </div>
           </div>
@@ -2424,6 +2553,7 @@ function MembersModule({
 function DepartmentsModule({
   departments,
   members,
+  activities,
   orgSettings,
   perms,
   onSave,
@@ -2431,6 +2561,10 @@ function DepartmentsModule({
   onAssignMemberDept,
   onToast,
 }: any) {
+  const participationMap = useMemo(
+    () => getMemberParticipationMap(activities || []),
+    [activities]
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
@@ -2526,6 +2660,10 @@ function DepartmentsModule({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {departments.map((dept: any) => {
             const deptMembers = getDeptMembers(dept.id);
+            const deptConductedActs = (activities || []).filter(
+              (a: any) => a.departmentId === dept.id && getActivityStatus(a) === 'ئەنجامدراوە'
+            ).length;
+            const topActive = getMostActiveMember(deptMembers, participationMap);
             return (
               <div
                 key={dept.id}
@@ -2579,6 +2717,33 @@ function DepartmentsModule({
                       {dept.description}
                     </p>
                   )}
+
+                  {/* Conducted Activities & Most Active Member Highlight */}
+                  <div className="mt-3.5 grid grid-cols-1 gap-2">
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#ECFDF5] border border-emerald-200/70 text-xs">
+                      <span className="font-bold text-[#047857] flex items-center gap-1.5">
+                        <CalendarCheck className="w-3.5 h-3.5" />
+                        چالاکییە ئەنجامدراوەکانی بەش
+                      </span>
+                      <span className="font-extrabold text-[#047857] bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 tabular-nums">
+                        {deptConductedActs}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50/85 border border-amber-200/80 text-xs gap-2">
+                      <span className="font-bold text-amber-900 flex items-center gap-1.5 shrink-0">
+                        <Award className="w-3.5 h-3.5 text-amber-600" />
+                        چالاکترین ئەندام:
+                      </span>
+                      {topActive ? (
+                        <span className="font-extrabold text-amber-950 truncate" title={`${topActive.member.fullName} (${topActive.count} بەشداری)`}>
+                          {topActive.member.fullName} ({topActive.count})
+                        </span>
+                      ) : (
+                        <span className="text-amber-700/70">هێشتا تۆمار نەکراوە</span>
+                      )}
+                    </div>
+                  </div>
 
                   {/* Members preview inside the department card */}
                   <div className="mt-4 p-3 rounded-2xl bg-[#F6FAF8] border border-[#E6F0EB]">
@@ -2662,6 +2827,10 @@ function DepartmentsModule({
       >
         {viewingDept && (() => {
           const deptMembers = getDeptMembers(viewingDept.id);
+          const deptConductedCount = (activities || []).filter(
+            (a: any) => a.departmentId === viewingDept.id && getActivityStatus(a) === 'ئەنجامدراوە'
+          ).length;
+          const deptTopActive = getMostActiveMember(deptMembers, participationMap);
           const otherMembers = members.filter((m: any) => m.departmentId !== viewingDept.id);
           return (
             <div className="space-y-4">
@@ -2669,9 +2838,16 @@ function DepartmentsModule({
                 <div className="text-xs space-y-1">
                   <p className="text-sm font-extrabold text-[#059669]">{viewingDept.name}</p>
                   <p className="text-slate-600">
-                    بەرپرسی بەش: <strong>{viewingDept.manager || 'دیارینەکراو'}</strong> • ژمارەی ئەندامان:{' '}
-                    <strong>{deptMembers.length}</strong>
+                    بەرپرسی بەش: <strong>{viewingDept.manager || 'دیارینەکراو'}</strong> • ئەندامان:{' '}
+                    <strong>{deptMembers.length}</strong> • چالاکییە ئەنجامدراوەکان:{' '}
+                    <strong className="text-[#059669]">{deptConductedCount}</strong>
                   </p>
+                  {deptTopActive && (
+                    <p className="text-amber-800 font-bold flex items-center gap-1 pt-0.5">
+                      <Award className="w-3.5 h-3.5 text-amber-600" />
+                      چالاکترین ئەندامی بەش: {deptTopActive.member.fullName} ({deptTopActive.count} بەشداری)
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -2836,32 +3012,60 @@ function DepartmentsModule({
 // ============================================================================
 function ActivitiesModule({
   activities,
+  departments,
   members,
   perms,
   onSave,
   onDelete,
   onToast,
 }: any) {
-  const [viewMode, setViewMode] = useState('list');
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [deptFilter, setDeptFilter] = useState('هەمووان');
+  const [statusFilter, setStatusFilter] = useState('هەمووان');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [attendanceTarget, setAttendanceTarget] = useState<any>(null);
+  const [attendanceTargetId, setAttendanceTargetId] = useState<string | null>(null);
+  const [attendanceStartScan, setAttendanceStartScan] = useState<boolean>(false);
+  const attendanceTarget = useMemo(
+    () => activities.find((a: any) => a.id === attendanceTargetId) || null,
+    [activities, attendanceTargetId]
+  );
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
   const [calMonth, setCalMonth] = useState(new Date().getMonth());
   const [calYear, setCalYear] = useState(new Date().getFullYear());
 
   const emptyForm = {
     title: '',
+    departmentId: '',
     manager: '',
     location: '',
     date: new Date().toISOString().split('T')[0],
     time: '10:00',
+    manualStatus: 'auto',
     expectedParticipants: 0,
     actualParticipants: 0,
     outcomes: '',
     attendees: [],
   };
   const [form, setForm] = useState<any>(emptyForm);
+
+  const getDeptName = (id?: string) => {
+    if (!id) return 'گشتی / هاوبەش';
+    return departments.find((d: any) => d.id === id)?.name || 'گشتی / هاوبەش';
+  };
+
+  const filtered = useMemo(() => {
+    return [...activities]
+      .filter((a: any) => {
+        const matchD =
+          deptFilter === 'هەمووان' ||
+          (deptFilter === '__general__' ? !a.departmentId : a.departmentId === deptFilter);
+        const st = getActivityStatus(a);
+        const matchS = statusFilter === 'هەمووان' || st === statusFilter;
+        return matchD && matchS;
+      })
+      .sort((a: any, b: any) => (b.date || '').localeCompare(a.date || ''));
+  }, [activities, deptFilter, statusFilter]);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
@@ -2875,9 +3079,16 @@ function ActivitiesModule({
         expectedParticipants: Number(form.expectedParticipants || 0),
         actualParticipants: Number(form.actualParticipants || 0),
       },
-      editing?.id
+      editing?.id || null
     );
     setModalOpen(false);
+  };
+
+  const handleToggleNotConducted = async (activity: any) => {
+    const currentStatus = getActivityStatus(activity);
+    const nextManual =
+      currentStatus === 'ئەنجامنەدراوە' ? 'auto' : 'not_conducted';
+    await onSave({ ...activity, manualStatus: nextManual }, activity.id);
   };
 
   const toggleAttendee = async (activity: any, memberId: string) => {
@@ -2889,10 +3100,25 @@ function ActivitiesModule({
       { ...activity, attendees: updated, actualParticipants: updated.length },
       activity.id
     );
-    setAttendanceTarget({ ...activity, attendees: updated, actualParticipants: updated.length });
+  };
+
+  const handleMarkAttendeesBulk = async (
+    activity: any,
+    nextAttendees: string[],
+    notifyToast = true
+  ) => {
+    await onSave(
+      { ...activity, attendees: nextAttendees, actualParticipants: nextAttendees.length },
+      activity.id
+    );
+    if (notifyToast) {
+      onToast(`تۆماری ئامادەبووان نوێکرایەوە (${nextAttendees.length} ئەندام).`, 'success');
+    }
   };
 
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDayJs = new Date(calYear, calMonth, 1).getDay();
+  const startOffset = (firstDayJs + 1) % 7;
 
   return (
     <div className="space-y-5">
@@ -2902,14 +3128,14 @@ function ActivitiesModule({
             چالاکی و بۆنەکان
           </h2>
           <p className="text-sm text-slate-500">
-            ڕێکخستنی چالاکییەکان، تۆمارکردنی ئامادەبووان و ڕۆژژمێری بۆنەکان
+            بەستنەوەی چالاکییەکان بە بەشەکان؛ هەر چالاکییەک ڕێکەوتی تێپەڕێت خۆکار دەبێتە «ئەنجامدراوە» مەگەر دەستکاری بکەیت
           </p>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex rounded-xl bg-white border border-[#E2ECE7] p-1">
             <button
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
                 viewMode === 'list' ? 'bg-[#059669] text-white' : 'text-slate-600'
               }`}
             >
@@ -2918,7 +3144,7 @@ function ActivitiesModule({
             </button>
             <button
               onClick={() => setViewMode('calendar')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
                 viewMode === 'calendar' ? 'bg-[#059669] text-white' : 'text-slate-600'
               }`}
             >
@@ -2942,8 +3168,35 @@ function ActivitiesModule({
         </div>
       </div>
 
+      {/* Filters by Department & Status */}
+      <div className="bg-white/95 rounded-2xl border border-[#E2ECE7] shadow-[0_1px_8px_-4px_rgba(10,45,35,0.05)] p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <select
+          value={deptFilter}
+          onChange={(e: any) => setDeptFilter(e.target.value)}
+          className="px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
+        >
+          <option value="هەمووان">هەموو بەشەکان</option>
+          <option value="__general__">گشتی / هاوبەش</option>
+          {departments.map((d: any) => (
+            <option key={d.id} value={d.id}>
+              بەشی {d.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e: any) => setStatusFilter(e.target.value)}
+          className="px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
+        >
+          <option value="هەمووان">هەموو دۆخەکان</option>
+          <option value="ئەنجامدراوە">ئەنجامدراوە</option>
+          <option value="ئەنجامنەدراوە">ئەنجامنەدراوە</option>
+          <option value="داهاتوو">داهاتوو</option>
+        </select>
+      </div>
+
       {viewMode === 'calendar' ? (
-        <div className="bg-white rounded-2xl border border-[#E2ECE7] p-5">
+        <div className="bg-white rounded-3xl border border-[#E2ECE7] p-5 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => {
@@ -2952,7 +3205,7 @@ function ActivitiesModule({
                   setCalYear(calYear - 1);
                 } else setCalMonth(calMonth - 1);
               }}
-              className="p-2 rounded-xl border border-[#E2ECE7] hover:bg-slate-50"
+              className="p-2 rounded-xl border border-[#E2ECE7] hover:bg-slate-50 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -2966,50 +3219,62 @@ function ActivitiesModule({
                   setCalYear(calYear + 1);
                 } else setCalMonth(calMonth + 1);
               }}
-              className="p-2 rounded-xl border border-[#E2ECE7] hover:bg-slate-50"
+              className="p-2 rounded-xl border border-[#E2ECE7] hover:bg-slate-50 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500 mb-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] sm:text-xs font-bold text-slate-500 mb-2">
             {KURDISH_DAYS.map((d: any) => (
-              <div key={d} className="py-1">
+              <div key={d} className="py-1 truncate">
                 {d}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
+            {Array.from({ length: startOffset }, (_: any, idx: number) => (
+              <div key={`pad-${idx}`} className="min-h-[60px] sm:min-h-[80px]" />
+            ))}
             {Array.from({ length: daysInMonth }, (_: any, i: number) => {
               const day = i + 1;
               const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(
                 day
               ).padStart(2, '0')}`;
-              const dayActs = activities.filter((a: any) => a.date === dateKey);
+              const dayActs = filtered.filter((a: any) => a.date === dateKey);
               return (
                 <div
                   key={day}
-                  className="min-h-[76px] p-2 rounded-xl border border-[#E2ECE7] bg-[#F6FAF8]/50 flex flex-col"
+                  className="min-h-[60px] sm:min-h-[80px] p-1.5 sm:p-2 rounded-xl border border-[#E2ECE7] bg-[#F6FAF8]/60 flex flex-col"
                 >
                   <span className="text-xs font-bold text-slate-600">{day}</span>
                   <div className="mt-1 space-y-1">
-                    {dayActs.map((a: any) => (
-                      <div
-                        key={a.id}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-[#059669] text-white truncate"
-                        title={a.title}
-                      >
-                        {a.title}
-                      </div>
-                    ))}
+                    {dayActs.map((a: any) => {
+                      const st = getActivityStatus(a);
+                      return (
+                        <div
+                          key={a.id}
+                          className={`text-[10px] px-1.5 py-0.5 rounded text-white truncate ${
+                            st === 'ئەنجامنەدراوە'
+                              ? 'bg-rose-500'
+                              : st === 'ئەنجامدراوە'
+                              ? 'bg-[#059669]'
+                              : 'bg-sky-600'
+                          }`}
+                          title={`${a.title} (${getDeptName(a.departmentId)} - ${st})`}
+                        >
+                          {a.title}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
-      ) : activities.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <EmptyState
-          title="هیچ چالاکییەک تۆمار نەکراوە"
+          title="هیچ چالاکییەک نەدۆزرایەوە"
           actionLabel={perms.canCreate ? 'زیادکردنی چالاکی' : undefined}
           onAction={() => {
             setEditing(null);
@@ -3019,47 +3284,87 @@ function ActivitiesModule({
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {activities.map((a: any) => {
+          {filtered.map((a: any) => {
+            const status = getActivityStatus(a);
             return (
               <div
                 key={a.id}
-                className="bg-white rounded-2xl border border-[#E2ECE7] p-5 flex flex-col justify-between"
+                className="bg-white rounded-3xl border border-[#E2ECE7] p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition-all"
               >
                 <div>
-                  <div className="flex justify-between items-start gap-2">
-                    <h3 className="font-extrabold text-[#0F2620]">{a.title}</h3>
-                    <span className="text-xs font-bold text-[#059669] bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                      {formatDate(a.date)}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#047857] bg-[#ECFDF5] px-2.5 py-1 rounded-xl border border-emerald-200/70">
+                      <Building2 className="w-3.5 h-3.5" />
+                      بەشی {getDeptName(a.departmentId)}
                     </span>
+                    <div className="flex items-center gap-1.5">
+                      <StatusBadge status={status} />
+                      <span className="text-xs font-bold text-slate-600 bg-[#F6FAF8] px-2.5 py-0.5 rounded-full border border-[#E6F0EB]">
+                        {formatDate(a.date)}
+                      </span>
+                    </div>
                   </div>
+
+                  <h3 className="font-extrabold text-base text-[#0F2620]">{a.title}</h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    شوێن: {a.location || '—'} • کاتژمێر: {a.time || '—'}
+                    شوێن: {a.location || '—'} • کاتژمێر: {a.time || '—'} • بەرپرس: {a.manager || '—'}
                   </p>
-                  <div className="mt-3 flex gap-3 text-xs">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F6FAF8]">
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#F6FAF8] border border-[#E6F0EB]">
                       پێشبینیکراو: <strong>{a.expectedParticipants || 0}</strong>
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F6FAF8]">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#F6FAF8] border border-[#E6F0EB]">
                       ئامادەبوو: <strong>{a.actualParticipants || 0}</strong>
                     </span>
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#E2ECE7] flex items-center justify-between">
-                  <button
-                    onClick={() => setAttendanceTarget(a)}
-                    className="text-xs font-bold text-[#059669] hover:underline"
-                  >
-                    بەڕێوەبردنی ئامادەبوون ({(a.attendees || []).length})
-                  </button>
+
+                <div className="mt-4 pt-3 border-t border-[#E6F0EB] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => {
+                        setAttendanceStartScan(false);
+                        setAttendanceTargetId(a.id);
+                      }}
+                      className="text-xs font-bold text-[#059669] hover:underline cursor-pointer"
+                    >
+                      ئامادەبووان ({(a.attendees || []).length})
+                    </button>
+                    <button
+                      onClick={() => {
+                        setAttendanceStartScan(true);
+                        setAttendanceTargetId(a.id);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#059669] text-[#047857] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                      title="سکانکردنی کارتی QRـی ئەندامان بە کامێرا"
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      سکان QR
+                    </button>
+                    {perms.canEdit && (
+                      <button
+                        onClick={() => handleToggleNotConducted(a)}
+                        className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                          status === 'ئەنجامنەدراوە'
+                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                            : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        }`}
+                      >
+                        {status === 'ئەنجامنەدراوە'
+                          ? 'گەڕاندنەوە بۆ خۆکار/ئەنجامدراو'
+                          : 'نیشانەکردن وەک ئەنجامنەدراو'}
+                      </button>
+                    )}
+                  </div>
                   <div className="flex gap-1">
                     {perms.canEdit && (
                       <button
                         onClick={() => {
                           setEditing(a);
-                          setForm({ ...emptyForm, ...a });
+                          setForm({ ...emptyForm, ...a, manualStatus: a.manualStatus || 'auto' });
                           setModalOpen(true);
                         }}
-                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
@@ -3067,7 +3372,7 @@ function ActivitiesModule({
                     {perms.canDelete && (
                       <button
                         onClick={() => setDeleteTarget(a)}
-                        className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"
+                        className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -3092,9 +3397,36 @@ function ActivitiesModule({
               type="text"
               value={form.title}
               onChange={(e: any) => setForm({ ...form, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
               required
             />
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">بەشی پەیوەندیدار</label>
+            <select
+              value={form.departmentId}
+              onChange={(e: any) => setForm({ ...form, departmentId: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
+            >
+              <option value="">گشتی / هاوبەش</option>
+              {departments.map((d: any) => (
+                <option key={d.id} value={d.id}>
+                  بەشی {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold mb-1">دۆخی ئەنجامدان</label>
+            <select
+              value={form.manualStatus}
+              onChange={(e: any) => setForm({ ...form, manualStatus: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
+            >
+              <option value="auto">خۆکار (ڕێکەوتی تێپەڕی دەبێتە ئەنجامدراوە)</option>
+              <option value="conducted">ئەنجامدراوە</option>
+              <option value="not_conducted">ئەنجامنەدراوە</option>
+            </select>
           </div>
           <div>
             <label className="block text-xs font-bold mb-1">بەرپرسی چالاکی</label>
@@ -3102,16 +3434,16 @@ function ActivitiesModule({
               type="text"
               value={form.manager}
               onChange={(e: any) => setForm({ ...form, manager: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">بەروار</label>
+            <label className="block text-xs font-bold mb-1">ڕێکەوت</label>
             <input
               type="date"
               value={form.date}
               onChange={(e: any) => setForm({ ...form, date: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
           <div>
@@ -3120,16 +3452,16 @@ function ActivitiesModule({
               type="time"
               value={form.time}
               onChange={(e: any) => setForm({ ...form, time: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className="block text-xs font-bold mb-1">شوێن</label>
             <input
               type="text"
               value={form.location}
               onChange={(e: any) => setForm({ ...form, location: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
           <div>
@@ -3138,7 +3470,7 @@ function ActivitiesModule({
               type="number"
               value={form.expectedParticipants}
               onChange={(e: any) => setForm({ ...form, expectedParticipants: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
           <div>
@@ -3147,7 +3479,7 @@ function ActivitiesModule({
               type="number"
               value={form.actualParticipants}
               onChange={(e: any) => setForm({ ...form, actualParticipants: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -3156,20 +3488,20 @@ function ActivitiesModule({
               rows={2}
               value={form.outcomes}
               onChange={(e: any) => setForm({ ...form, outcomes: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
           <div className="sm:col-span-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#E2ECE7] text-sm"
+              className="px-4 py-2 rounded-xl border border-[#D9E7E0] text-sm cursor-pointer"
             >
               پاشگەزبوونەوە
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#059669] shadow-emerald-500/20 text-white text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] text-white text-sm font-bold shadow-sm cursor-pointer"
             >
               پاشەکەوتکردن
             </button>
@@ -3177,45 +3509,22 @@ function ActivitiesModule({
         </form>
       </Modal>
 
-      {/* Attendance Manager Modal */}
-      <Modal
+      {/* Attendance Manager & Live QR Scanner Modal */}
+      <AttendanceModal
         isOpen={!!attendanceTarget}
-        onClose={() => setAttendanceTarget(null)}
-        title={`تۆماری ئامادەبووان — ${attendanceTarget?.title || ''}`}
-      >
-        {attendanceTarget && (
-          <div className="space-y-3">
-            {members.length === 0 ? (
-              <p className="text-sm text-slate-400">
-                هیچ ئەندامێک تۆمار نەکراوە بۆ دیاریکردنی ئامادەبوون.
-              </p>
-            ) : (
-              members.map((m: any) => {
-                const checked = (attendanceTarget.attendees || []).includes(m.id);
-                return (
-                  <label
-                    key={m.id}
-                    className="flex items-center justify-between p-3 rounded-xl border border-[#E2ECE7] hover:bg-[#F6FAF8] cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleAttendee(attendanceTarget, m.id)}
-                        className="w-4 h-4 accent-[#059669]"
-                      />
-                      <span className="text-sm font-bold">{m.fullName}</span>
-                    </div>
-                    <span className="text-xs font-mono text-slate-500">
-                      {m.membershipNumber}
-                    </span>
-                  </label>
-                );
-              })
-            )}
-          </div>
-        )}
-      </Modal>
+        onClose={() => {
+          setAttendanceTargetId(null);
+          setAttendanceStartScan(false);
+        }}
+        activity={attendanceTarget}
+        members={members}
+        departments={departments}
+        initialScanMode={attendanceStartScan}
+        onToggleAttendee={toggleAttendee}
+        onMarkAttendeesBulk={handleMarkAttendeesBulk}
+        onToast={onToast}
+        Modal={Modal}
+      />
 
       <ConfirmDialog
         isOpen={!!deleteTarget}
@@ -3576,7 +3885,7 @@ function TasksMeetingsModule({
             />
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">بەروار</label>
+            <label className="block text-xs font-bold mb-1">ڕێکەوت</label>
             <input
               type="date"
               value={meetingForm.date}
@@ -3795,7 +4104,7 @@ function ArchiveModule({
                 <th className="py-3.5 px-4 font-bold">ناونیشان</th>
                 <th className="py-3.5 px-4 font-bold">ژمارە</th>
                 <th className="py-3.5 px-4 font-bold">پۆلێن</th>
-                <th className="py-3.5 px-4 font-bold">بەروار</th>
+                <th className="py-3.5 px-4 font-bold">ڕێکەوت</th>
                 <th className="py-3.5 px-4 font-bold">نهێنیبوون</th>
                 <th className="py-3.5 px-4 font-bold">وەشان</th>
                 <th className="py-3.5 px-4 font-bold text-center">کردارەکان</th>
@@ -3907,7 +4216,7 @@ function ArchiveModule({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">بەرواری بەڵگەنامە</label>
+            <label className="block text-xs font-bold mb-1">ڕێکەوتی بەڵگەنامە</label>
             <input
               type="date"
               value={form.docDate}
@@ -4032,226 +4341,6 @@ function ArchiveModule({
 }
 
 // ============================================================================
-// MODULE 9: REPORTS & ANALYTICS (ڕاپۆرت و شیکارییەکان)
-// ============================================================================
-function ReportsModule({
-  members,
-  departments,
-  activities,
-  documents,
-  feedbacks,
-  orgSettings,
-  onToast,
-}: any) {
-  const [reportType, setReportType] = useState('annual');
-
-  const getDeptName = (id?: string) =>
-    departments.find((d: any) => d.id === id)?.name || 'دیارینەکراوە';
-
-  const reportOptions = [
-    { id: 'annual', label: 'ڕاپۆرتی ساڵانەی گشتی' },
-    { id: 'members', label: 'ڕاپۆرتی ئەندامان' },
-    { id: 'departments', label: 'ڕاپۆرتی بەشەکان' },
-    { id: 'activities', label: 'ڕاپۆرتی چالاکییەکان' },
-    { id: 'feedbacks', label: 'ڕاپۆرتی فیدباکەکان' },
-    { id: 'archive', label: 'ڕاپۆرتی ئەرشیف' },
-  ];
-
-  const memberStatusPie = useMemo(
-    () =>
-      MEMBER_STATUSES.map((s: string) => ({
-        name: s,
-        value: members.filter((m: any) => m.status === s).length,
-      })),
-    [members]
-  );
-
-  const activityParticipantsBar = useMemo(
-    () =>
-      activities.slice(0, 8).map((a: any) => ({
-        چالاکی: a.title?.length > 14 ? a.title.slice(0, 14) + '...' : a.title || 'چالاکی',
-        ئامادەبوو: Number(a.actualParticipants || 0),
-      })),
-    [activities]
-  );
-
-  const handleExportCurrent = () => {
-    if (reportType === 'members') {
-      exportMembersWorkbook('ڕاپۆرتی-ئەندامان', 'ئەندامان', members, getDeptName);
-    } else if (reportType === 'departments') {
-      exportToExcelCSV(
-        'ڕاپۆرتی-بەشەکان',
-        ['بەش', 'بەرپرسی بەش', 'ژمارەی ئەندامان'],
-        departments.map((d: any) => [
-          d.name,
-          d.manager || '',
-          members.filter((m: any) => m.departmentId === d.id).length,
-        ])
-      );
-    } else if (reportType === 'activities') {
-      exportToExcelCSV(
-        'ڕاپۆرتی-چالاکییەکان',
-        ['ناونیشان', 'بەروار', 'شوێن', 'بەشداربووان'],
-        activities.map((a: any) => [a.title, a.date, a.location, a.actualParticipants || 0])
-      );
-    } else if (reportType === 'feedbacks') {
-      exportToExcelCSV(
-        'ڕاپۆرتی-فیدباکەکان',
-        ['ناونیشان', 'جۆر', 'نێردەر', 'دۆخ', 'وەڵام'],
-        feedbacks.map((f: any) => [f.title, f.category, f.senderName, f.status, f.adminReply || ''])
-      );
-    } else {
-      exportToExcelCSV(
-        'ڕاپۆرتی-گشتی-ژیار',
-        ['بەش', 'کۆی گشتی'],
-        [
-          ['ئەندامان', members.length],
-          ['بەشەکان', departments.length],
-          ['چالاکییەکان', activities.length],
-          ['بەڵگەنامەکان', documents.length],
-          ['فیدباکەکان', feedbacks.length],
-        ]
-      );
-    }
-    onToast('ڕاپۆرت بە فۆرماتی ئێکسڵ دابەزێنرا.', 'success');
-  };
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F2620]">
-            ڕاپۆرت و شیکارییەکان
-          </h2>
-          <p className="text-sm text-slate-500">
-            دروستکردنی ڕاپۆرتی فەرمی، چاپکردن و هەناردەکردن بۆ ئێکسڵ
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={handleExportCurrent}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D9E7E0] bg-white text-sm font-bold text-[#0F2620] cursor-pointer"
-          >
-            <Download className="w-4 h-4 text-[#059669]" />
-            هەناردەکردن بۆ ئێکسڵ
-          </button>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] text-white text-sm font-bold shadow-sm cursor-pointer"
-          >
-            <Printer className="w-4 h-4" />
-            چاپکردن / PDF
-          </button>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2 no-print">
-        {reportOptions.map((opt: any) => (
-          <button
-            key={opt.id}
-            onClick={() => setReportType(opt.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-              reportType === opt.id
-                ? 'bg-[#059669] text-white'
-                : 'bg-white border border-[#D9E7E0] text-slate-600'
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="bg-white rounded-3xl border border-[#E2ECE7] p-6 space-y-6 shadow-xs">
-        <div className="flex items-center justify-between pb-4 border-b border-[#E2ECE7]">
-          <div className="flex items-center gap-3">
-            <OrgLogo logoUrl={orgSettings.logoUrl} size="md" showLabel={false} />
-            <div>
-              <h3 className="text-lg font-extrabold text-[#059669]">
-                {orgSettings.orgName || 'ڕێکخراوی ژیار'} — {orgSettings.branchName || 'لقی ڕاپەڕین'}
-              </h3>
-              <p className="text-xs text-slate-500">
-                {reportOptions.find((r: any) => r.id === reportType)?.label}
-              </p>
-            </div>
-          </div>
-          <span className="text-xs text-slate-500">
-            بەروار: {new Date().toISOString().split('T')[0]}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-          <div className="p-3 rounded-2xl bg-[#F6FAF8]">
-            <span className="text-xs text-slate-500 block">ئەندامان</span>
-            <strong className="text-xl text-[#059669]">{members.length}</strong>
-          </div>
-          <div className="p-3 rounded-2xl bg-[#F6FAF8]">
-            <span className="text-xs text-slate-500 block">بەشەکان</span>
-            <strong className="text-xl text-[#059669]">{departments.length}</strong>
-          </div>
-          <div className="p-3 rounded-2xl bg-[#F6FAF8]">
-            <span className="text-xs text-slate-500 block">چالاکییەکان</span>
-            <strong className="text-xl text-[#059669]">{activities.length}</strong>
-          </div>
-          <div className="p-3 rounded-2xl bg-[#F6FAF8]">
-            <span className="text-xs text-slate-500 block">بەڵگەنامەکان</span>
-            <strong className="text-xl text-[#059669]">{documents.length}</strong>
-          </div>
-          <div className="p-3 rounded-2xl bg-[#F6FAF8]">
-            <span className="text-xs text-slate-500 block">فیدباکەکان</span>
-            <strong className="text-xl text-[#059669]">{feedbacks.length}</strong>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <h4 className="text-sm font-bold text-[#0F2620] mb-3">دابەشبوونی دۆخی ئەندامان</h4>
-            <div className="h-60" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={memberStatusPie}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                    label
-                  >
-                    {memberStatusPie.map((_: any, i: number) => (
-                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="text-sm font-bold text-[#0F2620] mb-3">ژمارەی ئامادەبووان لە چالاکییەکان</h4>
-            {activityParticipantsBar.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-12">هیچ چالاکییەک تۆمار نەکراوە.</p>
-            ) : (
-              <div className="h-60" dir="ltr">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={activityParticipantsBar}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E3EAE6" />
-                    <XAxis dataKey="چالاکی" tick={{ fontSize: 10 }} />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Bar dataKey="ئامادەبوو" fill="#059669" radius={[8, 8, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ============================================================================
 // MODULE 10: NOTIFICATIONS (ئاگادارکردنەوەکان)
 // ============================================================================
@@ -4335,6 +4424,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState<any>({
     fullName: '',
+    membershipNumber: '',
     email: '',
     password: '',
     role: 'ئەندام',
@@ -4356,6 +4446,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
     setEditing(u);
     setForm({
       fullName: u.fullName || '',
+      membershipNumber: u.membershipNumber || '',
       email: u.email || '',
       password: '',
       role: u.role || 'ئەندام',
@@ -4370,6 +4461,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
     setEditing(null);
     setForm({
       fullName: '',
+      membershipNumber: '',
       email: '',
       password: '',
       role: 'ئەندام',
@@ -4411,8 +4503,8 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
-    if (!form.fullName.trim() || !form.email.trim()) {
-      onToast('تکایە ناو و ئیمەیڵ بنووسە.', 'error');
+    if (!form.fullName.trim() || (!form.membershipNumber.trim() && !form.email.trim())) {
+      onToast('تکایە ناو و ژمارەی ئەندامێتی بنووسە.', 'error');
       return;
     }
     if (!editing && !form.password.trim()) {
@@ -4422,6 +4514,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
 
     const payload: any = {
       fullName: form.fullName.trim(),
+      membershipNumber: form.membershipNumber.trim().toUpperCase(),
       email: form.email.trim().toLowerCase(),
       role: form.role,
       active: form.active !== false,
@@ -4435,6 +4528,7 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
 
     if (form.password.trim()) {
       payload.passwordHash = await hashPassword(form.password.trim());
+      payload.loginPassword = form.password.trim();
       payload.password = '';
     }
 
@@ -4502,8 +4596,8 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
             <table className="w-full text-right text-sm">
               <thead className="bg-[#F0F7F4] border-b border-[#E2ECE7] text-slate-600 text-xs">
                 <tr>
-                  <th className="py-3.5 px-4 font-bold">ناوی تەواو</th>
-                  <th className="py-3.5 px-4 font-bold">ئیمەیڵ</th>
+                  <th className="py-3.5 px-4 font-bold">ناوی سیانی</th>
+                  <th className="py-3.5 px-4 font-bold">ژ.ئەندامێتی / ئیمەیڵ</th>
                   <th className="py-3.5 px-4 font-bold">ڕۆڵ</th>
                   <th className="py-3.5 px-4 font-bold">بەشە ڕێگەپێدراوەکان</th>
                   <th className="py-3.5 px-4 font-bold">دۆخ</th>
@@ -4516,7 +4610,10 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
                   return (
                     <tr key={u.id} className="hover:bg-[#F0F7F4]/70 transition-colors">
                       <td className="py-3 px-4 font-bold text-[#0F2620]">{u.fullName}</td>
-                      <td className="py-3 px-4 text-xs" dir="ltr">{u.email}</td>
+                      <td className="py-3 px-4 text-xs" dir="ltr">
+                        <div className="font-mono font-bold text-[#047857]">{u.membershipNumber || '—'}</div>
+                        {u.email && <div className="text-[11px] text-slate-400">{u.email}</div>}
+                      </td>
                       <td className="py-3 px-4 text-xs font-bold text-[#059669]">{u.role}</td>
                       <td className="py-3 px-4">
                         {u.role === 'بەڕێوەبەری سیستەم' ? (
@@ -4644,14 +4741,24 @@ function UsersModule({ users, auditLogs, perms, onSaveUser, onToast }: any) {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">ئیمەیڵ *</label>
+              <label className="block text-xs font-bold mb-1">ژمارەی ئەندامێتی *</label>
+              <input
+                type="text"
+                value={form.membershipNumber}
+                onChange={(e: any) => setForm({ ...form, membershipNumber: e.target.value })}
+                placeholder="ZHY-RPR-1001"
+                className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm text-left font-mono uppercase"
+                dir="ltr"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">ئیمەیڵ (تەنها بۆ چوونەژوورەوەی بەڕێوەبەر)</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e: any) => setForm({ ...form, email: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm text-left"
                 dir="ltr"
-                required
               />
             </div>
             <div>
@@ -5255,9 +5362,11 @@ export default function App() {
 
   const myMemberRecord = useMemo(() => {
     if (!currentUser) return null;
+    const memNumLower = (currentUser.membershipNumber || '').toLowerCase();
     const emailLower = (currentUser.email || '').toLowerCase();
     return (
       members.find((m: any) => m.userId === currentUser.id) ||
+      members.find((m: any) => (m.membershipNumber || '').toLowerCase() === memNumLower && memNumLower.length > 0) ||
       members.find((m: any) => (m.email || '').toLowerCase() === emailLower && emailLower.length > 0) ||
       null
     );
@@ -5346,7 +5455,93 @@ export default function App() {
     }
   };
 
-  // Bulk Import Members from Excel / Word (matches departmentName to departmentId!)
+  // Sync a member record with its corresponding user login account (membershipNumber + loginPassword)
+  const syncMemberUserAccount = async (memberData: any, memberDocId?: string) => {
+    if (!fbUser) return;
+    const cleanMemNum = String(memberData.membershipNumber || '').trim().toUpperCase();
+    const rawPass = String(memberData.loginPassword || '').trim();
+    if (!cleanMemNum || !rawPass) return;
+
+    const now = new Date().toISOString();
+    const passwordHash = await hashPassword(rawPass);
+    const existingUser = users.find(
+      (u: any) =>
+        (memberData.userId && u.id === memberData.userId) ||
+        (u.membershipNumber || '').toLowerCase() === cleanMemNum.toLowerCase()
+    );
+
+    if (existingUser) {
+      await updateDoc(getPublicDoc('users', existingUser.id), {
+        fullName: memberData.fullName,
+        membershipNumber: cleanMemNum,
+        phone: memberData.phone || '',
+        loginPassword: rawPass,
+        passwordHash,
+        active: memberData.status !== 'ناچالاک' && memberData.status !== 'هەڵپەسێردراو',
+        updatedAt: now,
+      });
+      if (memberDocId && memberData.userId !== existingUser.id) {
+        await updateDoc(getPublicDoc('members', memberDocId), { userId: existingUser.id });
+      }
+    } else {
+      const userRef = await addDoc(getPublicCol('users'), {
+        fullName: memberData.fullName,
+        membershipNumber: cleanMemNum,
+        email: (memberData.email || '').trim().toLowerCase(),
+        phone: memberData.phone || '',
+        loginPassword: rawPass,
+        passwordHash,
+        role: 'ئەندام',
+        active: memberData.status !== 'ناچالاک' && memberData.status !== 'هەڵپەسێردراو',
+        allowedModules: [],
+        permissions: { ...DEFAULT_ROLE_PERMISSIONS['ئەندام'] },
+        createdAt: now,
+        updatedAt: now,
+      });
+      if (memberDocId) {
+        await updateDoc(getPublicDoc('members', memberDocId), { userId: userRef.id });
+      }
+    }
+  };
+
+  const handleSaveMember = async (data: any, id: string | null) => {
+    if (!fbUser) return;
+    try {
+      const now = new Date().toISOString();
+      const cleanMemNum =
+        String(data.membershipNumber || '').trim().toUpperCase() ||
+        generateMembershipNumber(members);
+      const loginPassword =
+        String(data.loginPassword || '').trim() || generateMemberPassword(6);
+
+      const finalData = {
+        ...data,
+        membershipNumber: cleanMemNum,
+        loginPassword,
+      };
+
+      if (id) {
+        await updateDoc(getPublicDoc('members', id), { ...finalData, updatedAt: now });
+        await syncMemberUserAccount(finalData, id);
+        await logAudit(`دەستکاریکردنی ئەندام (${finalData.fullName})`);
+        addToast(`ئەندام (${finalData.fullName}) بە سەرکەوتوویی نوێکرایەوە.`);
+      } else {
+        const ref = await addDoc(getPublicCol('members'), {
+          ...finalData,
+          createdAt: now,
+          updatedAt: now,
+        });
+        await syncMemberUserAccount(finalData, ref.id);
+        await logAudit(`زیادکردنی ئەندام (${finalData.fullName})`);
+        addToast(`ئەندام (${finalData.fullName}) تۆمارکرا — ژ.ئەندامێتی: ${cleanMemNum} • پاسوۆرد: ${loginPassword}`);
+      }
+    } catch (err) {
+      console.error(err);
+      addToast('هەڵەیەک لە پاشەکەوتکردندا ڕوویدا.', 'error');
+    }
+  };
+
+  // Bulk Import Members from Excel / Word (auto-generates membershipNumber + loginPassword & syncs accounts!)
   const handleBulkImportMembers = async (rows: ImportedMemberRow[]) => {
     if (!fbUser || rows.length === 0) return;
     const now = new Date().toISOString();
@@ -5354,8 +5549,12 @@ export default function App() {
     for (const row of rows) {
       const membershipNumber =
         row.membershipNumber && row.membershipNumber.trim()
-          ? row.membershipNumber.trim()
+          ? row.membershipNumber.trim().toUpperCase()
           : generateMembershipNumber(members, offset++);
+      const loginPassword =
+        row.loginPassword && row.loginPassword.trim()
+          ? row.loginPassword.trim()
+          : generateMemberPassword(6);
       const matchedDept = row.departmentName
         ? departments.find(
             (d: any) =>
@@ -5363,7 +5562,7 @@ export default function App() {
               (d.name || '').includes(row.departmentName.trim())
           )
         : null;
-      await addDoc(getPublicCol('members'), {
+      const memberPayload = {
         fullName: row.fullName,
         phone: row.phone,
         email: row.email,
@@ -5376,15 +5575,18 @@ export default function App() {
         occupationWorkplace: row.occupationWorkplace,
         joiningYear: row.joiningYear || String(new Date().getFullYear()),
         membershipNumber,
+        loginPassword,
         status: row.status || 'چالاک',
         notes: row.notes,
         photoUrl: '',
         createdAt: now,
         updatedAt: now,
-      });
+      };
+      const ref = await addDoc(getPublicCol('members'), memberPayload);
+      await syncMemberUserAccount(memberPayload, ref.id);
     }
     await logAudit(`هاوردەکردنی ${rows.length} ئەندام لە فایلی Excel/Word`);
-    addToast(`${rows.length} ئەندام بە سەرکەوتوویی هاوردە کران.`);
+    addToast(`${rows.length} ئەندام بە ژمارەی ئەندامێتی و پاسوۆردەوە هاوردە کران.`);
   };
 
   const handleAssignMemberDept = async (memberId: string, deptId: string, deptName: string) => {
@@ -5556,13 +5758,74 @@ export default function App() {
     await deleteRecord('chat_groups', groupId, `گرووپی (${name})`);
   };
 
-  const handleLogin = async (email: string, password: string) => {
-    const found = users.find(
-      (u: any) => (u.email || '').toLowerCase() === email && u.active !== false
+  const handleLogin = async (identifier: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+    const cleanLower = identifier.trim().toLowerCase();
+    const isEmailInput = cleanLower.includes('@');
+
+    // 1) Look up by membershipNumber for ALL users
+    let found = users.find(
+      (u: any) =>
+        (u.membershipNumber || '').toLowerCase() === cleanLower &&
+        u.active !== false
     );
-    if (!found) return false;
-    const ok = await verifyPassword(password, found);
-    if (!ok) return false;
+
+    // 2) Email login allowed ONLY for System Admin (بەڕێوەبەری سیستەم)
+    if (!found && isEmailInput) {
+      const byEmail = users.find(
+        (u: any) => (u.email || '').toLowerCase() === cleanLower && u.active !== false
+      );
+      if (byEmail) {
+        if (byEmail.role !== 'بەڕێوەبەری سیستەم') {
+          return {
+            ok: false,
+            error: 'ئەندامان تەنها لە ڕێگەی ژمارەی ئەندامێتییەوە دەتوانن بچنە ژوورەوە (ئیمەیڵ تەنها بۆ بەڕێوەبەری سیستەمە).',
+          };
+        }
+        found = byEmail;
+      }
+    }
+
+    // 3) Fallback: if member exists in `members` with matching membershipNumber & loginPassword (printed on card)
+    if (!found && !isEmailInput) {
+      const matchedMember = members.find(
+        (m: any) =>
+          (m.membershipNumber || '').toLowerCase() === cleanLower &&
+          m.status !== 'ناچالاک' &&
+          m.status !== 'هەڵپەسێردراو'
+      );
+      if (matchedMember && matchedMember.loginPassword && matchedMember.loginPassword === password) {
+        const now = new Date().toISOString();
+        const passwordHash = await hashPassword(password);
+        const autoUser: any = {
+          fullName: matchedMember.fullName,
+          membershipNumber: (matchedMember.membershipNumber || '').toUpperCase(),
+          email: (matchedMember.email || '').toLowerCase(),
+          phone: matchedMember.phone || '',
+          loginPassword: password,
+          passwordHash,
+          role: 'ئەندام',
+          active: true,
+          allowedModules: [],
+          permissions: { ...DEFAULT_ROLE_PERMISSIONS['ئەندام'] },
+          createdAt: now,
+          updatedAt: now,
+        };
+        const ref = await addDoc(getPublicCol('users'), autoUser);
+        await updateDoc(getPublicDoc('members', matchedMember.id), { userId: ref.id });
+        found = { id: ref.id, ...autoUser };
+      }
+    }
+
+    if (!found) {
+      return { ok: false, error: 'ژمارەی ئەندامێتی یان پاسوۆرد هەڵەیە، یان هەژمارەکەت ناچالاک کراوە.' };
+    }
+
+    const okPass =
+      (await verifyPassword(password, found)) ||
+      (Boolean(found.loginPassword) && found.loginPassword === password);
+    if (!okPass) {
+      return { ok: false, error: 'پاسوۆردی داخڵبوون هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.' };
+    }
 
     const safeUser = sanitizeUserForCache(found);
     setFallbackUser(safeUser);
@@ -5570,19 +5833,30 @@ export default function App() {
     persistSession(found);
     setActiveModule(found.role === 'بەڕێوەبەری سیستەم' ? 'dashboard' : 'member_home');
     addToast(`بەخێربێیتەوە، ${found.fullName}`);
-    return true;
+    return { ok: true };
   };
 
-  const handleRegisterMember = async ({ fullName, email, phone, departmentId, password }: any) => {
+  const handleRegisterMember = async ({
+    fullName,
+    membershipNumber,
+    email,
+    phone,
+    departmentId,
+    password,
+  }: any) => {
     const isFirst = users.length === 0;
     const role = isFirst ? 'بەڕێوەبەری سیستەم' : 'ئەندام';
     const passwordHash = await hashPassword(password);
     const now = new Date().toISOString();
+    const cleanMemNum =
+      String(membershipNumber || '').trim().toUpperCase() || generateMembershipNumber(members);
 
     const newUser: any = {
       fullName,
-      email,
+      membershipNumber: cleanMemNum,
+      email: (email || '').trim().toLowerCase(),
       phone: phone || '',
+      loginPassword: password,
       passwordHash,
       role,
       active: true,
@@ -5596,19 +5870,24 @@ export default function App() {
     const userRef = await addDoc(getPublicCol('users'), newUser);
 
     const existingMember = members.find(
-      (m: any) => (m.email || '').toLowerCase() === email.toLowerCase()
+      (m: any) => (m.membershipNumber || '').toLowerCase() === cleanMemNum.toLowerCase()
     );
     if (existingMember) {
       await updateDoc(getPublicDoc('members', existingMember.id), {
         userId: userRef.id,
+        fullName: fullName || existingMember.fullName,
+        phone: phone || existingMember.phone || '',
         departmentId: departmentId || existingMember.departmentId || '',
+        loginPassword: password,
         updatedAt: now,
       });
     } else {
       await addDoc(getPublicCol('members'), {
         userId: userRef.id,
         fullName,
-        email,
+        membershipNumber: cleanMemNum,
+        loginPassword: password,
+        email: (email || '').trim().toLowerCase(),
         phone: phone || '',
         departmentId: departmentId || '',
         zhyarRole: isFirst ? 'بەڕێوەبەری سیستەم' : 'ئەندامی بەش',
@@ -5618,9 +5897,8 @@ export default function App() {
         specialty: '',
         occupationWorkplace: '',
         joiningYear: String(new Date().getFullYear()),
-        membershipNumber: generateMembershipNumber(members),
         status: 'چالاک',
-        notes: 'تۆمارکراوە لە ڕێگەی ئیمەیڵ',
+        notes: 'تۆمارکراوە لە ڕێگەی ژمارەی ئەندامێتی',
         photoUrl: '',
         createdAt: now,
         updatedAt: now,
@@ -5630,7 +5908,7 @@ export default function App() {
     if (!isFirst) {
       await pushNotification(
         'ئەندامی نوێ تۆمار بوو',
-        `${fullName} (${email}) هەژماری نوێی دروست کرد.`
+        `${fullName} (${cleanMemNum}) هەژماری نوێی دروست کرد.`
       );
     }
 
@@ -5666,10 +5944,12 @@ export default function App() {
         updatedAt: now,
       });
     } else {
+      const assignedNum = currentUser.membershipNumber || generateMembershipNumber(members);
       await addDoc(getPublicCol('members'), {
         userId: currentUser.id,
-        email: currentUser.email,
-        membershipNumber: generateMembershipNumber(members),
+        email: currentUser.email || '',
+        membershipNumber: assignedNum,
+        loginPassword: currentUser.loginPassword || '',
         status: 'چالاک',
         notes: '',
         ...profileData,
@@ -5709,7 +5989,10 @@ export default function App() {
       ];
 
   const unlockedAdminItems = ADMIN_NAV_ITEMS.filter(
-    (item: any) => item.id !== 'chat' && allowedAdminModules.includes(item.id)
+    (item: any) =>
+      item.id !== 'chat' &&
+      item.id !== 'member_profile' &&
+      allowedAdminModules.includes(item.id)
   );
 
   return (
@@ -5730,6 +6013,7 @@ export default function App() {
         <LoginScreen
           orgSettings={orgSettings}
           users={users}
+          members={members}
           departments={departments}
           onLogin={handleLogin}
           onRegisterMember={handleRegisterMember}
@@ -6050,7 +6334,12 @@ export default function App() {
                   </button>
                 )}
 
-                <div className="hidden sm:flex items-center gap-2.5 pr-2.5 border-r border-[#E2ECE7]">
+                <button
+                  type="button"
+                  onClick={() => setActiveModule('member_profile')}
+                  className="hidden sm:flex items-center gap-2.5 pr-2.5 border-r border-[#E2ECE7] hover:opacity-85 transition-opacity cursor-pointer"
+                  title="کردنەوەی پڕۆفایلی من"
+                >
                   <div className="text-left">
                     <p className="text-xs font-bold text-[#0F2620]">{currentUser.fullName}</p>
                     <p className="text-[11px] text-slate-500">{currentUser.role}</p>
@@ -6058,7 +6347,7 @@ export default function App() {
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#059669] to-[#14B8A6] text-white font-bold text-xs flex items-center justify-center shadow-sm">
                     {(currentUser.fullName || 'ب')[0]}
                   </div>
-                </div>
+                </button>
               </div>
             </header>
 
@@ -6096,9 +6385,11 @@ export default function App() {
               {activeModule === 'member_activities' && (
                 <MemberActivitiesModule
                   activities={activities}
+                  departments={departments}
                   myMemberRecord={myMemberRecord}
                   Modal={Modal}
                   EmptyState={EmptyState}
+                  StatusBadge={StatusBadge}
                 />
               )}
 
@@ -6169,9 +6460,7 @@ export default function App() {
                   perms={perms}
                   onToast={addToast}
                   onBulkImport={handleBulkImportMembers}
-                  onSave={(data: any, id: string | null) =>
-                    saveRecord('members', data, id, `ئەندام (${data.fullName})`)
-                  }
+                  onSave={handleSaveMember}
                   onDelete={(id: string, name: string) =>
                     deleteRecord('members', id, `ئەندام (${name})`)
                   }
@@ -6182,6 +6471,7 @@ export default function App() {
                 <DepartmentsModule
                   departments={departments}
                   members={members}
+                  activities={activities}
                   orgSettings={orgSettings}
                   perms={perms}
                   onToast={addToast}
@@ -6198,6 +6488,7 @@ export default function App() {
               {activeModule === 'activities' && allowedAdminModules.includes('activities') && (
                 <ActivitiesModule
                   activities={activities}
+                  departments={departments}
                   members={members}
                   perms={perms}
                   onToast={addToast}
@@ -6273,6 +6564,8 @@ export default function App() {
                   feedbacks={feedbacks}
                   orgSettings={orgSettings}
                   onToast={addToast}
+                  OrgLogo={OrgLogo}
+                  StatusBadge={StatusBadge}
                 />
               )}
 

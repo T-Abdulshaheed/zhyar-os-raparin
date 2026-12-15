@@ -23,7 +23,13 @@ import {
   X,
   Upload,
   Building2,
+  Calendar,
+  List,
+  ChevronRight,
+  ChevronLeft,
 } from 'lucide-react';
+import { getActivityStatus, isActivityConducted } from '../utils/activityHelpers';
+import { printMembershipCards } from '../utils/printCards';
 
 const FEEDBACK_CATEGORIES = [
   'پێشنیار',
@@ -34,6 +40,23 @@ const FEEDBACK_CATEGORIES = [
 ];
 
 const FEEDBACK_STATUSES = ['نوێ', 'لە ژێر پێداچوونەوە', 'وەڵامدراوەتەوە'];
+
+const KURDISH_MONTHS = [
+  'کانوونی دووەم',
+  'شوبات',
+  'ئازار',
+  'نیسان',
+  'ئایار',
+  'حوزەیران',
+  'تەمموز',
+  'ئاب',
+  'ئەیلوول',
+  'تشرینی یەکەم',
+  'تشرینی دووەم',
+  'کانوونی یەکەم',
+];
+
+const KURDISH_DAYS_SHORT = ['شەممە', 'یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی'];
 
 function formatDate(dateStr?: string) {
   if (!dateStr) return '—';
@@ -70,7 +93,10 @@ export function MemberHomeModule({
   onNavigate,
   StatusBadge,
 }: any) {
-  const today = new Date().toISOString().split('T')[0];
+  const getDeptName = (id?: string) => {
+    if (!id) return 'گشتی';
+    return departments.find((d: any) => d.id === id)?.name || 'گشتی';
+  };
 
   const myDepartmentName = useMemo(() => {
     if (!myMemberRecord?.departmentId) return 'بەش دیارینەکراوە';
@@ -83,15 +109,18 @@ export function MemberHomeModule({
   const conductedActivities = useMemo(
     () =>
       activities
-        .filter((a: any) => (a.date || '') <= today || Number(a.actualParticipants || 0) > 0 || Boolean(a.outcomes))
+        .filter((a: any) => isActivityConducted(a))
         .sort((a: any, b: any) => (b.date || '').localeCompare(a.date || '')),
-    [activities, today]
+    [activities]
   );
 
   const myAttendedCount = useMemo(() => {
     if (!myMemberRecord) return 0;
     return activities.filter(
-      (a: any) => Array.isArray(a.attendees) && a.attendees.includes(myMemberRecord.id)
+      (a: any) =>
+        getActivityStatus(a) !== 'ئەنجامنەدراوە' &&
+        Array.isArray(a.attendees) &&
+        a.attendees.includes(myMemberRecord.id)
     ).length;
   }, [activities, myMemberRecord]);
 
@@ -106,7 +135,7 @@ export function MemberHomeModule({
         <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#6EE7B7]/25 blur-3xl" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-[#ECFDF5] mb-2.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-[#A7F3D0] mb-2.5">
               <Sparkles className="w-3.5 h-3.5" />
               پۆرتاڵی ئەندامان • {orgSettings?.orgName || 'ڕێکخراوی ژیار'}
             </div>
@@ -115,16 +144,16 @@ export function MemberHomeModule({
             </h2>
             <p className="text-xs sm:text-sm text-emerald-50/90 mt-1.5 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 bg-white/12 px-2.5 py-0.5 rounded-lg border border-white/15">
-                <Building2 className="w-3.5 h-3.5 text-[#ECFDF5]" />
+                <Building2 className="w-3.5 h-3.5 text-[#A7F3D0]" />
                 ئەندامی بەش: {myDepartmentName}
               </span>
-              {myMemberRecord?.zhyarRole && (
-                <span className="bg-white/10 px-2.5 py-0.5 rounded-lg">
-                  {myMemberRecord.zhyarRole}
+              {myMemberRecord?.membershipNumber && (
+                <span className="bg-white/12 px-2.5 py-0.5 rounded-lg font-mono text-xs" dir="ltr">
+                  {myMemberRecord.membershipNumber}
                 </span>
               )}
               {unlockedAdminCount > 0 && (
-                <span className="bg-white text-[#047857]/25 text-[#F6E3B4] px-2.5 py-0.5 rounded-lg text-xs font-bold">
+                <span className="bg-white/20 text-white px-2.5 py-0.5 rounded-lg text-xs font-bold">
                   {unlockedAdminCount} بەشی کارگێڕیت بۆ کراوەتەوە
                 </span>
               )}
@@ -152,7 +181,7 @@ export function MemberHomeModule({
             </button>
             <button
               onClick={() => onNavigate('member_feedback')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#047857] hover:bg-emerald-50 text-[#142B24] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#047857] text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer"
             >
               <MessageSquarePlus className="w-4 h-4" />
               ناردنی پێشنیار
@@ -219,7 +248,7 @@ export function MemberHomeModule({
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#0F2620] truncate">{act.title}</p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        {act.location || 'شوێن دیارینەکراوە'} • {formatDate(act.date)}
+                        بەشی {getDeptName(act.departmentId)} • {formatDate(act.date)}
                       </p>
                     </div>
                     {attended ? (
@@ -287,7 +316,7 @@ export function MemberHomeModule({
 }
 
 // ============================================================================
-// MEMBER SECTION 2: پڕۆفایلی من (MemberProfileModule — هەموو ٩ خانەکە + هەڵبژاردنی بەش)
+// MEMBER & ADMIN SECTION: پڕۆفایلی من (MemberProfileModule)
 // ============================================================================
 export function MemberProfileModule({
   currentUser,
@@ -303,6 +332,11 @@ export function MemberProfileModule({
 }: any) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const getDeptName = (id?: string) => {
+    if (!id) return 'دیارینەکراوە';
+    return departments.find((d: any) => d.id === id)?.name || 'دیارینەکراوە';
+  };
 
   const buildForm = () => ({
     fullName: myMemberRecord?.fullName || currentUser?.fullName || '',
@@ -322,18 +356,20 @@ export function MemberProfileModule({
 
   const [form, setForm] = useState(buildForm);
 
-  const myDepartmentName = useMemo(() => {
-    if (!myMemberRecord?.departmentId) return 'دیارینەکراوە';
-    return (
-      departments.find((d: any) => d.id === myMemberRecord.departmentId)?.name ||
-      'دیارینەکراوە'
-    );
-  }, [departments, myMemberRecord]);
+  const myDepartmentName = useMemo(
+    () => getDeptName(myMemberRecord?.departmentId),
+    [departments, myMemberRecord]
+  );
 
   const myHistory = useMemo(() => {
     if (!myMemberRecord) return [];
     return activities
-      .filter((a: any) => Array.isArray(a.attendees) && a.attendees.includes(myMemberRecord.id))
+      .filter(
+        (a: any) =>
+          getActivityStatus(a) !== 'ئەنجامنەدراوە' &&
+          Array.isArray(a.attendees) &&
+          a.attendees.includes(myMemberRecord.id)
+      )
       .sort((a: any, b: any) => (b.date || '').localeCompare(a.date || ''));
   }, [activities, myMemberRecord]);
 
@@ -364,6 +400,32 @@ export function MemberProfileModule({
     }
   };
 
+  const handlePrintMyCard = () => {
+    const cardRecord = myMemberRecord || {
+      id: currentUser?.id,
+      fullName: currentUser?.fullName,
+      membershipNumber: currentUser?.membershipNumber || '—',
+      loginPassword: currentUser?.loginPassword || '—',
+      departmentId: '',
+      zhyarRole: currentUser?.role,
+      joiningYear: String(new Date().getFullYear()),
+    };
+    const ok = printMembershipCards(
+      [cardRecord],
+      getDeptName,
+      orgSettings,
+      `کارتی ئەندامێتی — ${cardRecord.fullName}`
+    );
+    if (!ok) {
+      onToast('تکایە ڕێگە بدە بە کردنەوەی پەنجەرەی چاپکردن (Pop-up).', 'error');
+    }
+  };
+
+  const displayMembershipNum =
+    myMemberRecord?.membershipNumber || currentUser?.membershipNumber || '—';
+  const displayPassword =
+    myMemberRecord?.loginPassword || currentUser?.loginPassword || '••••••••';
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
@@ -375,7 +437,7 @@ export function MemberProfileModule({
         </div>
         <div className="flex gap-2">
           <button
-            onClick={() => window.print()}
+            onClick={handlePrintMyCard}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D9E7E0] bg-white hover:bg-[#ECFDF5] text-sm font-bold text-[#0F2620] cursor-pointer"
           >
             <Printer className="w-4 h-4 text-[#059669]" />
@@ -395,7 +457,7 @@ export function MemberProfileModule({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Official Printable Membership Card */}
+        {/* Official Printable Membership Card Preview */}
         <div className="lg:col-span-5">
           <div className="rounded-3xl border-2 border-[#059669] overflow-hidden bg-white shadow-lg">
             <div className="bg-gradient-to-l from-[#07241D] via-[#047857] to-[#10B981] text-white p-5 flex items-center justify-between">
@@ -406,12 +468,12 @@ export function MemberProfileModule({
                   <p className="text-xs text-emerald-100">{orgSettings?.branchName || 'لقی ڕاپەڕین'}</p>
                 </div>
               </div>
-              <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#10B981] text-white text-[#112A22]">
+              <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white/20 text-white border border-white/30">
                 کارتی ئەندامێتی
               </span>
             </div>
             <div className="p-5 flex items-center justify-between gap-4">
-              <div className="space-y-2 text-sm min-w-0">
+              <div className="space-y-2 text-sm min-w-0 flex-1">
                 <div className="flex items-center gap-3 mb-2">
                   {myMemberRecord?.photoUrl ? (
                     <img
@@ -420,7 +482,7 @@ export function MemberProfileModule({
                       className="w-14 h-14 rounded-2xl object-cover border border-[#D9E7E0]"
                     />
                   ) : (
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] text-white text-xl font-extrabold flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#059669] to-[#10B981] text-white text-xl font-extrabold flex items-center justify-center shrink-0">
                       {(myMemberRecord?.fullName || currentUser?.fullName || 'ئ')[0]}
                     </div>
                   )}
@@ -433,25 +495,32 @@ export function MemberProfileModule({
                     </div>
                   </div>
                 </div>
-                <p className="text-xs text-slate-600">
-                  ژمارەی ئەندامێتی:{' '}
-                  <strong className="font-mono text-[#059669]">
-                    {myMemberRecord?.membershipNumber || '—'}
-                  </strong>
-                </p>
+
+                <div className="p-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-1 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-600">ژمارەی ئەندامێتی:</span>
+                    <strong className="font-mono text-[#047857]" dir="ltr">
+                      {displayMembershipNum}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-600">پاسوۆردی داخڵبوون:</span>
+                    <strong className="font-mono text-[#047857] bg-white px-2 py-0.5 rounded border border-emerald-200" dir="ltr">
+                      {displayPassword}
+                    </strong>
+                  </div>
+                </div>
+
                 <p className="text-xs text-slate-600">
                   ئەندامی بەش: <strong>{myDepartmentName}</strong>
                 </p>
                 <p className="text-xs text-slate-600">
-                  ئەرک لە ژیار: <strong>{myMemberRecord?.zhyarRole || '—'}</strong>
-                </p>
-                <p className="text-xs text-slate-600">
-                  ساڵی پەیوەندی: <strong>{myMemberRecord?.joiningYear || '—'}</strong>
+                  ئەرک لە ژیار: <strong>{myMemberRecord?.zhyarRole || currentUser?.role || '—'}</strong>
                 </p>
               </div>
               <QRCodeSVG
-                value={`${myMemberRecord?.membershipNumber || currentUser?.id}|${myMemberRecord?.fullName || currentUser?.fullName}`}
-                size={92}
+                value={String(displayMembershipNum !== '—' ? displayMembershipNum : currentUser?.id || 'ZHYAR')}
+                size={88}
               />
             </div>
           </div>
@@ -606,7 +675,7 @@ export function MemberProfileModule({
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F6FAF8] border border-[#E6F0EB]">
                   <span className="text-xs text-slate-500 block">ئەرک لە ژیار</span>
-                  <strong className="text-[#0F2620]">{myMemberRecord?.zhyarRole || '—'}</strong>
+                  <strong className="text-[#0F2620]">{myMemberRecord?.zhyarRole || currentUser?.role || '—'}</strong>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#F6FAF8] border border-[#E6F0EB]">
                   <span className="text-xs text-slate-500 block">ناونیشان</span>
@@ -673,41 +742,82 @@ export function MemberProfileModule({
 }
 
 // ============================================================================
-// MEMBER SECTION 3: ڕاپۆرتی چالاکییەکان (MemberActivitiesModule)
+// MEMBER SECTION 3: ڕاپۆرتی چالاکییەکان (LIST + MOBILE-RESPONSIVE CALENDAR)
 // ============================================================================
 export function MemberActivitiesModule({
   activities,
+  departments,
   myMemberRecord,
   Modal,
   EmptyState,
+  StatusBadge,
 }: any) {
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [search, setSearch] = useState('');
-  const [filterMode, setFilterMode] = useState<'conducted' | 'mine' | 'all'>('conducted');
+  const [filterMode, setFilterMode] = useState<'conducted' | 'mine' | 'all'>('all');
+  const [deptFilter, setDeptFilter] = useState('هەمووان');
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
-  const today = new Date().toISOString().split('T')[0];
+  // Calendar state
+  const now = new Date();
+  const [calYear, setCalYear] = useState<number>(now.getFullYear());
+  const [calMonth, setCalMonth] = useState<number>(now.getMonth());
+  const [selectedDayKey, setSelectedDayKey] = useState<string>(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  );
+
+  const getDeptName = (id?: string) => {
+    if (!id) return 'گشتی';
+    return departments.find((d: any) => d.id === id)?.name || 'گشتی';
+  };
 
   const filtered = useMemo(() => {
     return [...activities]
       .filter((a: any) => {
-        const isConducted =
-          (a.date || '') <= today || Number(a.actualParticipants || 0) > 0 || Boolean(a.outcomes);
+        const status = getActivityStatus(a);
         const attended =
           myMemberRecord && Array.isArray(a.attendees) && a.attendees.includes(myMemberRecord.id);
 
-        if (filterMode === 'conducted' && !isConducted) return false;
+        if (filterMode === 'conducted' && status !== 'ئەنجامدراوە') return false;
         if (filterMode === 'mine' && !attended) return false;
+        if (deptFilter !== 'هەمووان' && (a.departmentId || '') !== deptFilter) return false;
 
         const q = search.trim().toLowerCase();
         if (!q) return true;
         return (
           (a.title || '').toLowerCase().includes(q) ||
           (a.location || '').toLowerCase().includes(q) ||
-          (a.outcomes || '').toLowerCase().includes(q)
+          (a.outcomes || '').toLowerCase().includes(q) ||
+          getDeptName(a.departmentId).toLowerCase().includes(q)
         );
       })
       .sort((a: any, b: any) => (b.date || '').localeCompare(a.date || ''));
-  }, [activities, filterMode, search, today, myMemberRecord]);
+  }, [activities, filterMode, deptFilter, search, myMemberRecord, departments]);
+
+  // Calendar calculations (Saturday-first Kurdish week: Sat=0, Sun=1, ..., Fri=6)
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDayJs = new Date(calYear, calMonth, 1).getDay(); // 0=Sun..6=Sat
+  const startOffset = (firstDayJs + 1) % 7; // Sat=0, Sun=1, ..., Fri=6
+
+  const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+  const monthActivities = useMemo(
+    () =>
+      filtered
+        .filter((a: any) => (a.date || '').startsWith(monthPrefix))
+        .sort((a: any, b: any) => (a.date || '').localeCompare(b.date || '')),
+    [filtered, monthPrefix]
+  );
+
+  const selectedDayActivities = useMemo(
+    () => filtered.filter((a: any) => a.date === selectedDayKey),
+    [filtered, selectedDayKey]
+  );
+
+  const stepCalMonth = (delta: number) => {
+    const next = new Date(calYear, calMonth + delta, 1);
+    setCalYear(next.getFullYear());
+    setCalMonth(next.getMonth());
+  };
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -715,58 +825,295 @@ export function MemberActivitiesModule({
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F2620]">ڕاپۆرتی چالاکییەکان</h2>
           <p className="text-sm text-slate-500">
-            بینینی چالاکییە ئەنجامدراوەکان، دەرەنجامەکان و ئامارەکانی ئامادەبوون
+            بینینی چالاکییەکان بە شێوەی لیست یان ڕۆژژمێر لەسەر مۆبایل و کۆمپیوتەر
           </p>
         </div>
-        <div className="flex rounded-2xl bg-white border border-[#D9E7E0] p-1">
-          <button
-            onClick={() => setFilterMode('conducted')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              filterMode === 'conducted' ? 'bg-[#059669] text-white' : 'text-slate-600'
-            }`}
-          >
-            ئەنجامدراوەکان
-          </button>
-          <button
-            onClick={() => setFilterMode('mine')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              filterMode === 'mine' ? 'bg-[#059669] text-white' : 'text-slate-600'
-            }`}
-          >
-            بەشداربوونەکانم
-          </button>
-          <button
-            onClick={() => setFilterMode('all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              filterMode === 'all' ? 'bg-[#059669] text-white' : 'text-slate-600'
-            }`}
-          >
-            هەمووان
-          </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* List / Calendar Toggle */}
+          <div className="flex rounded-2xl bg-white border border-[#D9E7E0] p-1 shadow-2xs">
+            <button
+              onClick={() => setViewMode('list')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                viewMode === 'list' ? 'bg-[#059669] text-white' : 'text-slate-600'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              لیست
+            </button>
+            <button
+              onClick={() => setViewMode('calendar')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                viewMode === 'calendar' ? 'bg-[#059669] text-white' : 'text-slate-600'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              ڕۆژژمێر
+            </button>
+          </div>
+
+          <div className="flex rounded-2xl bg-white border border-[#D9E7E0] p-1">
+            <button
+              onClick={() => setFilterMode('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                filterMode === 'all' ? 'bg-[#059669] text-white' : 'text-slate-600'
+              }`}
+            >
+              هەمووان
+            </button>
+            <button
+              onClick={() => setFilterMode('conducted')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                filterMode === 'conducted' ? 'bg-[#059669] text-white' : 'text-slate-600'
+              }`}
+            >
+              ئەنجامدراوەکان
+            </button>
+            <button
+              onClick={() => setFilterMode('mine')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                filterMode === 'mine' ? 'bg-[#059669] text-white' : 'text-slate-600'
+              }`}
+            >
+              بەشداربوونەکانم
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E2ECE7] p-4 shadow-xs">
-        <div className="relative">
+      {/* Search & Department Filter */}
+      <div className="bg-white rounded-2xl border border-[#E2ECE7] p-4 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="relative md:col-span-2">
           <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
           <input
             type="text"
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
-            placeholder="گەڕان لە ناونیشان، شوێن یان دەرەنجامی چالاکییەکان..."
+            placeholder="گەڕان لە ناونیشان، شوێن، بەش یان دەرەنجامی چالاکییەکان..."
             className="w-full pr-10 pl-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
           />
         </div>
+        <select
+          value={deptFilter}
+          onChange={(e: any) => setDeptFilter(e.target.value)}
+          className="px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
+        >
+          <option value="هەمووان">هەموو بەشەکان</option>
+          {departments.map((d: any) => (
+            <option key={d.id} value={d.id}>
+              بەشی {d.name}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {filtered.length === 0 ? (
+      {viewMode === 'calendar' ? (
+        <div className="space-y-4">
+          {/* Responsive Calendar Card */}
+          <div className="bg-white rounded-3xl border border-[#E2ECE7] p-4 sm:p-5 shadow-[0_2px_14px_-6px_rgba(10,45,35,0.06)]">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <button
+                onClick={() => stepCalMonth(-1)}
+                className="p-2 rounded-xl border border-[#D9E7E0] hover:bg-[#ECFDF5] cursor-pointer"
+                aria-label="مانگی پێشوو"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <div className="text-center">
+                <h3 className="font-extrabold text-sm sm:text-base text-[#059669]">
+                  {KURDISH_MONTHS[calMonth]} {calYear}
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  {monthActivities.length} چالاکی لەم مانگەدا
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => {
+                    const t = new Date();
+                    setCalYear(t.getFullYear());
+                    setCalMonth(t.getMonth());
+                    setSelectedDayKey(
+                      `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+                    );
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-[#ECFDF5] text-[#059669] text-[11px] font-bold cursor-pointer hidden sm:inline-block"
+                >
+                  ئەمڕۆ
+                </button>
+                <button
+                  onClick={() => stepCalMonth(1)}
+                  className="p-2 rounded-xl border border-[#D9E7E0] hover:bg-[#ECFDF5] cursor-pointer"
+                  aria-label="مانگی دواتر"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Day Headers */}
+            <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[10px] sm:text-xs font-bold text-slate-500 mb-2">
+              {KURDISH_DAYS_SHORT.map((d: string) => (
+                <div key={d} className="py-1 truncate">
+                  {d}
+                </div>
+              ))}
+            </div>
+
+            {/* Day Cells Grid */}
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
+              {Array.from({ length: startOffset }, (_: any, idx: number) => (
+                <div key={`empty-${idx}`} className="min-h-[46px] sm:min-h-[82px]" />
+              ))}
+
+              {Array.from({ length: daysInMonth }, (_: any, i: number) => {
+                const day = i + 1;
+                const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(
+                  day
+                ).padStart(2, '0')}`;
+                const dayActs = filtered.filter((a: any) => a.date === dateKey);
+                const isSelected = selectedDayKey === dateKey;
+                const isToday =
+                  dateKey ===
+                  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+                    now.getDate()
+                  ).padStart(2, '0')}`;
+
+                return (
+                  <button
+                    type="button"
+                    key={day}
+                    onClick={() => setSelectedDayKey(dateKey)}
+                    className={`min-h-[48px] sm:min-h-[84px] p-1.5 sm:p-2 rounded-xl sm:rounded-2xl border text-right flex flex-col justify-between transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#ECFDF5] border-[#059669] ring-2 ring-[#059669]/25'
+                        : dayActs.length > 0
+                        ? 'bg-[#F6FAF8] border-[#A7F3D0] hover:bg-[#ECFDF5]'
+                        : 'bg-white border-[#EEF3F0] hover:bg-[#F6FAF8]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span
+                        className={`text-[11px] sm:text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
+                          isToday
+                            ? 'bg-[#059669] text-white'
+                            : isSelected
+                            ? 'text-[#047857]'
+                            : 'text-slate-600'
+                        }`}
+                      >
+                        {day}
+                      </span>
+                      {dayActs.length > 0 && (
+                        <span className="sm:hidden flex gap-0.5">
+                          {dayActs.slice(0, 3).map((a: any) => {
+                            const st = getActivityStatus(a);
+                            return (
+                              <span
+                                key={a.id}
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  st === 'ئەنجامنەدراوە'
+                                    ? 'bg-rose-500'
+                                    : st === 'ئەنجامدراوە'
+                                    ? 'bg-emerald-600'
+                                    : 'bg-sky-500'
+                                }`}
+                              />
+                            );
+                          })}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Desktop activity pills */}
+                    <div className="hidden sm:block mt-1 space-y-1 w-full">
+                      {dayActs.slice(0, 2).map((a: any) => {
+                        const st = getActivityStatus(a);
+                        return (
+                          <div
+                            key={a.id}
+                            onClick={(e: any) => {
+                              e.stopPropagation();
+                              setSelectedActivity(a);
+                            }}
+                            className={`text-[10px] px-1.5 py-0.5 rounded-md text-white truncate font-semibold ${
+                              st === 'ئەنجامنەدراوە'
+                                ? 'bg-rose-500'
+                                : st === 'ئەنجامدراوە'
+                                ? 'bg-[#059669]'
+                                : 'bg-sky-600'
+                            }`}
+                            title={a.title}
+                          >
+                            {a.title}
+                          </div>
+                        );
+                      })}
+                      {dayActs.length > 2 && (
+                        <span className="text-[10px] font-bold text-[#059669] block">
+                          + {dayActs.length - 2} تر
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Selected Day / Month Details Panel (Makes Mobile Experience Crisp & Effortless) */}
+          <div className="bg-white rounded-3xl border border-[#E2ECE7] p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-extrabold text-[#0F2620]">
+                {selectedDayActivities.length > 0
+                  ? `چالاکییەکانی ڕێکەوتی ${selectedDayKey}`
+                  : `چالاکییەکانی مانگی ${KURDISH_MONTHS[calMonth]} ${calYear}`}
+              </h4>
+              <span className="text-xs font-bold text-[#059669]">
+                {(selectedDayActivities.length > 0 ? selectedDayActivities : monthActivities).length} چالاکی
+              </span>
+            </div>
+
+            {(selectedDayActivities.length > 0 ? selectedDayActivities : monthActivities).length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-6">
+                هیچ چالاکییەک لەم ڕێکەوت و مانگەدا تۆمار نەکراوە.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {(selectedDayActivities.length > 0 ? selectedDayActivities : monthActivities).map((act: any) => {
+                  const status = getActivityStatus(act);
+                  return (
+                    <div
+                      key={act.id}
+                      onClick={() => setSelectedActivity(act)}
+                      className="p-4 rounded-2xl bg-[#F6FAF8] hover:bg-[#ECFDF5] border border-[#E6F0EB] transition-colors cursor-pointer space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-[#059669] bg-white px-2 py-0.5 rounded-lg border border-[#D9E7E0]">
+                          بەشی {getDeptName(act.departmentId)}
+                        </span>
+                        <StatusBadge status={status} />
+                      </div>
+                      <p className="font-extrabold text-sm text-[#0F2620]">{act.title}</p>
+                      <p className="text-xs text-slate-500">
+                        {formatDate(act.date)} • {act.time || '—'} • {act.location || '—'}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : filtered.length === 0 ? (
         <EmptyState
           title="هیچ چالاکییەک نەدۆزرایەوە"
-          subtitle="چالاکییە ئەنجامدراوەکانی ڕێکخراو لێرەدا دەردەکەون."
+          subtitle="چالاکییە تۆمارکراوەکانی ڕێکخراو لێرەدا دەردەکەون."
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((act: any) => {
+            const status = getActivityStatus(act);
             const attended =
               myMemberRecord && Array.isArray(act.attendees) && act.attendees.includes(myMemberRecord.id);
             return (
@@ -775,9 +1122,16 @@ export function MemberActivitiesModule({
                 className="bg-white rounded-3xl border border-[#E2ECE7] p-5 shadow-[0_2px_12px_-6px_rgba(10,45,35,0.06)] hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#059669] bg-[#ECFDF5] px-2.5 py-0.5 rounded-lg border border-emerald-200/70">
+                      <Building2 className="w-3 h-3" />
+                      بەشی {getDeptName(act.departmentId)}
+                    </span>
+                    <StatusBadge status={status} />
+                  </div>
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-extrabold text-base text-[#0F2620]">{act.title}</h3>
-                    <span className="shrink-0 text-xs font-bold text-[#059669] bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/70">
+                    <span className="shrink-0 text-xs font-bold text-slate-600 bg-[#F6FAF8] px-2.5 py-1 rounded-xl border border-[#E6F0EB] tabular-nums">
                       {formatDate(act.date)}
                     </span>
                   </div>
@@ -834,9 +1188,15 @@ export function MemberActivitiesModule({
       >
         {selectedActivity && (
           <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold px-3 py-1 rounded-xl bg-[#ECFDF5] text-[#059669]">
+                بەشی {getDeptName(selectedActivity.departmentId)}
+              </span>
+              <StatusBadge status={getActivityStatus(selectedActivity)} />
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-[#F6FAF8]">
-                <span className="text-slate-500 block">بەروار</span>
+                <span className="text-slate-500 block">ڕێکەوت</span>
                 <strong>{formatDate(selectedActivity.date)}</strong>
               </div>
               <div className="p-3 rounded-2xl bg-[#F6FAF8]">
@@ -866,7 +1226,7 @@ export function MemberActivitiesModule({
 }
 
 // ============================================================================
-// MEMBER SECTION 4: فیدباک و پێشنیار (MemberFeedbackModule — بێ پیشاندانی ناوی وەڵامدەرەوە!)
+// MEMBER SECTION 4: فیدباک و پێشنیار (MemberFeedbackModule)
 // ============================================================================
 export function MemberFeedbackModule({
   currentUser,
@@ -896,7 +1256,7 @@ export function MemberFeedbackModule({
         anonymous,
         userId: currentUser.id,
         senderName: anonymous ? 'ئەندامی نهێنی' : currentUser.fullName,
-        senderEmail: anonymous ? '' : currentUser.email,
+        senderEmail: anonymous ? '' : currentUser.membershipNumber || currentUser.email || '',
         status: 'نوێ',
         adminReply: '',
         repliedBy: '',
@@ -1018,9 +1378,7 @@ export function MemberFeedbackModule({
                   </p>
                   {fb.adminReply && (
                     <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-xs text-emerald-950 space-y-1">
-                      <p className="font-extrabold text-[#059669]">
-                        وەڵامی کارگێڕی:
-                      </p>
+                      <p className="font-extrabold text-[#059669]">وەڵامی کارگێڕی:</p>
                       <p className="leading-relaxed whitespace-pre-line">{fb.adminReply}</p>
                     </div>
                   )}

@@ -14,6 +14,7 @@ export interface ImportedMemberRow {
   joiningYear: string;
   departmentName: string;
   membershipNumber: string;
+  loginPassword: string;
   status: string;
   notes: string;
 }
@@ -114,6 +115,7 @@ function mapMatrixToMembers(matrix: string[][]): ImportedMemberRow[] {
       joiningYear: currentYear,
       departmentName: '',
       membershipNumber: '',
+      loginPassword: '',
       status: 'چالاک',
       notes: '',
     };
@@ -308,6 +310,7 @@ export function exportMembersWorkbook(
   const headers = [
     '#',
     'ژمارەی ئەندامێتی',
+    'پاسوۆردی داخڵبوون',
     'ناوی سیانی',
     'ژ.مۆبایل',
     'ئەندامی بەش',
@@ -324,6 +327,7 @@ export function exportMembersWorkbook(
   const rows = membersList.map((m: any, idx: number) => [
     idx + 1,
     m.membershipNumber || '',
+    m.loginPassword || '',
     m.fullName || '',
     m.phone || '',
     getDeptName(m.departmentId),
@@ -495,7 +499,7 @@ export function exportDepartmentMembersToPdf(
       <div class="meta">
         <div>بەرپرسی بەش: <strong>${escapeHtml(department?.manager || '—')}</strong></div>
         <div>ژمارەی ئەندامان: <strong>${deptMembers.length}</strong></div>
-        <div>بەرواری دەرچوون: <strong>${today}</strong></div>
+        <div>ڕێکەوتی دەرچوون: <strong>${today}</strong></div>
       </div>
     </div>
     <div class="dept-bar">
@@ -533,4 +537,19 @@ export function exportDepartmentMembersToPdf(
   win.document.write(html);
   win.document.close();
   return true;
+}
+
+export function exportTableToExcel(
+  filename: string,
+  sheetTitle: string,
+  headers: string[],
+  rows: (string | number)[][]
+): void {
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  ws['!cols'] = headers.map(() => ({ wch: 20 }));
+  const wb = XLSX.utils.book_new();
+  wb.Workbook = { Views: [{ RTL: true }] };
+  const safeSheet = sheetTitle.replace(/[\\/?*[\]:]/g, '').slice(0, 30) || 'ڕاپۆرت';
+  XLSX.utils.book_append_sheet(wb, ws, safeSheet);
+  XLSX.writeFile(wb, `${filename}.xlsx`);
 }
