@@ -4,6 +4,8 @@ import {
   getAuth,
   signInAnonymously,
   onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
 } from 'firebase/auth';
 import {
   getFirestore,
@@ -92,7 +94,7 @@ import {
   AdminFeedbackModule,
   PwaInstallModal,
 } from './components/MemberPortal';
-import { ChatModule, GENERAL_CHAT_ID } from './components/ChatModule';
+import { ChatModule, GENERAL_CHAT_ID, EDIT_DELETE_WINDOW_MS } from './components/ChatModule';
 
 // ============================================================================
 // FIREBASE INITIALIZATION (OUTSIDE COMPONENT - MANDATORY PATTERN)
@@ -110,6 +112,94 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const appId = 'zhyar-os-raparin';
 const SESSION_KEY = 'zhyar_os_session_uid';
+const SESSION_USER_KEY = 'zhyar_os_session_user';
+const ACTIVE_MODULE_KEY = 'zhyar_os_active_module';
+
+function readCookie(name: string): string | null {
+  try {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCookie(name: string, value: string, maxAgeSec = 31536000) {
+  try {
+    document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAgeSec}; path=/; SameSite=Lax`;
+  } catch {
+    // ignore
+  }
+}
+
+function clearCookie(name: string) {
+  try {
+    document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax`;
+  } catch {
+    // ignore
+  }
+}
+
+function sanitizeUserForCache(u: any) {
+  if (!u) return null;
+  return {
+    id: u.id,
+    fullName: u.fullName || '',
+    email: u.email || '',
+    phone: u.phone || '',
+    role: u.role || 'ئەندام',
+    active: u.active !== false,
+    allowedModules: Array.isArray(u.allowedModules) ? u.allowedModules : undefined,
+    permissions: u.permissions || undefined,
+  };
+}
+
+function readSavedSessionUser(): any {
+  try {
+    const raw = localStorage.getItem(SESSION_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.id ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function readSavedSessionUid(): string | null {
+  try {
+    const uid = localStorage.getItem(SESSION_KEY);
+    if (uid) return uid;
+  } catch {
+    // ignore
+  }
+  const fromCookie = readCookie(SESSION_KEY);
+  if (fromCookie) return fromCookie;
+  const cached = readSavedSessionUser();
+  return cached?.id || null;
+}
+
+function persistSession(u: any) {
+  const safe = sanitizeUserForCache(u);
+  if (!safe || !safe.id) return;
+  try {
+    localStorage.setItem(SESSION_KEY, safe.id);
+    localStorage.setItem(SESSION_USER_KEY, JSON.stringify(safe));
+  } catch {
+    // ignore
+  }
+  writeCookie(SESSION_KEY, safe.id);
+}
+
+function clearPersistedSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_USER_KEY);
+    localStorage.removeItem(ACTIVE_MODULE_KEY);
+  } catch {
+    // ignore
+  }
+  clearCookie(SESSION_KEY);
+}
 
 const getPublicCol = (name: string) =>
   collection(db, 'artifacts', appId, 'public', 'data', name);
@@ -4739,15 +4829,19 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
 export default function App() {
   const [fbUser, setFbUser] = useState<any>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [sessionUserId, setSessionUserId] = useState<string | null>(() => {
+  const [sessionUserId, setSessionUserId] = useState<string | null>(() => readSavedSessionUid());
+  const [fallbackUser, setFallbackUser] = useState<any>(() => readSavedSessionUser());
+  const [usersLoaded, setUsersLoaded] = useState(false);
+  const [activeModule, setActiveModule] = useState<string>(() => {
     try {
-      return localStorage.getItem(SESSION_KEY);
+      const savedMod = localStorage.getItem(ACTIVE_MODULE_KEY);
+      if (savedMod) return savedMod;
     } catch {
-      return null;
+      // ignore
     }
+    const cached = readSavedSessionUser();
+    return cached?.role === 'بەڕێوەبەری سیستەم' ? 'dashboard' : 'member_home';
   });
-  const [fallbackUser, setFallbackUser] = useState<any>(null);
-  const [activeModule, setActiveModule] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toasts, setToasts] = useState<any[]>([]);
 
@@ -4870,11 +4964,45 @@ export default function App() {
     }
   };
 
-  // 1) Firebase Auth Init
+  // Persist active tab so reopening the app returns to where the user left off
+  useEffect(() => {
+    if (!sessionUserId) return;
+    try {
+      localStorage.setItem(ACTIVE_MODULE_KEY, activeModule);
+    } catch {
+      // ignore
+    }
+  }, [activeModule, sessionUserId]);
+
+  // Keep cached user profile in sync with live Firestore updates (and handle deactivation)
+  useEffect(() => {
+    if (!sessionUserId || !usersLoaded) return;
+    const live = users.find((u: any) => u.id === sessionUserId);
+    if (live) {
+      if (live.active === false) {
+        setSessionUserId(null);
+        setFallbackUser(null);
+        clearPersistedSession();
+      } else {
+        setFallbackUser(sanitizeUserForCache(live));
+        persistSession(live);
+      }
+    } else if (users.length > 0) {
+      // User document was deleted from Firestore
+      setSessionUserId(null);
+      setFallbackUser(null);
+      clearPersistedSession();
+    }
+  }, [sessionUserId, users, usersLoaded]);
+
+  // 1) Firebase Auth Init with explicit browserLocalPersistence
   useEffect(() => {
     const initAuth = async () => {
       try {
-        await signInAnonymously(auth);
+        await setPersistence(auth, browserLocalPersistence);
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
       } catch (err) {
         console.error('Firebase Auth error:', err);
       } finally {
@@ -4912,7 +5040,14 @@ export default function App() {
       bindCol('chat_groups', setChatGroups),
       bindCol('chat_messages', setChatMessages),
       bindCol('notifications', setNotifications),
-      bindCol('users', setUsers),
+      onSnapshot(
+        getPublicCol('users'),
+        (snap: any) => {
+          setUsers(snap.docs.map((d: any) => ({ id: d.id, ...d.data() })));
+          setUsersLoaded(true);
+        },
+        (err: any) => console.error('Firestore error (users):', err)
+      ),
       bindCol('audit_logs', setAuditLogs),
       onSnapshot(
         getPublicDoc('settings', 'organization'),
@@ -4940,6 +5075,7 @@ export default function App() {
       if (
         isSystemAdmin ||
         g.createdBy === currentUser.id ||
+        (Array.isArray(g.adminIds) && g.adminIds.includes(currentUser.id)) ||
         (Array.isArray(g.memberIds) && g.memberIds.includes(currentUser.id))
       ) {
         ids.add(g.id);
@@ -4980,8 +5116,9 @@ export default function App() {
     chatMessages.forEach((m: any) => knownChatIdsRef.current.add(m.id));
     if (newlyArrived.length > 0 && activeModule !== 'chat') {
       const latest = newlyArrived[newlyArrived.length - 1];
+      const rawPreview = latest.text || (latest.imageUrl ? '📷 وێنەیەک نێردرا' : '');
       const preview =
-        (latest.text || '').length > 42 ? `${latest.text.slice(0, 42)}...` : latest.text;
+        rawPreview.length > 42 ? `${rawPreview.slice(0, 42)}...` : rawPreview;
       addToast(`نامەی نوێ لە ${latest.senderName}: ${preview}`);
     }
   }, [chatMessages, currentUser, myChatGroupIds, activeModule, addToast]);
@@ -5143,35 +5280,109 @@ export default function App() {
   };
 
   // Chat Handlers
-  const handleSendChatMessage = async (groupId: string, text: string, _roomName: string) => {
-    if (!fbUser || !currentUser) return;
+  const handleSendChatMessage = async (
+    groupId: string,
+    text: string,
+    _roomName: string,
+    imageUrl: string = ''
+  ) => {
+    if (!fbUser || !currentUser) {
+      addToast('پەیوەندی بە سێرڤەرەوە تەواو نەبووە، تکایە چرکەیەک چاوەڕوان بە.', 'error');
+      return;
+    }
     const now = new Date().toISOString();
-    await addDoc(getPublicCol('chat_messages'), {
+    const payload: any = {
       groupId,
       senderId: currentUser.id,
       senderName: currentUser.fullName,
       senderRole: currentUser.role,
       text,
+      edited: false,
       createdAt: now,
-    });
-    if (groupId !== GENERAL_CHAT_ID) {
-      try {
-        await updateDoc(getPublicDoc('chat_groups', groupId), {
-          lastMessage: text,
-          lastMessageAt: now,
-          lastMessageSender: currentUser.fullName,
-        });
-      } catch {
-        // ignore if group was deleted
+    };
+    if (imageUrl) {
+      payload.imageUrl = imageUrl;
+    }
+    try {
+      await addDoc(getPublicCol('chat_messages'), payload);
+      if (groupId !== GENERAL_CHAT_ID) {
+        try {
+          await updateDoc(getPublicDoc('chat_groups', groupId), {
+            lastMessage: text || (imageUrl ? '📷 وێنە' : ''),
+            lastMessageAt: now,
+            lastMessageSender: currentUser.fullName,
+          });
+        } catch {
+          // ignore if group was deleted
+        }
+      }
+      markGroupSeen(groupId);
+    } catch (err) {
+      console.error('Send message error:', err);
+      addToast('ناردنی نامەکە سەرکەوتوو نەبوو، تکایە دووبارە هەوڵبدەرەوە.', 'error');
+    }
+  };
+
+  const handleEditChatMessage = async (
+    messageId: string,
+    newText: string,
+    createdAt?: string
+  ) => {
+    if (!fbUser || !currentUser) return;
+    if (!createdAt || Date.now() - new Date(createdAt).getTime() > EDIT_DELETE_WINDOW_MS) {
+      addToast('ماوەی ٣٠ خولەک بۆ دەستکاریکردنی ئەم نامەیە تێپەڕیوە.', 'error');
+      return;
+    }
+    try {
+      await updateDoc(getPublicDoc('chat_messages', messageId), {
+        text: newText,
+        edited: true,
+        editedAt: new Date().toISOString(),
+      });
+      addToast('نامەکە بە سەرکەوتوویی دەستکاری کرا.');
+    } catch (err) {
+      console.error('Edit message error:', err);
+      addToast('هەڵەیەک لە دەستکاریکردنی نامەکەدا ڕوویدا.', 'error');
+    }
+  };
+
+  const handleDeleteChatMessage = async (
+    messageId: string,
+    createdAt?: string,
+    isOwnMessage?: boolean
+  ) => {
+    if (!fbUser || !currentUser) return;
+    const withinWindow =
+      Boolean(createdAt) && Date.now() - new Date(createdAt || '').getTime() <= EDIT_DELETE_WINDOW_MS;
+    if (isOwnMessage && !isSystemAdmin && !withinWindow) {
+      // Also check if user is admin of the message's group
+      const msg = chatMessages.find((m: any) => m.id === messageId);
+      const grp = msg ? chatGroups.find((g: any) => g.id === msg.groupId) : null;
+      const isGrpAdmin =
+        grp &&
+        (grp.createdBy === currentUser.id ||
+          (Array.isArray(grp.adminIds) && grp.adminIds.includes(currentUser.id)));
+      if (!isGrpAdmin) {
+        addToast('ماوەی ٣٠ خولەک بۆ سڕینەوەی ئەم نامەیە تێپەڕیوە.', 'error');
+        return;
       }
     }
-    markGroupSeen(groupId);
+    try {
+      await deleteDoc(getPublicDoc('chat_messages', messageId));
+      addToast('نامەکە لای هەمووان سڕایەوە.');
+    } catch (err) {
+      console.error('Delete message error:', err);
+      addToast('هەڵەیەک لە سڕینەوەی نامەکەدا ڕوویدا.', 'error');
+    }
   };
 
   const handleCreateChatGroup = async (data: {
     name: string;
     description: string;
     memberIds: string[];
+    adminIds: string[];
+    isLocked: boolean;
+    allowImages: boolean;
   }) => {
     if (!fbUser || !currentUser) return null;
     const now = new Date().toISOString();
@@ -5179,6 +5390,9 @@ export default function App() {
       name: data.name,
       description: data.description,
       memberIds: data.memberIds,
+      adminIds: data.adminIds,
+      isLocked: Boolean(data.isLocked),
+      allowImages: data.allowImages !== false,
       createdBy: currentUser.id,
       createdAt: now,
       updatedAt: now,
@@ -5190,7 +5404,14 @@ export default function App() {
 
   const handleUpdateChatGroup = async (
     groupId: string,
-    data: { name: string; description: string; memberIds: string[] }
+    data: {
+      name: string;
+      description: string;
+      memberIds: string[];
+      adminIds: string[];
+      isLocked: boolean;
+      allowImages: boolean;
+    }
   ) => {
     if (!fbUser) return;
     await updateDoc(getPublicDoc('chat_groups', groupId), {
@@ -5199,6 +5420,18 @@ export default function App() {
     });
     await logAudit(`نوێکردنەوەی گرووپی گفتوگۆ (${data.name})`);
     addToast(`گرووپی (${data.name}) نوێکرایەوە.`);
+  };
+
+  const handleUpdateGroupSettings = async (groupId: string, settings: any) => {
+    if (!fbUser) return;
+    await setDoc(
+      getPublicDoc('chat_groups', groupId),
+      {
+        ...settings,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
   };
 
   const handleDeleteChatGroup = async (groupId: string, name: string) => {
@@ -5213,13 +5446,10 @@ export default function App() {
     const ok = await verifyPassword(password, found);
     if (!ok) return false;
 
-    setFallbackUser(found);
+    const safeUser = sanitizeUserForCache(found);
+    setFallbackUser(safeUser);
     setSessionUserId(found.id);
-    try {
-      localStorage.setItem(SESSION_KEY, found.id);
-    } catch {
-      // ignore
-    }
+    persistSession(found);
     setActiveModule(found.role === 'بەڕێوەبەری سیستەم' ? 'dashboard' : 'member_home');
     addToast(`بەخێربێیتەوە، ${found.fullName}`);
     return true;
@@ -5287,13 +5517,9 @@ export default function App() {
     }
 
     const created = { id: userRef.id, ...newUser };
-    setFallbackUser(created);
+    setFallbackUser(sanitizeUserForCache(created));
     setSessionUserId(userRef.id);
-    try {
-      localStorage.setItem(SESSION_KEY, userRef.id);
-    } catch {
-      // ignore
-    }
+    persistSession(created);
     setActiveModule(isFirst ? 'dashboard' : 'member_home');
     addToast(
       isFirst
@@ -5305,11 +5531,7 @@ export default function App() {
   const handleLogout = () => {
     setSessionUserId(null);
     setFallbackUser(null);
-    try {
-      localStorage.removeItem(SESSION_KEY);
-    } catch {
-      // ignore
-    }
+    clearPersistedSession();
   };
 
   const handleUpdateMyProfile = async (profileData: any) => {
@@ -5374,7 +5596,19 @@ export default function App() {
 
   return (
     <>
-      {!currentUser ? (
+      {!currentUser && sessionUserId && !usersLoaded ? (
+        <div
+          dir="rtl"
+          lang="ckb"
+          className="min-h-screen bg-gradient-to-br from-[#082E24] via-[#0F4D3C] to-[#1A7359] text-white flex flex-col items-center justify-center p-6 gap-4"
+        >
+          <OrgLogo logoUrl={orgSettings.logoUrl} size="lg" />
+          <h2 className="text-lg font-extrabold">{orgSettings.branchName || 'لقی ڕاپەڕین'}</h2>
+          <p className="text-xs text-emerald-100/85 animate-pulse">
+            تکایە چاوەڕوان بە، هەژمارەکەت دەگەڕێندرێتەوە...
+          </p>
+        </div>
+      ) : !currentUser ? (
         <LoginScreen
           orgSettings={orgSettings}
           users={users}
@@ -5730,8 +5964,11 @@ export default function App() {
                   lastSeenMap={chatSeenMap}
                   onMarkGroupSeen={markGroupSeen}
                   onSendMessage={handleSendChatMessage}
+                  onEditMessage={handleEditChatMessage}
+                  onDeleteMessage={handleDeleteChatMessage}
                   onCreateGroup={handleCreateChatGroup}
                   onUpdateGroup={handleUpdateChatGroup}
+                  onUpdateGroupSettings={handleUpdateGroupSettings}
                   onDeleteGroup={handleDeleteChatGroup}
                   onToast={addToast}
                   Modal={Modal}
