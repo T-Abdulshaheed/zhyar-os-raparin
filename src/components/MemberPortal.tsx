@@ -257,7 +257,7 @@ export function MemberHomeModule({
                       </span>
                     ) : (
                       <span className="shrink-0 text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-xl border border-[#D9E7E0]">
-                        {act.actualParticipants || 0} ئامادەبوو
+                        {Array.isArray(act.attendees) ? act.attendees.length : (act.actualParticipants || 0)} ئامادەبوو
                       </span>
                     )}
                   </div>
@@ -1155,7 +1155,7 @@ export function MemberActivitiesModule({
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-[#059669]" />
-                      {act.actualParticipants || 0} ئامادەبوو
+                      {Array.isArray(act.attendees) ? act.attendees.length : (act.actualParticipants || 0)} ئامادەبوو
                     </span>
                   </div>
                   {act.outcomes && (
@@ -1173,7 +1173,7 @@ export function MemberActivitiesModule({
                     </span>
                   ) : (
                     <span className="text-xs text-slate-400">
-                      {act.actualParticipants || 0} بەشداربوو
+                      {Array.isArray(act.attendees) ? act.attendees.length : (act.actualParticipants || 0)} بەشداربوو
                     </span>
                   )}
                   <button
@@ -1218,7 +1218,7 @@ export function MemberActivitiesModule({
               </div>
               <div className="p-3 rounded-2xl bg-[#F6FAF8]">
                 <span className="text-slate-500 block">ئامادەبووان</span>
-                <strong>{selectedActivity.actualParticipants || 0} کەس</strong>
+                <strong>{Array.isArray(selectedActivity.attendees) ? selectedActivity.attendees.length : (selectedActivity.actualParticipants || 0)} کەس</strong>
               </div>
             </div>
             <div>

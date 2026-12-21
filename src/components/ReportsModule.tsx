@@ -160,7 +160,7 @@ export function ReportsModule({
       const st = getActivityStatus(a);
       if (st === 'ئەنجامدراوە') {
         conducted += 1;
-        totalAttendees += Number(a.actualParticipants || (Array.isArray(a.attendees) ? a.attendees.length : 0));
+        totalAttendees += Array.isArray(a.attendees) ? a.attendees.length : Number(a.actualParticipants || 0);
       } else if (st === 'ئەنجامنەدراوە') {
         notConducted += 1;
       } else {
@@ -198,7 +198,7 @@ export function ReportsModule({
       const upcoming = deptActs.filter((a: any) => getActivityStatus(a) === 'داهاتوو').length;
       const attendeesTotal = deptActs
         .filter((a: any) => getActivityStatus(a) === 'ئەنجامدراوە')
-        .reduce((acc: number, a: any) => acc + Number(a.actualParticipants || 0), 0);
+        .reduce((acc: number, a: any) => acc + (Array.isArray(a.attendees) ? a.attendees.length : Number(a.actualParticipants || 0)), 0);
       const topMember = getMostActiveMember(deptMembers, participationMap);
       return {
         dept,
@@ -241,7 +241,7 @@ export function ReportsModule({
     () =>
       filteredActivities.slice(0, 10).map((a: any) => ({
         چالاکی: a.title?.length > 14 ? a.title.slice(0, 14) + '...' : a.title || 'چالاکی',
-        ئامادەبوو: Number(a.actualParticipants || 0),
+        ئامادەبوو: Array.isArray(a.attendees) ? a.attendees.length : Number(a.actualParticipants || 0),
       })),
     [filteredActivities]
   );
@@ -310,7 +310,7 @@ export function ReportsModule({
       exportTableToExcel(
         `ڕاپۆرتی-چالاکییەکان-${suffix}`,
         'چالاکییەکان',
-        ['ناونیشان', 'بەش', 'ڕێکەوت', 'کاتژمێر', 'شوێن', 'دۆخ', 'پێشبینیکراو', 'ئامادەبووی ڕاستەقینە', 'دەرەنجام'],
+        ['ناونیشان', 'بەش', 'ڕێکەوت', 'کاتژمێر', 'شوێن', 'دۆخ', 'ژمارەی ئامادەبووان', 'دەرەنجام'],
         filteredActivities.map((a: any) => [
           a.title,
           getDeptName(a.departmentId),
@@ -318,8 +318,7 @@ export function ReportsModule({
           a.time || '—',
           a.location || '—',
           getActivityStatus(a),
-          Number(a.expectedParticipants || 0),
-          Number(a.actualParticipants || 0),
+          Array.isArray(a.attendees) ? a.attendees.length : Number(a.actualParticipants || 0),
           a.outcomes || '',
         ])
       );
@@ -930,7 +929,7 @@ export function ReportsModule({
                           <StatusBadge status={getActivityStatus(a)} />
                         </td>
                         <td className="py-2.5 px-3 font-bold">
-                          {a.actualParticipants || 0} / {a.expectedParticipants || 0}
+                          {Array.isArray(a.attendees) ? a.attendees.length : (a.actualParticipants || 0)}
                         </td>
                         <td className="py-2.5 px-3 max-w-[220px] truncate" title={a.outcomes || ''}>
                           {a.outcomes || '—'}

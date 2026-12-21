@@ -9,6 +9,9 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   collection,
   doc,
   addDoc,
@@ -119,7 +122,16 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+let db: ReturnType<typeof getFirestore>;
+try {
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager(),
+    }),
+  });
+} catch {
+  db = getFirestore(app);
+}
 const appId = 'zhyar-os-raparin';
 const SESSION_KEY = 'zhyar_os_session_uid';
 const SESSION_USER_KEY = 'zhyar_os_session_user';
@@ -211,6 +223,59 @@ function clearPersistedSession() {
     // ignore
   }
   clearCookie(SESSION_KEY);
+}
+
+const DATA_CACHE_PREFIX = 'zhyar_os_cache_col_';
+
+function stripHeavyFieldsForCache(items: any[]): any[] {
+  return items.slice(0, 400).map((item: any) => {
+    if (!item || typeof item !== 'object') return item;
+    const copy: any = { ...item };
+    if (typeof copy.photoUrl === 'string' && copy.photoUrl.length > 512) copy.photoUrl = '';
+    if (typeof copy.imageUrl === 'string' && copy.imageUrl.length > 512) copy.imageUrl = '';
+    if (typeof copy.fileData === 'string' && copy.fileData.length > 512) copy.fileData = '';
+    return copy;
+  });
+}
+
+function readCachedList(key: string): any[] {
+  try {
+    const raw = localStorage.getItem(DATA_CACHE_PREFIX + key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedList(key: string, items: any[]) {
+  try {
+    const light = stripHeavyFieldsForCache(items);
+    localStorage.setItem(DATA_CACHE_PREFIX + key, JSON.stringify(light));
+  } catch {
+    // Ignore storage quota errors safely
+  }
+}
+
+function readCachedSettings(defaults: any): any {
+  try {
+    const raw = localStorage.getItem(DATA_CACHE_PREFIX + 'org_settings');
+    if (!raw) return defaults;
+    return { ...defaults, ...JSON.parse(raw) };
+  } catch {
+    return defaults;
+  }
+}
+
+function writeCachedSettings(settings: any) {
+  try {
+    const copy = { ...settings };
+    if (typeof copy.logoUrl === 'string' && copy.logoUrl.length > 150000) copy.logoUrl = '';
+    localStorage.setItem(DATA_CACHE_PREFIX + 'org_settings', JSON.stringify(copy));
+  } catch {
+    // ignore
+  }
 }
 
 const getPublicCol = (name: string) =>
@@ -954,7 +1019,7 @@ function DashboardModule({
         const m = new Date(a.date).getMonth();
         if (!isNaN(m) && m >= 0 && m < 12) {
           counts[m] += 1;
-          participants[m] += Number(a.actualParticipants || 0);
+          participants[m] += Array.isArray(a.attendees) ? a.attendees.length : Number(a.actualParticipants || 0);
         }
       }
     });
@@ -2885,8 +2950,6 @@ function ActivitiesModule({
     date: new Date().toISOString().split('T')[0],
     time: '10:00',
     manualStatus: 'auto',
-    expectedParticipants: 0,
-    actualParticipants: 0,
     outcomes: '',
     attendees: [],
   };
@@ -2919,8 +2982,7 @@ function ActivitiesModule({
     await onSave(
       {
         ...form,
-        expectedParticipants: Number(form.expectedParticipants || 0),
-        actualParticipants: Number(form.actualParticipants || 0),
+        actualParticipants: Array.isArray(form.attendees) ? form.attendees.length : 0,
       },
       editing?.id || null
     );
@@ -3152,14 +3214,6 @@ function ActivitiesModule({
                   <p className="text-xs text-slate-500 mt-1">
                     شوێن: {a.location || '—'} • کاتژمێر: {a.time || '—'}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F6FAF8] border border-[#E6F0EB]">
-                      پێشبینیکراو: <strong>{a.expectedParticipants || 0}</strong>
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#F6FAF8] border border-[#E6F0EB]">
-                      ئامادەبوو: <strong>{a.actualParticipants || 0}</strong>
-                    </span>
-                  </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-[#E6F0EB] flex flex-wrap items-center justify-between gap-2">
@@ -3289,30 +3343,12 @@ function ActivitiesModule({
               className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <label className="block text-xs font-bold mb-1">شوێن</label>
             <input
               type="text"
               value={form.location}
               onChange={(e: any) => setForm({ ...form, location: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">بەشداربووانی پێشبینیکراو</label>
-            <input
-              type="number"
-              value={form.expectedParticipants}
-              onChange={(e: any) => setForm({ ...form, expectedParticipants: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold mb-1">ئامادەبووانی ڕاستەقینە</label>
-            <input
-              type="number"
-              value={form.actualParticipants}
-              onChange={(e: any) => setForm({ ...form, actualParticipants: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-[#D9E7E0] text-sm"
             />
           </div>
@@ -4885,8 +4921,9 @@ function SettingsModule({ orgSettings, perms, onSaveSettings, onToast }: any) {
 // MAIN APPLICATION COMPONENT
 // ============================================================================
 export default function App() {
-  const [fbUser, setFbUser] = useState<any>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [fbUser, setFbUser] = useState<any>(() => auth.currentUser);
+  const [authReady, setAuthReady] = useState<boolean>(() => Boolean(auth.currentUser));
+  const [syncingData, setSyncingData] = useState<boolean>(true);
   const [sessionUserId, setSessionUserId] = useState<string | null>(() => readSavedSessionUid());
   const [fallbackUser, setFallbackUser] = useState<any>(() => readSavedSessionUser());
   const [usersLoaded, setUsersLoaded] = useState(false);
@@ -4914,27 +4951,29 @@ export default function App() {
   });
   const [installModalOpen, setInstallModalOpen] = useState(false);
 
-  // Firestore Collections State (Staff removed, Chat added!)
-  const [members, setMembers] = useState<any[]>([]);
-  const [departments, setDepartments] = useState<any[]>([]);
-  const [activities, setActivities] = useState<any[]>([]);
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [meetings, setMeetings] = useState<any[]>([]);
+  // Firestore Collections State — hydrated instantly from localStorage cache, then live-synced via Firestore IndexedDB + Server
+  const [members, setMembers] = useState<any[]>(() => readCachedList('members'));
+  const [departments, setDepartments] = useState<any[]>(() => readCachedList('departments'));
+  const [activities, setActivities] = useState<any[]>(() => readCachedList('activities'));
+  const [tasks, setTasks] = useState<any[]>(() => readCachedList('tasks'));
+  const [meetings, setMeetings] = useState<any[]>(() => readCachedList('meetings'));
   const [documents, setDocuments] = useState<any[]>([]);
-  const [feedbacks, setFeedbacks] = useState<any[]>([]);
-  const [chatGroups, setChatGroups] = useState<any[]>([]);
-  const [chatMessages, setChatMessages] = useState<any[]>([]);
-  const [notifications, setNotifications] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
+  const [feedbacks, setFeedbacks] = useState<any[]>(() => readCachedList('feedbacks'));
+  const [chatGroups, setChatGroups] = useState<any[]>(() => readCachedList('chat_groups'));
+  const [chatMessages, setChatMessages] = useState<any[]>(() => readCachedList('chat_messages'));
+  const [notifications, setNotifications] = useState<any[]>(() => readCachedList('notifications'));
+  const [users, setUsers] = useState<any[]>(() => readCachedList('users'));
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [orgSettings, setOrgSettings] = useState({
-    orgName: 'ڕێکخراوی ژیار',
-    branchName: 'لقی ڕاپەڕین',
-    address: 'ڕانیە، ئیدارەی سەربەخۆی ڕاپەڕین، هەرێمی کوردستان',
-    phone: '',
-    email: '',
-    logoUrl: '',
-  });
+  const [orgSettings, setOrgSettings] = useState(() =>
+    readCachedSettings({
+      orgName: 'ڕێکخراوی ژیار',
+      branchName: 'لقی ڕاپەڕین',
+      address: 'ڕانیە، ئیدارەی سەربەخۆی ڕاپەڕین، هەرێمی کوردستان',
+      phone: '',
+      email: '',
+      logoUrl: '',
+    })
+  );
 
   // Per-group last-seen timestamps for real-time unread chat badges
   const [chatSeenMap, setChatSeenMap] = useState<Record<string, string>>({});
@@ -5054,65 +5093,96 @@ export default function App() {
     }
   }, [sessionUserId, users, usersLoaded]);
 
-  // 1) Firebase Auth Init with explicit browserLocalPersistence
+  const isSystemAdmin = currentUser?.role === 'بەڕێوەبەری سیستەم';
+  const allowedAdminModules = useMemo(() => getUserAllowedModules(currentUser), [currentUser]);
+  const perms = useMemo(() => getUserPermissions(currentUser), [currentUser]);
+
+  // 1) Fast Race-Free Firebase Auth Init: reuse persisted IndexedDB session immediately without redundant signInAnonymously
   useEffect(() => {
-    const initAuth = async () => {
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-        if (!auth.currentUser) {
-          await signInAnonymously(auth);
+    let mounted = true;
+    let triedAnonymous = false;
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const unsub = onAuthStateChanged(auth, async (u: any) => {
+      if (!mounted) return;
+      if (u) {
+        setFbUser(u);
+        setAuthReady(true);
+      } else if (!triedAnonymous) {
+        triedAnonymous = true;
+        try {
+          const cred = await signInAnonymously(auth);
+          if (mounted) {
+            setFbUser(cred.user);
+            setAuthReady(true);
+          }
+        } catch (err) {
+          console.error('Firebase Auth error:', err);
+          if (mounted) setAuthReady(true);
         }
-      } catch (err) {
-        console.error('Firebase Auth error:', err);
-      } finally {
+      } else {
         setAuthReady(true);
       }
-    };
-    initAuth();
-    const unsub = onAuthStateChanged(auth, (u: any) => {
-      setFbUser(u);
     });
-    return () => unsub();
+
+    return () => {
+      mounted = false;
+      unsub();
+    };
   }, []);
 
-  // 2) Firestore Real-time Subscriptions
+  // 2A) Priority Core Firestore Subscriptions (start immediately with IndexedDB cache + live server updates)
   useEffect(() => {
     if (!fbUser) return;
+    let coreCount = 0;
+    const markCoreSynced = () => {
+      coreCount += 1;
+      if (coreCount >= 3) setSyncingData(false);
+    };
 
-    const bindCol = (name: string, setter: any) =>
+    const bindCore = (name: string, setter: any, cacheKey?: string) =>
       onSnapshot(
         getPublicCol(name),
         (snap: any) => {
-          setter(snap.docs.map((d: any) => ({ id: d.id, ...d.data() })));
+          const list = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
+          setter(list);
+          if (cacheKey) writeCachedList(cacheKey, list);
+          markCoreSynced();
         },
-        (err: any) => console.error(`Firestore error (${name}):`, err)
+        (err: any) => {
+          console.error(`Firestore error (${name}):`, err);
+          markCoreSynced();
+        }
       );
 
     const unsubs = [
-      bindCol('members', setMembers),
-      bindCol('departments', setDepartments),
-      bindCol('activities', setActivities),
-      bindCol('tasks', setTasks),
-      bindCol('meetings', setMeetings),
-      bindCol('documents', setDocuments),
-      bindCol('feedbacks', setFeedbacks),
-      bindCol('chat_groups', setChatGroups),
-      bindCol('chat_messages', setChatMessages),
-      bindCol('notifications', setNotifications),
       onSnapshot(
         getPublicCol('users'),
         (snap: any) => {
-          setUsers(snap.docs.map((d: any) => ({ id: d.id, ...d.data() })));
+          const list = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
+          setUsers(list);
+          writeCachedList('users', list);
           setUsersLoaded(true);
+          markCoreSynced();
         },
-        (err: any) => console.error('Firestore error (users):', err)
+        (err: any) => {
+          console.error('Firestore error (users):', err);
+          setUsersLoaded(true);
+          markCoreSynced();
+        }
       ),
-      bindCol('audit_logs', setAuditLogs),
+      bindCore('members', setMembers, 'members'),
+      bindCore('departments', setDepartments, 'departments'),
+      bindCore('activities', setActivities, 'activities'),
       onSnapshot(
         getPublicDoc('settings', 'organization'),
         (snap: any) => {
           if (snap.exists()) {
-            setOrgSettings((prev: any) => ({ ...prev, ...snap.data() }));
+            setOrgSettings((prev: any) => {
+              const merged = { ...prev, ...snap.data() };
+              writeCachedSettings(merged);
+              return merged;
+            });
           }
         },
         (err: any) => console.error('Settings listener error:', err)
@@ -5122,9 +5192,68 @@ export default function App() {
     return () => unsubs.forEach((u: any) => u && u());
   }, [fbUser]);
 
-  const isSystemAdmin = currentUser?.role === 'بەڕێوەبەری سیستەم';
-  const allowedAdminModules = useMemo(() => getUserAllowedModules(currentUser), [currentUser]);
-  const perms = useMemo(() => getUserPermissions(currentUser), [currentUser]);
+  // 2B) Logged-in & Permission-Scoped Subscriptions (avoids downloading heavy archive files/audit logs for regular members!)
+  const needTasksMeetings =
+    isSystemAdmin ||
+    allowedAdminModules.includes('tasks_meetings') ||
+    allowedAdminModules.includes('dashboard');
+  const needNotifications =
+    isSystemAdmin ||
+    allowedAdminModules.includes('notifications') ||
+    allowedAdminModules.includes('dashboard');
+  const needDocuments =
+    isSystemAdmin ||
+    allowedAdminModules.includes('archive') ||
+    allowedAdminModules.includes('reports') ||
+    allowedAdminModules.includes('dashboard');
+  const needAuditLogs =
+    isSystemAdmin || allowedAdminModules.includes('users');
+
+  useEffect(() => {
+    if (!fbUser || !currentUser) return;
+
+    const bindCol = (name: string, setter: any, cacheKey?: string) =>
+      onSnapshot(
+        getPublicCol(name),
+        (snap: any) => {
+          const list = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
+          setter(list);
+          if (cacheKey) writeCachedList(cacheKey, list);
+        },
+        (err: any) => console.error(`Firestore error (${name}):`, err)
+      );
+
+    const unsubs: any[] = [
+      bindCol('feedbacks', setFeedbacks, 'feedbacks'),
+      bindCol('chat_groups', setChatGroups, 'chat_groups'),
+      bindCol('chat_messages', setChatMessages, 'chat_messages'),
+    ];
+
+    if (needTasksMeetings) {
+      unsubs.push(bindCol('tasks', setTasks, 'tasks'));
+      unsubs.push(bindCol('meetings', setMeetings, 'meetings'));
+    }
+    if (needNotifications) {
+      unsubs.push(bindCol('notifications', setNotifications, 'notifications'));
+    }
+
+    // Defer heavy archive files & audit logs slightly so core account data renders first at full speed
+    let heavyUnsubs: any[] = [];
+    const heavyTimer = setTimeout(() => {
+      if (needDocuments) {
+        heavyUnsubs.push(bindCol('documents', setDocuments));
+      }
+      if (needAuditLogs) {
+        heavyUnsubs.push(bindCol('audit_logs', setAuditLogs));
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(heavyTimer);
+      unsubs.forEach((u: any) => u && u());
+      heavyUnsubs.forEach((u: any) => u && u());
+    };
+  }, [fbUser, currentUser?.id, needTasksMeetings, needNotifications, needDocuments, needAuditLogs]);
 
   // Visible chat group IDs for current user
   const myChatGroupIds = useMemo(() => {
@@ -6132,6 +6261,15 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                {syncingData && (
+                  <span
+                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-emerald-200 text-[#047857] text-[11px] font-bold"
+                    title="هاوتاکردنی داتای زیندوو"
+                  >
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                    نوێکردنەوە...
+                  </span>
+                )}
                 {!isInstalled ? (
                   <button
                     onClick={handleInstallAppClick}
