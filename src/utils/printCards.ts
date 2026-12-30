@@ -32,9 +32,9 @@ export function buildQrSvgString(value: string, size = 82): string {
         }
       }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" style="background:#fff;border-radius:8px;border:1px solid #D9E7E0;flex-shrink:0;"><rect width="${total}" height="${total}" fill="#ffffff" />${rects.join('')}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" style="background:#fff;border-radius:6px;border:1px solid #D9E7E0;flex-shrink:0;"><rect width="${total}" height="${total}" fill="#ffffff" />${rects.join('')}</svg>`;
   } catch {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" style="background:#fff;border-radius:8px;border:1px solid #D9E7E0;"></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" style="background:#fff;border-radius:6px;border:1px solid #D9E7E0;"></svg>`;
   }
 }
 
@@ -57,15 +57,15 @@ export function printMembershipCards(
     .map((m: any) => {
       const qrSvg = buildQrSvgString(String(m.membershipNumber || m.id || 'ZHYAR'), 84);
       const avatarHtml = m.photoUrl
-        ? `<img src="${m.photoUrl}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover;border:1.5px solid #D9E7E0;flex-shrink:0;" />`
-        : `<div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#059669,#10B981);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHtml((m.fullName || 'ئ')[0])}</div>`;
+        ? `<img src="${m.photoUrl}" alt="" class="avatar-img" />`
+        : `<div class="avatar-fallback">${escapeHtml((m.fullName || 'ئ')[0])}</div>`;
 
       return `
       <div class="card">
         <div class="card-head">
           <div class="brand">
             <img src="${resolvedLogo}" alt="logo" class="logo" />
-            <div>
+            <div class="brand-text">
               <div class="org-name">${orgName}</div>
               <div class="branch-name">${branchName}</div>
             </div>
@@ -77,7 +77,7 @@ export function printMembershipCards(
           <div class="info-col">
             <div class="person-row">
               ${avatarHtml}
-              <div>
+              <div class="person-meta">
                 <div class="member-name">${escapeHtml(m.fullName || '—')}</div>
                 <div class="member-dept">${escapeHtml(getDeptName(m.departmentId))} • ${escapeHtml(m.zhyarRole || 'ئەندام')}</div>
               </div>
@@ -116,8 +116,16 @@ export function printMembershipCards(
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <style>
-      @page { size: A4 portrait; margin: 10mm; }
-      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      /* Exact CR80 / National ID Card (ISO/IEC 7810 ID-1): 85.6mm x 54mm — fits 10 cards per A4 page */
+      @page {
+        size: A4 portrait;
+        margin: 7mm 10mm;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body {
         font-family: 'Vazirmatn', system-ui, sans-serif;
         background: #F4F8F6;
@@ -127,18 +135,19 @@ export function printMembershipCards(
         direction: rtl;
       }
       .toolbar {
-        max-width: 920px;
-        margin: 0 auto 18px;
+        max-width: 190mm;
+        margin: 0 auto 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
         background: #fff;
         padding: 12px 16px;
         border-radius: 16px;
         border: 1px solid #D9E7E0;
       }
-      .toolbar h2 { margin: 0; font-size: 15px; color: #047857; }
-      .toolbar p { margin: 2px 0 0; font-size: 11px; color: #64748B; }
+      .toolbar h2 { margin: 0; font-size: 14px; color: #047857; }
+      .toolbar p { margin: 3px 0 0; font-size: 11px; color: #475569; line-height: 1.5; }
       .btn-print {
         background: linear-gradient(90deg, #059669, #10B981);
         color: #fff;
@@ -149,125 +158,221 @@ export function printMembershipCards(
         font-size: 12px;
         font-weight: 800;
         cursor: pointer;
-      }
-      .grid {
-        max-width: 920px;
-        margin: 0 auto;
-        display: grid;
-        grid-template-columns: ${isSingle ? 'minmax(320px, 440px)' : 'repeat(2, 1fr)'};
-        justify-content: ${isSingle ? 'center' : 'stretch'};
-        gap: 14px;
-      }
-      .card {
-        background: #ffffff;
-        border: 2px solid #059669;
-        border-radius: 18px;
-        overflow: hidden;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        box-shadow: 0 4px 12px rgba(6, 78, 59, 0.08);
-      }
-      .card-head {
-        background: linear-gradient(135deg, #064E3B 0%, #059669 65%, #10B981 100%);
-        color: #fff;
-        padding: 10px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .brand { display: flex; align-items: center; gap: 9px; }
-      .logo {
-        width: 34px;
-        height: 34px;
-        object-fit: contain;
-        background: #fff;
-        border-radius: 9px;
-        padding: 3px;
-      }
-      .org-name { font-size: 12px; font-weight: 800; line-height: 1.25; }
-      .branch-name { font-size: 10px; opacity: 0.9; }
-      .card-tag {
-        background: rgba(255,255,255,0.2);
-        border: 1px solid rgba(255,255,255,0.35);
-        color: #fff;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 10px;
-        font-weight: 700;
         white-space: nowrap;
       }
-      .card-body {
-        padding: 12px 14px;
+      .grid {
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: ${isSingle ? '85.6mm' : 'repeat(2, 85.6mm)'};
+        justify-content: center;
+        gap: 2.5mm 6mm;
+      }
+      .card {
+        width: 85.6mm;
+        height: 54mm;
+        background: #ffffff;
+        border: 0.45mm solid #059669;
+        border-radius: 3.18mm;
+        outline: 0.25mm dashed #CBD5E1;
+        outline-offset: 0.55mm;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: 0 2px 8px rgba(6, 78, 59, 0.08);
+      }
+      .card-head {
+        height: 12.2mm;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #064E3B 0%, #059669 65%, #10B981 100%);
+        color: #fff;
+        padding: 0 2.8mm;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 2mm;
       }
-      .info-col { flex: 1; min-width: 0; }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+        min-width: 0;
+      }
+      .brand-text {
+        min-width: 0;
+      }
+      .logo {
+        width: 8.2mm;
+        height: 8.2mm;
+        object-fit: contain;
+        background: #fff;
+        border-radius: 1.8mm;
+        padding: 0.6mm;
+        flex-shrink: 0;
+      }
+      .org-name {
+        font-size: 8.2pt;
+        font-weight: 800;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .branch-name {
+        font-size: 6.3pt;
+        opacity: 0.92;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .card-tag {
+        background: rgba(255,255,255,0.2);
+        border: 0.25mm solid rgba(255,255,255,0.38);
+        color: #fff;
+        padding: 0.55mm 2.1mm;
+        border-radius: 999px;
+        font-size: 6.3pt;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .card-body {
+        flex: 1;
+        min-height: 0;
+        padding: 2mm 2.6mm;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2.2mm;
+      }
+      .info-col {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
       .person-row {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin-bottom: 9px;
+        gap: 2mm;
+        min-width: 0;
+      }
+      .avatar-img {
+        width: 10mm;
+        height: 10mm;
+        border-radius: 2.2mm;
+        object-fit: cover;
+        border: 0.35mm solid #D9E7E0;
+        flex-shrink: 0;
+      }
+      .avatar-fallback {
+        width: 10mm;
+        height: 10mm;
+        border-radius: 2.2mm;
+        background: linear-gradient(135deg, #059669, #10B981);
+        color: #fff;
+        font-weight: 800;
+        font-size: 10.5pt;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .person-meta {
+        min-width: 0;
+        flex: 1;
       }
       .member-name {
-        font-size: 13.5px;
+        font-size: 8.6pt;
         font-weight: 800;
         color: #0F2620;
-        line-height: 1.3;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .member-dept {
-        font-size: 10.5px;
+        font-size: 6.4pt;
         color: #047857;
-        font-weight: 600;
-        margin-top: 2px;
+        font-weight: 700;
+        margin-top: 0.35mm;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .creds-box {
         background: #ECFDF5;
-        border: 1.5px solid #6EE7B7;
-        border-radius: 10px;
-        padding: 8px 10px;
-        margin-bottom: 7px;
+        border: 0.35mm solid #6EE7B7;
+        border-radius: 2mm;
+        padding: 1.25mm 2mm;
       }
       .cred-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        font-size: 11px;
-        line-height: 1.75;
+        gap: 1.5mm;
+        font-size: 6.3pt;
+        line-height: 1.45;
       }
       .cred-row.pass-row {
-        margin-top: 3px;
-        padding-top: 4px;
-        border-top: 1px dashed #A7F3D0;
+        margin-top: 0.75mm;
+        padding-top: 0.75mm;
+        border-top: 0.25mm dashed #A7F3D0;
       }
-      .cred-label { color: #1E293B; font-weight: 700; }
+      .cred-label {
+        color: #1E293B;
+        font-weight: 700;
+        white-space: nowrap;
+      }
       .cred-val {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-weight: 800;
         color: #064E3B;
-        font-size: 12px;
-        letter-spacing: 0.4px;
+        font-size: 7.4pt;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
       }
       .cred-val.pass {
         background: #ffffff;
-        padding: 2px 9px;
-        border-radius: 7px;
-        border: 1.5px solid #059669;
+        padding: 0.2mm 1.8mm;
+        border-radius: 1.3mm;
+        border: 0.35mm solid #059669;
         color: #064E3B;
-        font-size: 13px;
-        letter-spacing: 1px;
+        font-size: 8pt;
+        letter-spacing: 0.7px;
       }
       .meta-line {
-        font-size: 10px;
+        font-size: 6pt;
         color: #64748B;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .qr-col { flex-shrink: 0; display: flex; align-items: center; }
+      .qr-col {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .qr-col svg {
+        width: 21mm !important;
+        height: 21mm !important;
+        display: block;
+        border-radius: 1.8mm !important;
+      }
       @media print {
-        body { background: #fff; padding: 0; }
+        html, body {
+          width: 100%;
+          background: #fff;
+          margin: 0;
+          padding: 0;
+        }
         .toolbar { display: none !important; }
+        .grid { margin: 0 auto; }
         .card { box-shadow: none; }
       }
     </style>
@@ -276,7 +381,7 @@ export function printMembershipCards(
     <div class="toolbar">
       <div>
         <h2>${escapeHtml(docTitle)} (${membersList.length} کارت)</h2>
-        <p>هەر کارتێک ژمارەی ئەندامێتی و پاسوۆردی داخڵبوونی تێدایە</p>
+        <p>قیاسی ستانداردی کارتی نیشتیمانی (85.6 × 54 ملم — CR80) بۆ جێبوونەوە لە باجی ئاسایی • لە کاتی چاپکردندا <strong>Scale</strong> لەسەر <strong>100% / Default</strong> دابنێ.</p>
       </div>
       <button class="btn-print" onclick="window.print()">چاپکردن / پاشەکەوت وەک PDF</button>
     </div>
